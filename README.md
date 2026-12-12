@@ -36,8 +36,15 @@ CSS·JS를 고친 뒤에는 `index.html`에서 해당 파일 주소 끝의 `?v=`
 ## 디자인
 
 - Figma: 나만의 사이트_2026.12 → `03 Toss v3`
-- 배경 짙은 남색. 빛 그라디언트만 색을 쓰고, 나머지 UI는 단색
-- 빛 팔레트: 크림 #F0E2D5 · 피치 #E39B78 · 주황 #D86131 · 적갈색 #84362A · 페리윙클 #8898BF · 스카이 #4199D8 · 로열 블루 #1F53C1
-- 그라디언트 조합(site.css 토큰): --g-warm · --g-cool · --g-mixed · --g-planet
-- 포인트 색: 주황 #EB7C4C (위 글자 #180C06)
+- 배경 짙은 남색, UI는 흑백(포인트 색 없음), 콘텐츠 폭 1080 (1440 기준 좌우 180)
 - 서체 Pretendard (jsDelivr CDN)
+
+## 하프톤 그라디언트 (assets/halftone.js)
+
+포스터 'From Complexity To Clarity'처럼 행성의 지평선을 R·G·B 망점으로 찍어 그립니다. 점 크기 = 그 자리의 밝기.
+
+- `<canvas class="ht" data-ht="horizon|planet|ring|halo">`를 넣으면 자동으로 그려집니다. WebGL 컨텍스트는 하나만 쓰고, 보이는 캔버스에만 복사합니다.
+- `horizon`: 섹션 아래쪽 지평선 (`data-top` 지평선 높이 비율, `data-band` 색 띠 두께, `data-lift` 스크롤하면 떠오름)
+- `planet`: 카드 모서리의 작은 행성 / `ring`: 인터뷰 캡슐 둘레 / `halo`: 연락처 심볼 뒤
+- 인터랙션: 커서 쪽으로 지평선이 끌려옴, 지나간 자리의 점이 커졌다 돌아옴, 클릭하면 물결, 가만히 두면 천천히 일렁임
+- 움직임 줄이기 설정이면 멈춘 그림 한 장만, WebGL이 없으면 CSS 그라디언트로 대체

@@ -11,8 +11,8 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#070D18">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="assets/site.css?v=202612121409">
-<link rel="stylesheet" href="assets/pages.css?v=202612121409">
+<link rel="stylesheet" href="assets/site.css?v=202612121427">
+<link rel="stylesheet" href="assets/pages.css?v=202612121427">
 </head>
 <body>
 <div class="prog" id="prog" aria-hidden="true"></div>
@@ -31,13 +31,9 @@
 <main>
 <!-- ================= HOME ================= -->
 <section class="page" data-page="home">
-  <div class="hero" id="hero">
+  <div class="hero" id="hero" data-ht-host>
     <div class="fx" aria-hidden="true">
-      <div class="glow g-deep"></div>
-      <div class="glow g-beam"></div>
-      <div class="glow g-core"></div>
-      <div class="glow g-edge"></div>
-      <div class="dots"></div>
+      <canvas class="ht ht-fill" data-ht="horizon" data-top=".72" data-band=".36" data-lift="1"></canvas>
       <div class="orbits">
         <svg viewBox="0 0 1000 520" id="orbSvg">
           <g class="orb" style="--a:-8deg;--d:-10deg">
@@ -46,11 +42,11 @@
           </g>
           <g class="orb" style="--a:14deg;--d:12deg">
             <ellipse cx="500" cy="260" rx="400" ry="210" fill="none" stroke="rgba(255,255,255,.18)"/>
-            <circle r="2.5" fill="#F0E2D5"><animateMotion dur="34s" repeatCount="indefinite" path="M900,260 A400,210 0 1,0 100,260 A400,210 0 1,0 900,260"/></circle>
+            <circle r="2.5" fill="#FFFFFF"><animateMotion dur="34s" repeatCount="indefinite" path="M900,260 A400,210 0 1,0 100,260 A400,210 0 1,0 900,260"/></circle>
           </g>
           <g class="orb" style="--a:4deg;--d:-8deg">
             <ellipse cx="500" cy="260" rx="330" ry="120" fill="none" stroke="rgba(255,255,255,.13)"/>
-            <g><circle r="7" fill="none" stroke="#EB7C4C" stroke-width="1.5"/><circle r="2.5" fill="#EB7C4C"/><animateMotion dur="20s" repeatCount="indefinite" path="M170,260 A330,120 0 1,0 830,260 A330,120 0 1,0 170,260"/></g>
+            <g><circle r="7" fill="none" stroke="#FFFFFF" stroke-width="1.5"/><circle r="2.5" fill="#FFFFFF"/><animateMotion dur="20s" repeatCount="indefinite" path="M170,260 A330,120 0 1,0 830,260 A330,120 0 1,0 170,260"/></g>
           </g>
         </svg>
       </div>
@@ -68,6 +64,7 @@
   <div class="sw" id="selected">
     <div class="wrap">
       <a class="feat spot rv" id="swFeat" href="#project-03">
+        <canvas class="ht ht-br" data-ht="planet" aria-hidden="true"></canvas>
         <div class="txt"></div>
         <div class="ph"></div>
       </a>
@@ -89,13 +86,13 @@
   <div class="iv sec">
     <div class="wrap">
       <div class="shd rv"><h2 class="t-h">A few sides of me</h2><p class="t-s">Introduce myself</p></div>
-      <div class="ivc rv">
+      <div class="ivc rv" data-ht-host>
         <div class="txt">
           <h3 class="t-h2">SIX WORDS.<br>ONE PERSON.</h3>
           <p>공을 하나 뽑으면, 그 키워드에 대한<br>짧은 인터뷰가 열려요.</p>
           <button class="btn w" id="homeDraw">이야기 뽑기 <span aria-hidden="true">↗</span></button>
         </div>
-        <div class="cap-wrap"><div class="cap" id="homeCap"><span class="dh">놓으면 뽑혀요</span></div></div>
+        <div class="cap-wrap"><canvas class="ht ht-ring" data-ht="ring" aria-hidden="true"></canvas><div class="cap" id="homeCap"><span class="dh">놓으면 뽑혀요</span></div></div>
       </div>
     </div>
   </div>
@@ -128,9 +125,9 @@
 
 <!-- ================= ABOUT ================= -->
 <section class="page" data-page="about">
-  <div class="ahero">
+  <div class="ahero" data-ht-host>
     <div class="fx" aria-hidden="true">
-      <div class="glow g-deep"></div><div class="glow g-beam"></div><div class="glow g-core"></div><div class="dots"></div>
+      <canvas class="ht ht-fill" data-ht="horizon" data-top=".86" data-band=".5"></canvas>
     </div>
     <h1 class="t-d rv">A few sides <b>of me.</b></h1>
     <p class="t-s rv d1">질문 여섯 개로 만나는 김현아.
@@ -140,6 +137,7 @@
   <div class="aiv" id="aboutIv">
     <div class="wrap">
       <div class="ivp rv">
+        <canvas class="ht ht-bl" data-ht="planet" aria-hidden="true"></canvas>
         <div class="left">
           <div class="cap" id="aboutCap"><span class="lbl">SIX WORDS. ONE PERSON.</span><span class="dh">놓으면 뽑혀요</span></div>
           <div class="row">
@@ -158,7 +156,7 @@
   <div class="tl sec">
     <div class="wrap">
       <div class="shd rv"><h2 class="t-h">생각을 실천으로<br>옮겨 온 시간</h2><p>활동과 경력을 한 장씩 넘겨보세요</p></div>
-      <div class="feat tlf spot rv" id="tlFeat"><div class="txt"></div><div class="side"></div></div>
+      <div class="feat tlf spot rv" id="tlFeat"><canvas class="ht ht-br" data-ht="planet" aria-hidden="true"></canvas><div class="txt"></div><div class="side"></div></div>
     </div>
     <div class="rail" id="tlRail" role="tablist" aria-label="활동 이력"></div>
     <div class="wrap ctrl">
@@ -169,7 +167,7 @@
 
   <div class="ct">
     <div class="wrap">
-      <div class="ctc rv">
+      <div class="ctc rv" data-ht-host>
         <div class="txt">
           <span class="k">CONNECT</span>
           <p class="mail">brilliant.in.practice<br>@gmail.com</p>
@@ -180,7 +178,7 @@
             <a class="btn a" href="https://www.instagram.com/brilliant.in.practice/" target="_blank" rel="noopener">@brilliant.in.practice <span aria-hidden="true">↗</span></a>
           </div>
         </div>
-        <span class="sym bigsym" data-sym></span>
+        <span class="symwrap"><canvas class="ht ht-halo" data-ht="halo" aria-hidden="true"></canvas><span class="sym bigsym" data-sym></span></span>
       </div>
     </div>
   </div>
@@ -284,7 +282,8 @@
   <div class="box"><h3 class="t-h2" id="dlgT"></h3><p id="dlgP"></p><div class="row"><button class="btn a" id="dlgOk">확인</button></div></div>
 </div>
 
-<script src="assets/data.js?v=202612121409"></script>
-<script src="assets/site.js?v=202612121409"></script>
+<script src="assets/data.js?v=202612121427"></script>
+<script src="assets/halftone.js?v=202612121427"></script>
+<script src="assets/site.js?v=202612121427"></script>
 </body>
 </html>

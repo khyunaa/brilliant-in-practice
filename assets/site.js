@@ -57,10 +57,6 @@ document.addEventListener('pointermove', e => {
   const r = s.getBoundingClientRect();
   s.style.setProperty('--mx', (e.clientX - r.left) + 'px'); s.style.setProperty('--my', (e.clientY - r.top) + 'px');
 }, { passive: true });
-try {
-  CSS.registerProperty({ name: '--gx', syntax: '<percentage>', inherits: false, initialValue: '6%' });
-  CSS.registerProperty({ name: '--gy', syntax: '<percentage>', inherits: false, initialValue: '96%' });
-} catch (e) { /* older browser: glow jumps instead of gliding */ }
 
 /* reveal on scroll */
 const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px', threshold: .06 });
@@ -240,7 +236,7 @@ function ePt(th, rx, ry, rot) {
 function star(x, y, s, rot, a) {
   if (a <= 0) return;
   ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.globalAlpha = a; ctx.fillStyle = '#fff';
-  ctx.shadowColor = 'rgba(240,226,213,.95)'; ctx.shadowBlur = s * .55;
+  ctx.shadowColor = 'rgba(255,255,255,.9)'; ctx.shadowBlur = s * .55;
   for (const k of [0, 60, 120]) {
     ctx.save(); ctx.rotate(k * DEG); ctx.beginPath();
     PET.forEach(([px, py], j) => j ? ctx.lineTo(px * s, py * s) : ctx.moveTo(px * s, py * s));
@@ -251,7 +247,7 @@ function star(x, y, s, rot, a) {
 function trail(a0, a1, rx, ry, rot, w) {
   if (a1 <= a0) return;
   ctx.save(); ctx.strokeStyle = '#fff'; ctx.lineWidth = w; ctx.lineCap = 'butt';
-  ctx.shadowColor = 'rgba(216,97,49,.9)'; ctx.shadowBlur = w * 1.4;
+  ctx.shadowColor = 'rgba(255,255,255,.75)'; ctx.shadowBlur = w * 1.2;
   ctx.beginPath(); ctx.ellipse(CX, CY, rx, ry, rot, a0, a1); ctx.stroke(); ctx.restore();
 }
 function drawFrame(now) {
@@ -269,7 +265,7 @@ function drawFrame(now) {
       const rx = o * (.14 + .2 * (.5 + .5 * Math.sin(T * 2.6 + k * 2.1)));
       ctx.save(); ctx.translate(CX, CY); ctx.rotate(ang);
       ctx.globalAlpha = (1 - me) * .9 * clamp(T / .4); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.3;
-      ctx.shadowColor = 'rgba(240,226,213,.9)'; ctx.shadowBlur = 8;
+      ctx.shadowColor = 'rgba(255,255,255,.85)'; ctx.shadowBlur = 8;
       ctx.beginPath(); ctx.ellipse(0, 0, lerp(rx, .085 * o, me), .49 * o, 0, 0, TAU); ctx.stroke(); ctx.restore();
     }
     star(CX, CY, o, 0, me);
@@ -291,7 +287,7 @@ function drawFrame(now) {
     star(x, y, S, (T < P5 ? (1 - v) * 4 * TAU : 0) + spin, 1);
   }
   if (parts.length) {
-    ctx.save(); ctx.fillStyle = '#F6C9AE';
+    ctx.save(); ctx.fillStyle = '#FFFFFF';
     parts = parts.filter(p => (p.l -= dt / 1.3) > 0);
     if (parts.length > 500) parts.splice(0, parts.length - 500);
     for (const p of parts) { p.x += p.vx * dt; p.y += p.vy * dt; ctx.globalAlpha = p.l * .8; ctx.fillRect(p.x, p.y, p.s, p.s); }
@@ -320,22 +316,14 @@ carousel({
   tile: w => `<h3>${w.name}\n${w.title}</h3><span class="bt"><span>${D.CAT[w.cat][1].toUpperCase()}</span><span class="st">${STAR}</span></span>`,
   render: w => {
     swFeat.href = '#project-' + w.id;
-    swFeat.innerHTML = `<div class="txt"><h3 class="t-h">${w.name}<br>${w.title}</h3><p>${esc(w.desc)}</p><span class="meta">${w.role} · ${w.year}</span></div>${ph(w, 'IMAGE', w.id)}`;
+    $('.txt', swFeat).innerHTML = `<h3 class="t-h">${w.name}<br>${w.title}</h3><p>${esc(w.desc)}</p><span class="meta">${w.role} · ${w.year}</span>`;
+    $('.ph', swFeat).outerHTML = ph(w, 'IMAGE', w.id);
   }
 });
 
 /* practice panels */
 const groups = [['product', '제품 디자인', 'product', [0, 1, 2, 3]], ['ux/ui', 'UX/UI 디자인', 'uxui', [4, 5, 6, 7]], ['research', '디자인 리서치', 'research', [8, 9, 10, 11]]];
-$('#practice').innerHTML = groups.map(([en, ko, f, ids]) => `<div class="pan spot rv"><div><h3>practice in<b>${en}</b></h3><a class="sub" href="#work" data-filter="${f}">${ko} <span aria-hidden="true">›</span></a></div><div class="pills">${ids.map(k => { const w = D.works[k]; return `<a class="pill" href="#project-${w.id}">${w.name} — ${w.line}<i aria-hidden="true">›</i></a>`; }).join('')}</div></div>`).join('');
-$$('#practice .pan').forEach(pan => {
-  pan.addEventListener('pointerover', e => {
-    const p = e.target.closest('.pill'); if (!p) return;
-    const r = pan.getBoundingClientRect(), q = p.getBoundingClientRect();
-    pan.style.setProperty('--gx', ((q.left + q.width * .3 - r.left) / r.width * 100).toFixed(1) + '%');
-    pan.style.setProperty('--gy', ((q.top + q.height / 2 - r.top) / r.height * 100).toFixed(1) + '%');
-  });
-  pan.addEventListener('pointerleave', () => { pan.style.removeProperty('--gx'); pan.style.removeProperty('--gy'); });
-});
+$('#practice').innerHTML = groups.map(([en, ko, f, ids]) => `<div class="pan spot rv"><canvas class="ht ht-p" data-ht="planet" aria-hidden="true"></canvas><div><h3>practice in<b>${en}</b></h3><a class="sub" href="#work" data-filter="${f}">${ko} <span aria-hidden="true">›</span></a></div><div class="pills">${ids.map(k => { const w = D.works[k]; return `<a class="pill" href="#project-${w.id}">${w.name} — ${w.line}<i aria-hidden="true">›</i></a>`; }).join('')}</div></div>`).join('');
 
 /* interview teaser → About */
 let pendingIv = null;
@@ -404,7 +392,7 @@ function renderProject(id) {
     <section class="cs" id="cs-overview"><span class="no rv">01 · 개요</span><h2 class="t-h rv">배경과 개요</h2><p class="intro rv">어떤 배경에서 시작했는지, 누구를 위한 무엇인지, 나의 역할 범위를 2–3문장으로 적어요.</p>
       <div class="media rv">${fig('IMAGE · Full', '프로젝트를 대표하는 장면 한 장')}</div></section>
     <section class="cs" id="cs-problem"><span class="no rv">02 · 문제</span><h2 class="t-h rv">문제와 인사이트</h2><p class="intro rv">사용자가 겪던 문제와 리서치에서 발견한 것을 정리해요.</p>
-      <div class="ins rv"><b>KEY INSIGHT</b><blockquote>“리서치에서 발견한 핵심 인사이트를 한 문장으로.”</blockquote><small>근거: 인터뷰 8명, 설문 120명</small></div>
+      <div class="ins rv"><canvas class="ht" data-ht="planet" aria-hidden="true"></canvas><b>KEY INSIGHT</b><blockquote>“리서치에서 발견한 핵심 인사이트를 한 문장으로.”</blockquote><small>근거: 인터뷰 8명, 설문 120명</small></div>
       <div class="media h rv">${fig('IMAGE · Half', '리서치 자료 · 인터뷰 정리')}${fig('IMAGE · Half', '문제 지점 · 여정 지도')}</div></section>
     <section class="cs" id="cs-process"><span class="no rv">03 · 과정</span><h2 class="t-h rv">어떻게 풀었나</h2><p class="intro rv">단계별로 무엇을 했고, 왜 그렇게 결정했는지 짧게 적어요.</p>
       <div class="steps rv">${[['리서치', '인터뷰·관찰로 문제 확인'], ['정의', '핵심 문제와 목표 설정'], ['아이디에이션', '아이디어 발산과 선택'], ['검증', '프로토타입 테스트와 개선']].map(([t, d], j) => `<div><i>${pad(j + 1)}</i><b>${t}</b><p>${d}</p></div>`).join('')}</div>
@@ -428,6 +416,7 @@ function renderProject(id) {
   spy = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) setOn(e.target.id.slice(3)); }), { rootMargin: '-40% 0px -55% 0px' });
   $$('.cs', el).forEach(s => spy.observe(s));
   observe(el);
+  if (window.HTF) HTF.scan(el);
   document.title = `${w.name} — brilliant.in.practice`;
 }
 
@@ -462,7 +451,8 @@ carousel({
   rail: $('#tlRail'), feat: tlFeat, ctrl: $('.tl .ctrl'), items: D.timeline, start: D.timeline.length - 1,
   tile: t => `<h3>${br(t.name)}</h3><span class="bt"><span>${t.year}</span><span class="st">${STAR}</span></span>`,
   render: t => {
-    tlFeat.innerHTML = `<div class="txt"><span class="t-c" style="color:var(--accent);font-weight:700">${esc(t.period)}</span><h3 class="t-h">${br(t.name)}</h3><p class="role">${esc(t.role)}</p><span class="meta">활동 설명은 직접 채워 넣을 자리예요.</span></div><div class="side"><div class="big">${t.year}</div></div>`;
+    $('.txt', tlFeat).innerHTML = `<span class="t-c" style="color:var(--accent);font-weight:700">${esc(t.period)}</span><h3 class="t-h">${br(t.name)}</h3><p class="role">${esc(t.role)}</p><span class="meta">활동 설명은 직접 채워 넣을 자리예요.</span>`;
+    $('.side', tlFeat).innerHTML = `<div class="big">${t.year}</div>`;
   },
   onSet: k => { $('#tlCount').textContent = `${k + 1} / ${D.timeline.length}`; }
 });
@@ -470,7 +460,7 @@ carousel({
 /* ================= NOTES ================= */
 const nf = D.notes[0];
 $('#nFeat').href = '#note-' + nf.id;
-$('#nFeat').innerHTML = `<div class="txt"><span class="k">최신 노트</span><h3 class="t-h">${esc(nf.title)}</h3><p>${esc(nf.sum)}</p><span class="meta">${nf.type} · ${nf.date} · ${nf.min}분</span></div>${ph(nf, 'IMAGE')}`;
+$('#nFeat').innerHTML = `<canvas class="ht" data-ht="planet" aria-hidden="true"></canvas><div class="txt"><span class="k">최신 노트</span><h3 class="t-h">${esc(nf.title)}</h3><p>${esc(nf.sum)}</p><span class="meta">${nf.type} · ${nf.date} · ${nf.min}분</span></div>${ph(nf, 'IMAGE')}`;
 notesList({ tabs: $('#nTabs'), list: $('#nList'), pg: $('#nPg'), per: 10, countEl: $('#nCount') });
 
 function renderNote(id) {
@@ -744,6 +734,7 @@ function route() {
   }
   if (page === 'write' && !E.title.textContent) setTimeout(() => E.title.focus(), 60);
   observe(pages[page]);
+  if (window.HTF) HTF.scan(pages[page]);
   onScroll();
 }
 addEventListener('hashchange', route);

@@ -1,9 +1,8 @@
 /* brilliant.in.practice — dark navy theme, Pretendard, Toss-style layout */
 :root{color-scheme:dark;
 --bg:#070D18;--bg2:#0A1220;--surface:#0E1828;--raised:#13203A;--line:#1C2940;--line2:#22324D;
---ink:#EEF4FA;--muted:#8696AD;--ph:#16223A;--accent:#EB7C4C;--accent-soft:#3A2218;--accent-ink:#F6B08E;--deep:#1F53C1;--inv:#03070F;--on-accent:#180C06;
---g-warm:rgb(240 226 213 / 0.85),rgb(227 155 120 / 0.62) 22%,rgb(216 97 49 / 0.42) 46%,transparent 74%;--g-cool:rgb(240 226 213 / 0.72),rgb(65 153 216 / 0.55) 24%,rgb(31 83 193 / 0.42) 50%,transparent 74%;--g-mixed:rgb(240 226 213 / 0.8),rgb(216 97 49 / 0.55) 20%,rgb(136 152 191 / 0.4) 42%,rgb(31 83 193 / 0.3) 58%,transparent 76%;--g-planet:rgb(31 83 193 / 0.7),rgb(65 153 216 / 0.6) 45%,rgb(240 226 213 / 0.78) 64%,rgb(216 97 49 / 0.52) 76%,transparent 94%;
---max:1200px;--gut:clamp(20px,5vw,40px);--hd:52px;--rc:clamp(28px,3.2vw,44px);--rt:24px;
+--ink:#EEF4FA;--muted:#8696AD;--ph:#16223A;--accent:#F2F4F7;--accent-soft:#1D2533;--accent-ink:#DCE2EA;--deep:#1F53C1;--inv:#03070F;--on-accent:#070D18;
+--max:1080px;--gut:clamp(20px,5vw,40px);--hd:52px;--rc:clamp(28px,3.2vw,44px);--rt:24px;
 --ease:cubic-bezier(.2,.7,.2,1);
 --f-d:clamp(40px,6.2vw,64px);--f-t:clamp(28px,3.6vw,40px);--f-h:clamp(24px,2.8vw,32px);--f-h2:clamp(20px,2.1vw,24px);
 font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,system-ui,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
@@ -52,10 +51,8 @@ b,strong,.b{font-weight:700}
 .rv.in{opacity:1;transform:none}
 .rv.d1{transition-delay:.08s}.rv.d2{transition-delay:.16s}.rv.d3{transition-delay:.24s}
 
-/* spotlight card */
+/* card shell for halftone fields */
 .spot{position:relative;isolation:isolate;overflow:hidden}
-.spot::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:0;transition:opacity .4s;background:radial-gradient(420px circle at var(--mx,50%) var(--my,50%),rgb(235 124 76 / .12),transparent 60%)}
-.spot:hover::after{opacity:1}
 
 /* image placeholder art */
 .ph{position:relative;overflow:hidden;background:var(--ph);display:grid;place-items:center;color:var(--muted);font-size:13px;letter-spacing:.06em}
