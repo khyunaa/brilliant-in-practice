@@ -176,6 +176,7 @@ void main(){
       if (d.lift) top -= Math.min(scrollY, H) * .32 * dpr;
       return { cx: W * parseFloat(d.cx || .5), cy: top + R, R, band: H * parseFloat(d.band || .36), warp: .55, pullR: 230 * dpr, pull: .4, stars: 1, glow: 1, gk: parseFloat(d.glow || 4.2) };
     }
+    if (f.kind === 'portal') { const hh = Math.hypot(W, H) / 2; return { cx: W / 2, cy: H * .52, R: hh * parseFloat(d.r || .755) * (1 + f.on * .012), band: hh * parseFloat(d.band || .097), warp: .5, pullR: 230 * dpr, pull: .4, stars: 1, glow: 1, gk: parseFloat(d.glow || 5.2) }; }
     if (f.kind === 'ring') return { cx: W / 2, cy: H / 2, R: m / 3 * 1.03 * (1 + f.on * .03), band: m * .17, warp: .45, pullR: m * .28, pull: .9, stars: 0, glow: 1.15 };
     if (f.kind === 'halo') return { cx: W / 2, cy: H / 2, R: m * parseFloat(d.r || .3) * (1 + f.on * .05), band: m * parseFloat(d.band || .27), warp: .45, pullR: m * .35, pull: .8, stars: 0, glow: 1, gk: parseFloat(d.glow || 4.2) };
     return { cx: W / 2, cy: H / 2, R: m * .33 * (1 + f.on * .06), band: m * .3, warp: .5, pullR: m * .38, pull: .8, stars: 0, glow: 1 };
@@ -183,7 +184,7 @@ void main(){
 
   function draw(f, t) {
     const r = f.cv.getBoundingClientRect();
-    const dpr = Math.min(devicePixelRatio || 1, f.kind === 'horizon' ? 1.25 : 1.5); f.dpr = dpr;
+    const dpr = Math.min(devicePixelRatio || 1, (f.kind === 'horizon' || f.kind === 'portal') ? 1.25 : 1.5); f.dpr = dpr;
     const W = Math.max(2, Math.round(r.width * dpr)), H = Math.max(2, Math.round(r.height * dpr));
     if (f.cv.width !== W || f.cv.height !== H) { f.cv.width = W; f.cv.height = H; }
     if (glc.width < W || glc.height < H) { glc.width = Math.max(glc.width, W); glc.height = Math.max(glc.height, H); }
