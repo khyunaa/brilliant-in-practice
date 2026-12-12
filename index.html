@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>brilliant.in.practice</title>
+<meta name="description" content="김현아의 포트폴리오·아카이브. 생각에서, 실천으로 — 제품·UX/UI·디자인 리서치 작업과 노트, 인터뷰.">
+<meta property="og:title" content="brilliant.in.practice">
+<meta property="og:description" content="생각에서, 실천으로. 김현아의 포트폴리오·아카이브.">
+<meta property="og:type" content="website">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#070D18">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/pages.css">
+</head>
+<body>
+<div class="prog" id="prog" aria-hidden="true"></div>
+
+<header class="hd" id="hd">
+  <div class="wrap">
+    <a class="wm" href="#home" aria-label="brilliant.in.practice 홈"><span class="sym" data-sym></span><span><i>brilliant.</i><b>in.practice</b></span></a>
+    <nav class="nav" aria-label="주요 메뉴">
+      <a href="#work" data-nav="work">Work</a>
+      <a href="#notes" data-nav="notes">Notes</a>
+      <a href="#about" data-nav="about">About</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<!-- ================= HOME ================= -->
+<section class="page" data-page="home">
+  <div class="hero" id="hero">
+    <div class="fx" aria-hidden="true">
+      <div class="glow g-deep"></div>
+      <div class="glow g-beam"></div>
+      <div class="glow g-core"></div>
+      <div class="glow g-edge"></div>
+      <div class="dots"></div>
+      <div class="orbits">
+        <svg viewBox="0 0 1000 520" id="orbSvg">
+          <g class="orb" style="--a:-8deg;--d:-10deg">
+            <ellipse cx="500" cy="260" rx="490" ry="170" fill="none" stroke="rgba(255,255,255,.26)"/>
+            <circle r="3.5" fill="#fff"><animateMotion dur="26s" repeatCount="indefinite" path="M10,260 A490,170 0 1,0 990,260 A490,170 0 1,0 10,260"/></circle>
+          </g>
+          <g class="orb" style="--a:14deg;--d:12deg">
+            <ellipse cx="500" cy="260" rx="400" ry="210" fill="none" stroke="rgba(255,255,255,.18)"/>
+            <circle r="2.5" fill="#8FDBFF"><animateMotion dur="34s" repeatCount="indefinite" path="M900,260 A400,210 0 1,0 100,260 A400,210 0 1,0 900,260"/></circle>
+          </g>
+          <g class="orb" style="--a:4deg;--d:-8deg">
+            <ellipse cx="500" cy="260" rx="330" ry="120" fill="none" stroke="rgba(255,255,255,.13)"/>
+            <g><circle r="7" fill="none" stroke="#5CCBFF" stroke-width="1.5"/><circle r="2.5" fill="#5CCBFF"/><animateMotion dur="20s" repeatCount="indefinite" path="M170,260 A330,120 0 1,0 830,260 A330,120 0 1,0 170,260"/></g>
+          </g>
+        </svg>
+      </div>
+    </div>
+    <canvas id="symCanvas" aria-hidden="true"></canvas>
+    <div class="hin">
+      <button class="slot" id="slot" aria-label="심볼 애니메이션 다시 보기"></button>
+      <h1 class="t-d">brilliant.<b>in.practice</b></h1>
+      <p class="tag t-s">생각에서, 실천으로.</p>
+      <p class="hint">심볼을 누르면 다시 그려져요</p>
+    </div>
+    <a class="cue" href="#selected" data-scroll="selected" aria-label="아래로 내려가기">↓</a>
+  </div>
+
+  <div class="sw" id="selected">
+    <div class="wrap">
+      <a class="feat spot rv" id="swFeat" href="#project-03">
+        <div class="txt"></div>
+        <div class="ph"></div>
+      </a>
+    </div>
+    <div class="rail" id="swRail" role="tablist" aria-label="대표 작업"></div>
+    <div class="wrap ctrl">
+      <a class="btn w" href="#work">전체 작업 보기 <span aria-hidden="true">↗</span></a>
+      <div class="arr"><button class="rbtn" data-dir="-1" aria-label="이전 작업">‹</button><button class="rbtn" data-dir="1" aria-label="다음 작업">›</button></div>
+    </div>
+  </div>
+
+  <div class="pr sec">
+    <div class="wrap">
+      <div class="shd rv"><h2 class="t-h2">Project Archieve</h2><p>제품 · 경험 · 리서치</p></div>
+      <div class="pp" id="practice"></div>
+    </div>
+  </div>
+
+  <div class="iv sec">
+    <div class="wrap">
+      <div class="shd rv"><h2 class="t-h">A few sides of me</h2><p class="t-s">Introduce myself</p></div>
+      <div class="ivc rv">
+        <div class="txt">
+          <h3 class="t-h2">SIX WORDS.<br>ONE PERSON.</h3>
+          <p>공을 하나 뽑으면, 그 키워드에 대한<br>짧은 인터뷰가 열려요.</p>
+          <button class="btn w" id="homeDraw">이야기 뽑기 <span aria-hidden="true">↗</span></button>
+        </div>
+        <div class="cap-wrap"><div class="cap" id="homeCap"><span class="dh">놓으면 뽑혀요</span></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="hn sec">
+    <div class="wrap">
+      <div class="top rv">
+        <div class="lhd" style="margin:0"><h2 class="t-h">Notes</h2><p>배우고 생각한 것을 짧게 기록합니다.</p></div>
+        <a class="btn d" href="#notes">전체 노트 <span aria-hidden="true">↗</span></a>
+      </div>
+      <div class="tabs rv" id="hnTabs" role="tablist" aria-label="노트 주제"></div>
+      <div class="nl rv" id="hnList" style="margin-top:16px"></div>
+      <div class="pg" id="hnPg"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= WORK ================= -->
+<section class="page" data-page="work">
+  <div class="wrap ptitle">
+    <h1 class="t-t rv">Work</h1>
+    <p class="rv d1">생각을 실천으로 옮긴 작업 12개를 모았어요.</p>
+    <div class="tabs rv d2" id="wTabs" role="tablist" aria-label="작업 분류"></div>
+  </div>
+  <div class="wrap grid" id="wGrid"></div>
+</section>
+
+<!-- ================= WORK DETAIL ================= -->
+<section class="page" data-page="project" id="pDetail"></section>
+
+<!-- ================= ABOUT ================= -->
+<section class="page" data-page="about">
+  <div class="ahero">
+    <div class="fx" aria-hidden="true">
+      <div class="glow g-deep"></div><div class="glow g-beam"></div><div class="glow g-core"></div><div class="dots"></div>
+    </div>
+    <h1 class="t-d rv">A few sides <b>of me.</b></h1>
+    <p class="t-s rv d1">질문 여섯 개로 만나는 김현아.
+어떤 이야기부터 꺼내볼까요?</p>
+  </div>
+
+  <div class="aiv" id="aboutIv">
+    <div class="wrap">
+      <div class="ivp rv">
+        <div class="left">
+          <div class="cap" id="aboutCap"><span class="lbl">SIX WORDS. ONE PERSON.</span><span class="dh">놓으면 뽑혀요</span></div>
+          <div class="row">
+            <span class="cnt" id="ivCnt">0 / 6</span>
+            <button class="btn a" id="aboutDraw">이야기 뽑기 <span aria-hidden="true">↗</span></button>
+            <button class="btn g" id="aboutReset">다시 뽑기</button>
+          </div>
+        </div>
+        <div class="ivt" id="ivText" aria-live="polite"></div>
+      </div>
+      <div class="chips rv" id="ivChips" aria-label="키워드로 바로 열기"></div>
+      <p class="sr" id="ivStatus" aria-live="polite"></p>
+    </div>
+  </div>
+
+  <div class="tl sec">
+    <div class="wrap">
+      <div class="shd rv"><h2 class="t-h">생각을 실천으로<br>옮겨 온 시간</h2><p>활동과 경력을 한 장씩 넘겨보세요</p></div>
+      <div class="feat tlf spot rv" id="tlFeat"><div class="txt"></div><div class="side"></div></div>
+    </div>
+    <div class="rail" id="tlRail" role="tablist" aria-label="활동 이력"></div>
+    <div class="wrap ctrl">
+      <span class="t-c muted" id="tlCount"></span>
+      <div class="arr"><button class="rbtn" data-dir="-1" aria-label="이전 활동">‹</button><button class="rbtn" data-dir="1" aria-label="다음 활동">›</button></div>
+    </div>
+  </div>
+
+  <div class="ct">
+    <div class="wrap">
+      <div class="ctc rv">
+        <div class="txt">
+          <span class="k">CONNECT</span>
+          <p class="mail">brilliant.in.practice<br>@gmail.com</p>
+          <p class="muted">메일이나 인스타그램으로 연락 주세요.</p>
+          <div class="acts">
+            <a class="btn w" href="mailto:brilliant.in.practice@gmail.com">메일 보내기 <span aria-hidden="true">↗</span></a>
+            <button class="btn d" data-copy="brilliant.in.practice@gmail.com">주소 복사</button>
+            <a class="btn a" href="https://www.instagram.com/brilliant.in.practice/" target="_blank" rel="noopener">@brilliant.in.practice <span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+        <span class="sym bigsym" data-sym></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= NOTES ================= -->
+<section class="page nt" data-page="notes">
+  <div class="wrap ptitle">
+    <h1 class="t-t rv">Notes</h1>
+    <p class="rv d1">배우고 생각한 것을 짧게 기록합니다.</p>
+    <div class="tools rv d2">
+      <div class="tabs" id="nTabs" role="tablist" aria-label="노트 주제"></div>
+      <a class="btn w" href="#write">+ 글쓰기</a>
+    </div>
+  </div>
+  <div class="wrap">
+    <a class="nf spot rv" id="nFeat" href="#note-01"></a>
+    <div class="list">
+      <h2 class="t-h2 lh">전체 노트 <span id="nCount"></span></h2>
+      <div class="nl" id="nList"></div>
+      <div class="pg" id="nPg"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= NOTE DETAIL ================= -->
+<section class="page" data-page="note" id="nDetail"></section>
+
+<!-- ================= WRITE ================= -->
+<section class="page" data-page="write">
+  <div class="wb">
+    <a class="x" href="#notes" aria-label="닫고 노트로 돌아가기">✕</a>
+    <span class="crumb">Notes  /  <b>새 글</b></span>
+    <span class="saved" id="wSaved">아직 저장 전</span>
+    <span class="sp"></span>
+    <button class="btn g" id="wPreview" aria-pressed="false">미리보기</button>
+    <button class="btn a" id="wPublish">발행하기</button>
+  </div>
+  <div class="wl">
+    <div class="wm-main" id="wMain">
+      <div class="ed">
+        <label class="drop" id="wCover">
+          <input type="file" accept="image/*" hidden id="wCoverIn">
+          <span><b>+ 커버 이미지 추가</b> (선택)</span>
+          <small>끌어다 놓거나 클릭해서 올리기 · 16:9 권장</small>
+        </label>
+        <div class="e-title" id="eTitle" contenteditable="true" data-ph="노트 제목이 들어가는 자리" role="textbox" aria-label="제목"></div>
+        <div class="e-sum" id="eSum" contenteditable="true" data-ph="목록에 보일 한 줄 요약을 입력하세요 (선택)" role="textbox" aria-label="한 줄 요약"></div>
+        <div class="e-body" id="eBody" contenteditable="true" role="textbox" aria-multiline="true" aria-label="본문"></div>
+      </div>
+    </div>
+    <aside class="ws" aria-label="발행 설정">
+      <h4>발행 설정</h4>
+      <div class="fld"><span>유형</span><div class="seg" id="wType"><button aria-pressed="true">노트</button><button aria-pressed="false">에세이</button></div></div>
+      <div class="fld"><span>주제</span><div class="tchips" id="wTopics"></div></div>
+      <div class="fld"><label for="wSum">요약</label><textarea class="inp" id="wSum" rows="3" maxlength="120" placeholder="목록과 검색에 보일 한두 문장"></textarea><span class="cnt" id="wSumCnt">0 / 120</span></div>
+      <div class="fld"><label for="wSlug">주소</label><div class="url">…/notes/<input id="wSlug" value="note-title" spellcheck="false"></div></div>
+      <div class="fld"><label for="wDate">발행일</label><input class="inp" type="date" id="wDate"></div>
+      <div class="fld"><span>공개 범위</span>
+        <div class="radio">
+          <label><input type="radio" name="vis" value="public" checked> 공개</label>
+          <label><input type="radio" name="vis" value="link"> 링크가 있는 사람만</label>
+          <label><input type="radio" name="vis" value="draft"> 비공개 <small>(초안으로 보관)</small></label>
+        </div>
+      </div>
+      <p class="wc-stat" id="wStat"></p>
+    </aside>
+  </div>
+  <div class="bm" id="bm" role="listbox" aria-label="블록 추가"></div>
+  <div class="stb" id="stb" role="toolbar" aria-label="서식">
+    <button data-cmd="bold" aria-label="굵게"><b>B</b></button>
+    <button data-cmd="italic" aria-label="기울임"><i>I</i></button>
+    <button data-cmd="underline" aria-label="밑줄"><u>U</u></button>
+    <button data-cmd="strikeThrough" aria-label="취소선"><s>S</s></button>
+    <button data-cmd="link">링크</button>
+    <span class="sep"></span>
+    <button data-cmd="h2">H2</button>
+    <button data-cmd="quote" aria-label="인용">❝</button>
+    <button data-cmd="list">• 목록</button>
+  </div>
+</section>
+</main>
+
+<footer class="ft" id="ft">
+  <div class="wrap">
+    <div class="top">
+      <div><a class="wm" href="#home"><span class="sym" data-sym></span><span><i>brilliant.</i><b>in.practice</b></span></a></div>
+      <div><h4>둘러보기</h4><ul><li><a href="#work">Work</a></li><li><a href="#notes">Notes</a></li><li><a href="#about">About</a></li></ul></div>
+      <div><h4>연락하기</h4><ul>
+        <li><button data-copy="brilliant.in.practice@gmail.com">brilliant.in.practice@gmail.com</button></li>
+        <li><a href="https://www.instagram.com/brilliant.in.practice/" target="_blank" rel="noopener">@brilliant.in.practice</a></li>
+        <li><a href="https://www.instagram.com/brilliant_seonbi/" target="_blank" rel="noopener">@brilliant_seonbi</a></li>
+      </ul></div>
+    </div>
+    <div class="bot"><span>생각에서, 실천으로.  © 2026 김현아. All rights reserved.</span><button id="toTop">맨 위로 ↑</button></div>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status"></div>
+<div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgT">
+  <div class="box"><h3 class="t-h2" id="dlgT"></h3><p id="dlgP"></p><div class="row"><button class="btn a" id="dlgOk">확인</button></div></div>
+</div>
+
+<script src="assets/data.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>

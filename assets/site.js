@@ -1,0 +1,767 @@
+{
+const D = window.BIP;
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const br = s => esc(s).replace(/\n/g, '<br>');
+const pad = D.pad;
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const eio = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+const eout = t => 1 - Math.pow(1 - t, 3);
+const store = {
+  get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
+};
+const hhmm = d => pad(d.getHours()) + ':' + pad(d.getMinutes());
+const today = () => { const d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+
+/* ---------- symbol ---------- */
+const DEG = Math.PI / 180, TAU = Math.PI * 2;
+const PET = [[.024, -.5], [.085, -.147], [.085, .147], [.024, .5], [-.024, .5], [-.085, .147], [-.085, -.147], [-.024, -.5]];
+const starPolys = (cx, cy, s) => [0, 60, 120].map(a => {
+  const c = Math.cos(a * DEG), si = Math.sin(a * DEG);
+  return PET.map(([x, y]) => (cx + (x * c - y * si) * s).toFixed(4) + ',' + (cy + (x * si + y * c) * s).toFixed(4)).join(' ');
+});
+const SYM = (() => {
+  const p = a => [Math.cos(a * DEG).toFixed(4), Math.sin(a * DEG).toFixed(4)];
+  const [sx, sy] = p(-15), [ex, ey] = p(285), k = Math.cos(45 * DEG);
+  return `<svg viewBox="-1.1 -1.1 2.2 2.2" aria-hidden="true"><path d="M${sx} ${sy}A1 1 0 1 1 ${ex} ${ey}" fill="none" stroke="currentColor" stroke-width=".15224"/>${starPolys(k, -k, .628).map(q => `<polygon points="${q}" fill="currentColor"/>`).join('')}</svg>`;
+})();
+const STAR = `<svg viewBox="-.52 -.52 1.04 1.04" aria-hidden="true">${starPolys(0, 0, 1).map(q => `<polygon points="${q}" fill="currentColor"/>`).join('')}</svg>`;
+$$('[data-sym]').forEach(el => { el.innerHTML = SYM; });
+
+/* ---------- shared bits ---------- */
+const ph = (o, label = 'IMAGE', no = '', cls = '') =>
+  `<div class="ph ${cls}" style="--x:${o.x};--y:${o.y}"><span>${esc(label)}</span>${no ? `<b class="no">${esc(no)}</b>` : ''}</div>`;
+let toastT;
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2400); }
+function dialog(title, body) { $('#dlgT').textContent = title; $('#dlgP').textContent = body; $('#dlg').classList.add('on'); $('#dlgOk').focus(); }
+const closeDlg = () => $('#dlg').classList.remove('on');
+$('#dlgOk').addEventListener('click', closeDlg);
+$('#dlg').addEventListener('click', e => { if (e.target.id === 'dlg') closeDlg(); });
+async function copy(text, msg) {
+  try { await navigator.clipboard.writeText(text); toast(msg); } catch (e) { toast('복사가 막혀 있어요 · ' + text); }
+}
+document.addEventListener('click', e => {
+  const c = e.target.closest('[data-copy]'); if (c) { copy(c.dataset.copy, '메일 주소를 복사했어요'); return; }
+  const s = e.target.closest('[data-scroll]'); if (s) { e.preventDefault(); $('#' + s.dataset.scroll).scrollIntoView({ behavior: RM ? 'auto' : 'smooth' }); return; }
+  if (e.target.closest('[data-soon]')) { toast('아직 연결된 링크가 없어요 — 작업 내용을 채우면 연결돼요'); return; }
+  if (e.target.closest('[data-copylink]')) { copy(location.href, '링크를 복사했어요'); return; }
+  const f = e.target.closest('[data-filter]'); if (f) workFilter = f.dataset.filter;
+});
+$('#toTop').addEventListener('click', () => scrollTo({ top: 0, behavior: RM ? 'auto' : 'smooth' }));
+document.addEventListener('pointermove', e => {
+  const s = e.target.closest && e.target.closest('.spot'); if (!s) return;
+  const r = s.getBoundingClientRect();
+  s.style.setProperty('--mx', (e.clientX - r.left) + 'px'); s.style.setProperty('--my', (e.clientY - r.top) + 'px');
+}, { passive: true });
+try {
+  CSS.registerProperty({ name: '--gx', syntax: '<percentage>', inherits: false, initialValue: '6%' });
+  CSS.registerProperty({ name: '--gy', syntax: '<percentage>', inherits: false, initialValue: '96%' });
+} catch (e) { /* older browser: glow jumps instead of gliding */ }
+
+/* reveal on scroll */
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px', threshold: .06 });
+function observe(root = document) { $$('.rv:not(.in)', root).forEach(el => RM ? el.classList.add('in') : io.observe(el)); }
+
+function fadeIn(el, delay = 0) {
+  if (RM || !el.animate) return;
+  el.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 450, delay, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'backwards' });
+}
+
+/* ---------- capsule (interview balls with simple circle physics) ---------- */
+class Capsule {
+  constructor(el, onPick) {
+    this.el = el; this.onPick = onPick; this.active = -1; this.seen = new Set();
+    this.balls = D.interviews.map((iv, i) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'ball'; b.textContent = iv.k.toUpperCase();
+      b.setAttribute('aria-label', `${iv.k} ${iv.ko} 이야기 열기`);
+      el.appendChild(b);
+      return { i, el: b, x: 0, y: 0, vx: 0, vy: 0 };
+    });
+    this.R = 0; this.run = false; this.vis = false; this.drag = null;
+    new ResizeObserver(() => this.resize()).observe(el);
+    new IntersectionObserver(es => { this.vis = es[0].isIntersecting; this.kick(); }).observe(el);
+    el.addEventListener('pointerdown', e => this.down(e));
+    el.addEventListener('click', e => { const b = e.target.closest('.ball'); if (b && e.detail === 0) this.pick(this.balls.findIndex(x => x.el === b)); });
+  }
+  resize() {
+    const w = this.el.clientWidth; if (!w) return;
+    const old = this.R; this.R = w / 2; this.br = w * .135;
+    this.el.style.setProperty('--bd', (this.br * 2) + 'px');
+    if (!old) {
+      const pos = [[-.46, .42], [0, .56], [.46, .42], [-.24, .02], [.24, .02], [0, -.4]];
+      this.balls.forEach((b, k) => { b.x = this.R + pos[k][0] * this.R; b.y = this.R + pos[k][1] * this.R; });
+      for (let k = 0; k < 240; k++) this.step(1 / 60);
+      this.balls.forEach(b => { b.vx = 0; b.vy = 0; });
+    } else { const s = this.R / old; this.balls.forEach(b => { b.x *= s; b.y *= s; }); }
+    this.draw(); this.kick();
+  }
+  step(dt) {
+    const { R, br: r } = this, lim = R - r - 2, g = 2.6 * R, dragB = this.drag && this.drag.b;
+    for (const b of this.balls) {
+      if (b === dragB) continue;
+      b.vy += g * dt; b.vx *= .996; b.vy *= .996; b.x += b.vx * dt; b.y += b.vy * dt;
+    }
+    for (let it = 0; it < 4; it++) {
+      for (let a = 0; a < 6; a++) for (let c = a + 1; c < 6; c++) {
+        const A = this.balls[a], B = this.balls[c];
+        const dx = B.x - A.x, dy = B.y - A.y, d = Math.hypot(dx, dy) || .01, min = r * 2;
+        if (d >= min) continue;
+        const nx = dx / d, ny = dy / d, aw = A === dragB ? 0 : 1, bw = B === dragB ? 0 : 1, s = (aw + bw) || 1, o = min - d;
+        A.x -= nx * o * aw / s; A.y -= ny * o * aw / s; B.x += nx * o * bw / s; B.y += ny * o * bw / s;
+        const rv = (B.vx - A.vx) * nx + (B.vy - A.vy) * ny;
+        if (rv < 0) { const j = -1.35 * rv / 2; A.vx -= j * nx * aw; A.vy -= j * ny * aw; B.vx += j * nx * bw; B.vy += j * ny * bw; }
+      }
+      for (const b of this.balls) {
+        const dx = b.x - R, dy = b.y - R, d = Math.hypot(dx, dy);
+        if (d <= lim) continue;
+        const nx = dx / d, ny = dy / d; b.x = R + nx * lim; b.y = R + ny * lim;
+        const vn = b.vx * nx + b.vy * ny;
+        if (vn > 0) { b.vx = (b.vx - 1.4 * vn * nx) * .97; b.vy = (b.vy - 1.4 * vn * ny) * .97; }
+      }
+    }
+  }
+  draw() { const r = this.br; this.balls.forEach(b => { b.el.style.transform = `translate(${(b.x - r).toFixed(1)}px,${(b.y - r).toFixed(1)}px)`; }); }
+  kick() {
+    if (this.run || !this.vis || !this.R || !this.el.offsetParent || RM) return;
+    this.run = true; let last = performance.now();
+    const f = t => {
+      if (!this.vis || !this.el.offsetParent) { this.run = false; return; }
+      const dt = Math.min(.033, (t - last) / 1000); last = t;
+      this.step(dt); this.draw(); requestAnimationFrame(f);
+    };
+    requestAnimationFrame(f);
+  }
+  down(e) {
+    const bEl = e.target.closest('.ball'); if (!bEl || e.button > 0) return;
+    e.preventDefault();
+    const b = this.balls.find(x => x.el === bEl), r = this.el.getBoundingClientRect();
+    const d = this.drag = { b, sx: e.clientX, sy: e.clientY, lx: e.clientX, ly: e.clientY, lt: performance.now(), r, moved: false };
+    try { bEl.setPointerCapture(e.pointerId); } catch (err) { /* capture unsupported */ }
+    bEl.classList.add('drag');
+    const mv = ev => {
+      const now = performance.now(), dt = Math.max(8, now - d.lt) / 1000;
+      if (Math.hypot(ev.clientX - d.sx, ev.clientY - d.sy) > 6) { d.moved = true; this.el.classList.add('dragging'); }
+      b.vx = (ev.clientX - d.lx) / dt; b.vy = (ev.clientY - d.ly) / dt;
+      d.lx = ev.clientX; d.ly = ev.clientY; d.lt = now;
+      b.x = ev.clientX - d.r.left; b.y = ev.clientY - d.r.top;
+      if (!this.run) { this.step(0); this.draw(); }
+    };
+    const up = ev => {
+      bEl.removeEventListener('pointermove', mv); bEl.removeEventListener('pointerup', up); bEl.removeEventListener('pointercancel', up);
+      bEl.classList.remove('drag'); this.el.classList.remove('dragging'); this.drag = null;
+      b.vx = clamp(b.vx, -1200, 1200); b.vy = clamp(b.vy, -1200, 1200);
+      if (ev.type === 'pointerup') this.pick(b.i);
+    };
+    bEl.addEventListener('pointermove', mv); bEl.addEventListener('pointerup', up); bEl.addEventListener('pointercancel', up);
+  }
+  pick(i) {
+    if (i < 0) return;
+    this.active = i; this.seen.add(i); this.mark();
+    this.balls[i].vy -= this.R * 1.4; this.kick();
+    if (this.onPick) this.onPick(i);
+  }
+  mark() { this.balls.forEach(b => { b.el.classList.toggle('on', b.i === this.active); b.el.classList.toggle('seen', this.seen.has(b.i) && b.i !== this.active); }); }
+  shake() { this.balls.forEach(b => { b.vx += (Math.random() - .5) * this.R * 5; b.vy -= (.4 + Math.random()) * this.R * 2.4; }); this.kick(); }
+  reset() { this.seen.clear(); this.active = -1; this.mark(); this.shake(); }
+  draw1(done) {
+    if (this.busy) return; this.busy = true; this.shake();
+    setTimeout(() => {
+      this.busy = false;
+      let pool = [0, 1, 2, 3, 4, 5].filter(k => !this.seen.has(k));
+      if (!pool.length) pool = [0, 1, 2, 3, 4, 5].filter(k => k !== this.active);
+      const k = pool[Math.floor(Math.random() * pool.length)];
+      this.pick(k); if (done) done(k);
+    }, RM ? 0 : 750);
+  }
+}
+
+/* ---------- carousel (feature card + tile rail) ---------- */
+function carousel({ rail, feat, ctrl, items, tile, render, auto = 0, start = 0, onSet }) {
+  let i = -1, timer = 0, hover = false, vis = false;
+  rail.innerHTML = items.map((it, k) => `<button class="tile" role="tab" aria-selected="false" data-k="${k}">${tile(it, k)}</button>`).join('');
+  const tiles = $$('.tile', rail);
+  function center(k, smooth) {
+    const t = tiles[k]; if (!rail.clientWidth) return;
+    rail.scrollTo({ left: t.offsetLeft - (rail.clientWidth - t.offsetWidth) / 2, behavior: smooth && !RM ? 'smooth' : 'auto' });
+  }
+  function set(k) {
+    k = (k + items.length) % items.length; if (k === i) return;
+    const first = i < 0; i = k;
+    tiles.forEach((t, j) => t.setAttribute('aria-selected', String(j === k)));
+    center(k, !first);
+    if (onSet) onSet(k);
+    if (first || RM) { render(items[k], k); return; }
+    feat.classList.add('swap');
+    setTimeout(() => { render(items[k], k); feat.classList.remove('swap'); }, 260);
+  }
+  function restart() { clearInterval(timer); if (auto && vis && !hover && !RM) timer = setInterval(() => set(i + 1), auto); }
+  rail.addEventListener('click', e => { const b = e.target.closest('.tile'); if (b) { set(+b.dataset.k); restart(); } });
+  $$('[data-dir]', ctrl).forEach(b => b.addEventListener('click', () => { set(i + +b.dataset.dir); restart(); }));
+  rail.addEventListener('keydown', e => {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    e.preventDefault(); set(i + (e.key === 'ArrowRight' ? 1 : -1)); tiles[i].focus({ preventScroll: true }); restart();
+  });
+  if (auto) {
+    new IntersectionObserver(es => { vis = es[0].isIntersecting; restart(); }, { threshold: .35 }).observe(feat);
+    [feat, rail].forEach(el => {
+      el.addEventListener('pointerenter', () => { hover = true; restart(); });
+      el.addEventListener('pointerleave', () => { hover = false; restart(); });
+    });
+  }
+  new ResizeObserver(() => center(i, false)).observe(rail);
+  set(start);
+  return { set, recenter: () => center(i, false) };
+}
+
+/* ================= HOME ================= */
+/* hero: symbol intro (rings → star → orbit trail → circle), glows, parallax */
+const hero = $('#hero'), cv = $('#symCanvas'), slot = $('#slot'), ctx = cv.getContext('2d');
+const P1 = 1.4, P2 = 3.2, P3 = 4.0, P4 = 6.7, P5 = 7.7, SPEED = 1.15;
+let HW = 0, HH = 0, dpr = 1, CX = 0, CY = 0, R = 46, os = 1, t0 = 0, last = 0, raf = 0, heroVis = true, parts = [], spin = 0, hot = false;
+function heroSize() {
+  const r = hero.getBoundingClientRect(); if (!r.width) return;
+  dpr = Math.min(2, devicePixelRatio || 1); HW = r.width; HH = r.height;
+  cv.width = Math.round(HW * dpr); cv.height = Math.round(HH * dpr);
+  const s = slot.getBoundingClientRect();
+  CX = s.left - r.left + s.width / 2; CY = s.top - r.top + s.height / 2; R = s.width * .37;
+  os = Math.min(1, HW * .94 / 1000);
+  hero.style.setProperty('--cx', CX + 'px'); hero.style.setProperty('--cy', CY + 'px'); hero.style.setProperty('--os', os.toFixed(3));
+  if (!raf) drawFrame(performance.now());
+}
+function ePt(th, rx, ry, rot) {
+  const c = Math.cos(th), s = Math.sin(th), cr = Math.cos(rot), sr = Math.sin(rot), x = rx * c, y = ry * s;
+  return [CX + x * cr - y * sr, CY + x * sr + y * cr];
+}
+function star(x, y, s, rot, a) {
+  if (a <= 0) return;
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.globalAlpha = a; ctx.fillStyle = '#fff';
+  ctx.shadowColor = 'rgba(253,222,167,.95)'; ctx.shadowBlur = s * .55;
+  for (const k of [0, 60, 120]) {
+    ctx.save(); ctx.rotate(k * DEG); ctx.beginPath();
+    PET.forEach(([px, py], j) => j ? ctx.lineTo(px * s, py * s) : ctx.moveTo(px * s, py * s));
+    ctx.closePath(); ctx.fill(); ctx.restore();
+  }
+  ctx.restore();
+}
+function trail(a0, a1, rx, ry, rot, w) {
+  if (a1 <= a0) return;
+  ctx.save(); ctx.strokeStyle = '#fff'; ctx.lineWidth = w; ctx.lineCap = 'butt';
+  ctx.shadowColor = 'rgba(242,150,60,.9)'; ctx.shadowBlur = w * 1.4;
+  ctx.beginPath(); ctx.ellipse(CX, CY, rx, ry, rot, a0, a1); ctx.stroke(); ctx.restore();
+}
+function drawFrame(now) {
+  if (!HW) return;
+  if (!t0) t0 = now;
+  const dt = Math.min(.05, (now - (last || now)) / 1000); last = now;
+  const T = RM ? P5 : (now - t0) / 1000 * SPEED;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, HW, HH);
+  const S = .628 * R, W0 = .15224 * R, rxE = 490 * os, ryE = 170 * os, rotE = -8 * DEG;
+  spin += dt * (hot ? 2.2 : .14);
+  if (T < P2) {
+    const me = eio(clamp((T - P1) / (P2 - P1))), o = lerp(2.6 * S, S, me);
+    for (let k = 0; k < 3; k++) {
+      const ang = k * 60 * DEG + (1 - me) * T * (90 + 40 * k) * DEG * (k % 2 ? -1 : 1);
+      const rx = o * (.14 + .2 * (.5 + .5 * Math.sin(T * 2.6 + k * 2.1)));
+      ctx.save(); ctx.translate(CX, CY); ctx.rotate(ang);
+      ctx.globalAlpha = (1 - me) * .9 * clamp(T / .4); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.3;
+      ctx.shadowColor = 'rgba(253,222,167,.9)'; ctx.shadowBlur = 8;
+      ctx.beginPath(); ctx.ellipse(0, 0, lerp(rx, .085 * o, me), .49 * o, 0, 0, TAU); ctx.stroke(); ctx.restore();
+    }
+    star(CX, CY, o, 0, me);
+  } else if (T < P3) {
+    const u = eio((T - P2) / (P3 - P2)), [ex, ey] = ePt(-45 * DEG, rxE, ryE, rotE);
+    const lift = Math.sin(u * Math.PI) * 30;
+    star(lerp(CX, ex, u), lerp(CY, ey, u) - lift, S, u * 60 * DEG, 1);
+  } else if (T < P4) {
+    const u = eio((T - P3) / (P4 - P3)), th = (-45 + 360 * u) * DEG;
+    trail(-15 * DEG, th - 30 * DEG, rxE, ryE, rotE, W0 * lerp(.5, .8, u));
+    const [x, y] = ePt(th, rxE, ryE, rotE);
+    for (let k = 0; k < 3; k++) parts.push({ x: x + (Math.random() - .5) * W0 * 2, y: y + (Math.random() - .5) * W0 * 2, vx: (Math.random() - .5) * 30, vy: (Math.random() - .5) * 30, l: 1, s: .6 + Math.random() * 1.4 });
+    star(x, y, S, th * 2, 1);
+  } else {
+    const v = T < P5 ? eio((T - P4) / (P5 - P4)) : 1;
+    const rx = lerp(rxE, R, v), ry = lerp(ryE, R, v), rot = lerp(rotE, 0, v);
+    trail(-15 * DEG, 285 * DEG, rx, ry, rot, W0 * lerp(.8, 1, v));
+    const [x, y] = ePt(315 * DEG, rx, ry, rot);
+    star(x, y, S, (T < P5 ? (1 - v) * 4 * TAU : 0) + spin, 1);
+  }
+  if (parts.length) {
+    ctx.save(); ctx.fillStyle = '#FFE2B0';
+    parts = parts.filter(p => (p.l -= dt / 1.3) > 0);
+    if (parts.length > 500) parts.splice(0, parts.length - 500);
+    for (const p of parts) { p.x += p.vx * dt; p.y += p.vy * dt; ctx.globalAlpha = p.l * .8; ctx.fillRect(p.x, p.y, p.s, p.s); }
+    ctx.restore();
+  }
+}
+function heroLoop(now) { if (current !== 'home' || !heroVis) { raf = 0; return; } drawFrame(now); raf = requestAnimationFrame(heroLoop); }
+function heroStart() { if (RM) { heroSize(); return; } if (!raf) raf = requestAnimationFrame(heroLoop); }
+new IntersectionObserver(es => { heroVis = es[0].isIntersecting; if (heroVis && current === 'home') heroStart(); }).observe(hero);
+new ResizeObserver(heroSize).observe(hero);
+slot.addEventListener('click', () => { if (RM) return; t0 = performance.now(); parts = []; heroStart(); });
+slot.addEventListener('pointerenter', () => { hot = true; });
+slot.addEventListener('pointerleave', () => { hot = false; });
+hero.addEventListener('pointermove', e => {
+  const r = hero.getBoundingClientRect();
+  hero.style.setProperty('--px', ((e.clientX - r.left) / r.width * 2 - 1).toFixed(3));
+  hero.style.setProperty('--py', ((e.clientY - r.top) / r.height * 2 - 1).toFixed(3));
+});
+hero.addEventListener('pointerleave', () => { hero.style.setProperty('--px', 0); hero.style.setProperty('--py', 0); });
+if (RM) { const o = $('#orbSvg'); if (o && o.pauseAnimations) o.pauseAnimations(); }
+
+/* selected work */
+const swFeat = $('#swFeat');
+carousel({
+  rail: $('#swRail'), feat: swFeat, ctrl: $('#selected .ctrl'), items: D.works.slice(0, 6), start: 2, auto: 6000,
+  tile: w => `<h3>${w.name}\n${w.title}</h3><span class="bt"><span>${D.CAT[w.cat][1].toUpperCase()}</span><span class="st">${STAR}</span></span>`,
+  render: w => {
+    swFeat.href = '#project-' + w.id;
+    swFeat.innerHTML = `<div class="txt"><h3 class="t-h">${w.name}<br>${w.title}</h3><p>${esc(w.desc)}</p><span class="meta">${w.role} · ${w.year}</span></div>${ph(w, 'IMAGE', w.id)}`;
+  }
+});
+
+/* practice panels */
+const groups = [['product', '제품 디자인', 'product', [0, 1, 2, 3]], ['ux/ui', 'UX/UI 디자인', 'uxui', [4, 5, 6, 7]], ['research', '디자인 리서치', 'research', [8, 9, 10, 11]]];
+$('#practice').innerHTML = groups.map(([en, ko, f, ids]) => `<div class="pan spot rv"><div><h3>practice in<b>${en}</b></h3><a class="sub" href="#work" data-filter="${f}">${ko} <span aria-hidden="true">›</span></a></div><div class="pills">${ids.map(k => { const w = D.works[k]; return `<a class="pill" href="#project-${w.id}">${w.name} — ${w.line}<i aria-hidden="true">›</i></a>`; }).join('')}</div></div>`).join('');
+$$('#practice .pan').forEach(pan => {
+  pan.addEventListener('pointerover', e => {
+    const p = e.target.closest('.pill'); if (!p) return;
+    const r = pan.getBoundingClientRect(), q = p.getBoundingClientRect();
+    pan.style.setProperty('--gx', ((q.left + q.width * .3 - r.left) / r.width * 100).toFixed(1) + '%');
+    pan.style.setProperty('--gy', ((q.top + q.height / 2 - r.top) / r.height * 100).toFixed(1) + '%');
+  });
+  pan.addEventListener('pointerleave', () => { pan.style.removeProperty('--gx'); pan.style.removeProperty('--gy'); });
+});
+
+/* interview teaser → About */
+let pendingIv = null;
+const homeCap = new Capsule($('#homeCap'), i => { pendingIv = i; setTimeout(() => { location.hash = 'about'; }, RM ? 0 : 520); });
+$('#homeDraw').addEventListener('click', () => homeCap.draw1());
+
+/* notes lists */
+const noteRow = n => `<a class="nr" href="#note-${n.id}"><span class="ty">${n.type}</span><span class="ti">${esc(n.title)}</span><span class="to">${n.topic}</span><span class="da">${n.date}</span></a>`;
+function notesList({ tabs, list, pg, per, countEl }) {
+  let topic = '전체', page = 0;
+  const cats = ['전체', ...D.topics];
+  tabs.innerHTML = cats.map(t => `<button class="tab" role="tab" data-t="${t}" aria-selected="false">${t}${t === '전체' ? `<small>${D.notes.length}</small>` : ''}</button>`).join('');
+  function render(anim) {
+    const all = topic === '전체' ? D.notes : D.notes.filter(n => n.topic === topic);
+    const pages = Math.max(1, Math.ceil(all.length / per)); page = Math.min(page, pages - 1);
+    list.innerHTML = all.slice(page * per, page * per + per).map(noteRow).join('') || '<p class="muted" style="padding:24px 12px">아직 노트가 없어요.</p>';
+    pg.innerHTML = pages > 1 ? Array.from({ length: pages }, (_, k) => `<button data-p="${k}" aria-current="${k === page}" aria-label="${k + 1}페이지">${k + 1}</button>`).join('') + (page < pages - 1 ? `<button data-p="${page + 1}" aria-label="다음 페이지">›</button>` : '') : '';
+    if (countEl) countEl.textContent = all.length;
+    $$('.tab', tabs).forEach(t => t.setAttribute('aria-selected', String(t.dataset.t === topic)));
+    if (anim) $$('.nr', list).forEach((r, k) => fadeIn(r, k * 30));
+  }
+  tabs.addEventListener('click', e => { const b = e.target.closest('.tab'); if (b) { topic = b.dataset.t; page = 0; render(true); } });
+  pg.addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (b) { page = +b.dataset.p; render(true); list.scrollIntoView({ block: 'nearest', behavior: RM ? 'auto' : 'smooth' }); } });
+  render(false);
+}
+notesList({ tabs: $('#hnTabs'), list: $('#hnList'), pg: $('#hnPg'), per: 6 });
+
+/* ================= WORK ================= */
+let workFilter = 'all';
+const wcats = [['all', '전체'], ['product', '제품'], ['uxui', 'UX/UI'], ['research', '리서치'], ['branding', '브랜딩'], ['robotics', '로보틱스']];
+$('#wTabs').innerHTML = wcats.map(([k, l]) => `<button class="tab" role="tab" data-f="${k}" aria-selected="false">${l}${k === 'all' ? `<small>${D.works.length}</small>` : ''}</button>`).join('');
+$('#wGrid').innerHTML = D.works.map(w => `<a class="wc rv" href="#project-${w.id}" data-cat="${w.cat}">${ph(w, 'IMAGE', w.id)}<div><h3>${w.name}</h3><p>${D.CAT[w.cat][1]} · ${w.year}</p></div></a>`).join('');
+function applyWork(anim) {
+  $$('#wTabs .tab').forEach(t => t.setAttribute('aria-selected', String(t.dataset.f === workFilter)));
+  let n = 0;
+  $$('#wGrid .wc').forEach(c => {
+    const show = workFilter === 'all' || c.dataset.cat === workFilter;
+    c.classList.toggle('out', !show);
+    if (show && anim) { c.classList.add('in'); fadeIn(c, n++ * 50); }
+  });
+}
+$('#wTabs').addEventListener('click', e => { const b = e.target.closest('.tab'); if (b) { workFilter = b.dataset.f; applyWork(true); } });
+
+/* ================= WORK DETAIL ================= */
+let spy = null;
+function renderProject(id) {
+  const k = D.works.findIndex(w => w.id === id), w = D.works[k], prev = D.works[(k + 11) % 12], next = D.works[(k + 1) % 12];
+  const secs = [['overview', '개요'], ['problem', '문제'], ['process', '과정'], ['solution', '해결'], ['outcome', '결과']];
+  const fig = (label, cap) => `<figure>${ph(w, label)}<figcaption>${cap}</figcaption></figure>`;
+  const el = $('#pDetail');
+  el.innerHTML = `
+  <div class="wrap dt-hd">
+    <a class="back rv" href="#work">‹  전체 작업</a>
+    <p class="t-c rv" style="color:var(--accent);font-weight:700">${w.role} · ${w.year}</p>
+    <h1 class="t-t rv d1">${w.name} — ${w.title}</h1>
+    <p class="lead rv d1">프로젝트를 한 문장으로 요약하는 자리. 어떤 문제를, 누구를 위해, 어떻게 풀었는지.</p>
+    <dl class="facts rv d2"><div><dt>역할</dt><dd>${w.role}</dd></div><div><dt>팀</dt><dd>${w.team}</dd></div><div><dt>기간</dt><dd>${w.period}</dd></div><div><dt>도구</dt><dd>${w.tools}</dd></div></dl>
+    <div class="acts rv d2"><button class="btn w" data-soon>라이브 사이트 <span aria-hidden="true">↗</span></button><button class="btn d" data-soon>프로토타입 보기 <span aria-hidden="true">↗</span></button></div>
+  </div>
+  <div class="wrap">
+    <div class="rv">${ph(w, 'COVER — 이미지 · 영상 16:9', w.id, 'cover')}</div>
+    <div class="sum rv"><div><b>문제</b><p>사용자가 겪던 문제를 한 문장으로.</p></div><div><b>해결</b><p>내가 만든 해결책을 한 문장으로.</p></div><div><b>결과</b><p>만들어진 변화를 숫자나 한 문장으로.</p></div></div>
+  </div>
+  <nav class="stabs" aria-label="섹션 바로가기"><div class="wrap">${secs.map(([s, l]) => `<button data-sec="${s}">${l}</button>`).join('')}</div></nav>
+  <div class="wrap">
+    <section class="cs" id="cs-overview"><span class="no rv">01 · 개요</span><h2 class="t-h rv">배경과 개요</h2><p class="intro rv">어떤 배경에서 시작했는지, 누구를 위한 무엇인지, 나의 역할 범위를 2–3문장으로 적어요.</p>
+      <div class="media rv">${fig('IMAGE · Full', '프로젝트를 대표하는 장면 한 장')}</div></section>
+    <section class="cs" id="cs-problem"><span class="no rv">02 · 문제</span><h2 class="t-h rv">문제와 인사이트</h2><p class="intro rv">사용자가 겪던 문제와 리서치에서 발견한 것을 정리해요.</p>
+      <div class="ins rv"><b>KEY INSIGHT</b><blockquote>“리서치에서 발견한 핵심 인사이트를 한 문장으로.”</blockquote><small>근거: 인터뷰 8명, 설문 120명</small></div>
+      <div class="media h rv">${fig('IMAGE · Half', '리서치 자료 · 인터뷰 정리')}${fig('IMAGE · Half', '문제 지점 · 여정 지도')}</div></section>
+    <section class="cs" id="cs-process"><span class="no rv">03 · 과정</span><h2 class="t-h rv">어떻게 풀었나</h2><p class="intro rv">단계별로 무엇을 했고, 왜 그렇게 결정했는지 짧게 적어요.</p>
+      <div class="steps rv">${[['리서치', '인터뷰·관찰로 문제 확인'], ['정의', '핵심 문제와 목표 설정'], ['아이디에이션', '아이디어 발산과 선택'], ['검증', '프로토타입 테스트와 개선']].map(([t, d], j) => `<div><i>${pad(j + 1)}</i><b>${t}</b><p>${d}</p></div>`).join('')}</div>
+      <div class="media h rv">${fig('IMAGE · Half', '스케치 · 와이어프레임')}${fig('IMAGE · Half', '사용성 테스트 장면')}</div></section>
+    <section class="cs" id="cs-solution"><span class="no rv">04 · 해결</span><h2 class="t-h rv">핵심 화면과 기능</h2><p class="intro rv">최종 결과물을 보여주고, 화면마다 어떤 문제를 풀었는지 한 줄씩 붙여요.</p>
+      <div class="media rv">${fig('IMAGE · Full', '대표 화면 · 영상도 가능')}</div>
+      <div class="media t rv">${fig('IMAGE · Third', '기능 1 — 한 줄 설명')}${fig('IMAGE · Third', '기능 2 — 한 줄 설명')}${fig('IMAGE · Third', '기능 3 — 한 줄 설명')}</div></section>
+    <section class="cs" id="cs-outcome"><span class="no rv">05 · 결과</span><h2 class="t-h rv">결과와 배운 점</h2><p class="intro rv">만들어진 변화를 숫자로 보여주고, 다음에 다르게 할 점을 적어요.</p>
+      <div class="stats rv"><div><strong>00%</strong><span>지표 설명</span></div><div><strong>0.0×</strong><span>지표 설명</span></div><div><strong>00+</strong><span>지표 설명</span></div></div>
+      <div class="learn rv"><b>배운 점</b><p>프로젝트를 통해 배운 것과 다음에 다르게 할 점을 3–4문장으로 정리하는 자리예요.</p></div></section>
+  </div>
+  <div class="wrap pn"><a href="#project-${prev.id}"><small>‹ 이전 작업</small><b>${prev.name}</b></a><a href="#project-${next.id}"><small>다음 작업 ›</small><b>${next.name}</b></a></div>
+  <div class="wrap c"><a class="btn d" href="#work">전체 작업 보기 <span aria-hidden="true">↗</span></a></div>`;
+  const bar = $('.stabs .wrap', el), btns = $$('[data-sec]', el);
+  bar.addEventListener('click', e => { const b = e.target.closest('[data-sec]'); if (b) $('#cs-' + b.dataset.sec).scrollIntoView({ behavior: RM ? 'auto' : 'smooth' }); });
+  const setOn = s => btns.forEach(b => {
+    const on = b.dataset.sec === s; b.classList.toggle('on', on);
+    if (on) bar.scrollTo({ left: b.offsetLeft - 24, behavior: RM ? 'auto' : 'smooth' });
+  });
+  if (spy) spy.disconnect();
+  spy = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) setOn(e.target.id.slice(3)); }), { rootMargin: '-40% 0px -55% 0px' });
+  $$('.cs', el).forEach(s => spy.observe(s));
+  observe(el);
+  document.title = `${w.name} — brilliant.in.practice`;
+}
+
+/* ================= ABOUT ================= */
+const ivText = $('#ivText');
+function swapIv(html) {
+  if (RM || !ivText.innerHTML) { ivText.innerHTML = html; return; }
+  ivText.classList.add('swap');
+  setTimeout(() => { ivText.innerHTML = html; ivText.classList.remove('swap'); }, 230);
+}
+const ivEmpty = `<p class="meta">INTERVIEWS  ·  ${D.ivDate}</p><h3>Six words.<span>여섯 개의 키워드</span></h3><p class="empty">캡슐 속 공을 하나 눌러 보거나, 끌었다가 놓아 보세요. 그 키워드에 대한 짧은 인터뷰가 열려요.</p><div class="actions"><button class="btn w" data-act="draw">이야기 뽑기 <span aria-hidden="true">↗</span></button></div>`;
+function openIv(i) {
+  const iv = D.interviews[i];
+  swapIv(`<p class="meta">INTERVIEW ${pad(i + 1)}  ·  ${D.ivDate}</p><h3>${iv.k}<span>${iv.ko}</span></h3><p class="q">${esc(iv.q)}</p><div class="a">${iv.a.map(p => `<p>${esc(p)}</p>`).join('')}</div><div class="actions"><button class="btn w" data-act="draw">다른 이야기 뽑기 <span aria-hidden="true">↗</span></button></div>`);
+  syncIv(); $('#ivStatus').textContent = `${iv.k} 이야기를 열었어요. ${aboutCap.seen.size}개를 만나봤어요.`;
+}
+function syncIv() {
+  $('#ivCnt').textContent = `${aboutCap.seen.size} / 6`;
+  $$('#ivChips .chip').forEach((c, k) => { c.setAttribute('aria-pressed', String(k === aboutCap.active)); c.classList.toggle('seen', aboutCap.seen.has(k)); });
+}
+const aboutCap = new Capsule($('#aboutCap'), openIv);
+$('#ivChips').innerHTML = D.interviews.map((iv, i) => `<button class="chip" data-i="${i}" aria-pressed="false">${iv.k} ${iv.ko}</button>`).join('');
+$('#ivChips').addEventListener('click', e => { const c = e.target.closest('.chip'); if (c) aboutCap.pick(+c.dataset.i); });
+$('#aboutDraw').addEventListener('click', () => aboutCap.draw1());
+$('#aboutReset').addEventListener('click', () => { aboutCap.reset(); swapIv(ivEmpty); syncIv(); $('#ivStatus').textContent = '처음부터 다시 뽑을 수 있어요.'; });
+ivText.addEventListener('click', e => { if (e.target.closest('[data-act=draw]')) aboutCap.draw1(); });
+ivText.innerHTML = ivEmpty;
+
+/* timeline */
+const tlFeat = $('#tlFeat');
+carousel({
+  rail: $('#tlRail'), feat: tlFeat, ctrl: $('.tl .ctrl'), items: D.timeline, start: D.timeline.length - 1,
+  tile: t => `<h3>${br(t.name)}</h3><span class="bt"><span>${t.year}</span><span class="st">${STAR}</span></span>`,
+  render: t => {
+    tlFeat.innerHTML = `<div class="txt"><span class="t-c" style="color:var(--accent);font-weight:700">${esc(t.period)}</span><h3 class="t-h">${br(t.name)}</h3><p class="role">${esc(t.role)}</p><span class="meta">활동 설명은 직접 채워 넣을 자리예요.</span></div><div class="side"><div class="big">${t.year}</div></div>`;
+  },
+  onSet: k => { $('#tlCount').textContent = `${k + 1} / ${D.timeline.length}`; }
+});
+
+/* ================= NOTES ================= */
+const nf = D.notes[0];
+$('#nFeat').href = '#note-' + nf.id;
+$('#nFeat').innerHTML = `<div class="txt"><span class="k">최신 노트</span><h3 class="t-h">${esc(nf.title)}</h3><p>${esc(nf.sum)}</p><span class="meta">${nf.type} · ${nf.date} · ${nf.min}분</span></div>${ph(nf, 'IMAGE')}`;
+notesList({ tabs: $('#nTabs'), list: $('#nList'), pg: $('#nPg'), per: 10, countEl: $('#nCount') });
+
+function renderNote(id) {
+  const k = D.notes.findIndex(n => n.id === id), n = D.notes[k], N = D.notes.length;
+  const older = D.notes[(k + 1) % N], newer = D.notes[(k - 1 + N) % N];
+  const more = [1, 2, 3].map(j => D.notes[(k + j) % N]);
+  const el = $('#nDetail');
+  el.innerHTML = `
+  <article>
+    <header class="art art-hd"><a class="back rv" href="#notes">‹  전체 노트</a><span class="k rv">${n.topic} · ${n.type}</span><h1 class="t-t rv d1">${esc(n.title)}</h1><p class="m rv d1">${n.date} · ${n.min}분 읽기</p></header>
+    <div class="rv d2">${ph(n, 'COVER (선택)', '', 'art-cover')}</div>
+    <div class="art">
+      <div class="prose rv">
+        <p>본문 첫 문단이 들어가는 자리예요. 한 문단은 3–5문장 정도로, 줄 길이는 720px을 넘지 않게 해서 읽기 편하게 만들어요.</p>
+        <p>두 번째 문단. 노트는 길게 쓰지 않아도 돼요. 배운 것 하나, 생각 하나를 분명하게 남기는 게 목표예요.</p>
+        <h2>소제목이 들어가는 자리</h2>
+        <p>소제목 아래 문단. 필요하면 이미지와 캡션, 인용, 목록을 섞어 써요.</p>
+        <figure>${ph(n, 'IMAGE 16:9')}<figcaption>이미지 설명 한 줄</figcaption></figure>
+        <blockquote>인용이나 강조하고 싶은 한 문장이 들어가는 자리.</blockquote>
+        <ul><li>목록 항목 하나</li><li>목록 항목 둘</li><li>목록 항목 셋</li></ul>
+        <p>마무리 문단. 이 노트에서 남기고 싶은 생각을 한두 문장으로 정리해요.</p>
+      </div>
+      <div class="tags"><div class="t"><span>#${n.topic}</span><span>#${n.type}</span><span>#기록</span></div><button class="btn d" data-copylink>링크 복사</button></div>
+      <div class="pn" style="padding-bottom:0"><a href="#note-${older.id}"><small>‹ 이전 노트</small><b>${esc(older.title)}</b></a><a href="#note-${newer.id}"><small>다음 노트 ›</small><b>${esc(newer.title)}</b></a></div>
+    </div>
+  </article>
+  <div class="wrap more"><h2 class="t-h2">다른 노트</h2><div class="cards">${more.map(m => `<a href="#note-${m.id}"><small>${m.type} · ${m.topic}</small><b>${esc(m.title)}</b><span>${m.date}</span></a>`).join('')}</div></div>`;
+  observe(el);
+  document.title = `${n.title} — brilliant.in.practice`;
+}
+
+/* ================= WRITE (editor demo) ================= */
+const E = { title: $('#eTitle'), sum: $('#eSum'), body: $('#eBody'), bm: $('#bm'), stb: $('#stb'), main: $('#wMain') };
+const DRAFT = 'bip-draft-v1';
+const BLOCKS = [['T', '텍스트', '일반 문단', 'p'], ['H', '소제목', '섹션 나누기', 'h2'], ['▣', '이미지', '사진·GIF + 캡션', 'img'], ['❝', '인용', '강조하고 싶은 문장', 'quote'], ['•', '목록', '글머리 기호 목록', 'ul'], ['—', '구분선', '내용 사이 쉼표', 'hr'], ['▶', '임베드', '영상·링크·Figma', 'embed']];
+const BODY0 = '<p>생각을 실천으로 옮긴 과정을 짧게 기록하는 문단이에요. 단어를 선택하면 위에 서식 도구가 떠요.</p><h2>소제목</h2><p>소제목 아래 문단이에요. 엔터를 치면 새 문단, \'/\'를 치면 블록 메뉴가 열려요.</p><p><br></p>';
+const figHTML = () => `<figure contenteditable="false"><div class="ph" style="--x:30%;--y:80%" data-pick><span>IMAGE · 눌러서 올리기</span></div><figcaption contenteditable="true" data-ph="캡션을 입력하세요"></figcaption></figure>`;
+let topicsOn = new Set(['타이포그래피']), extraTopics = [], wType = '노트', slugTouched = false, saveT = 0, preview = false;
+const imgIn = Object.assign(document.createElement('input'), { type: 'file', accept: 'image/*', hidden: true });
+document.body.appendChild(imgIn);
+let imgTarget = null;
+try { document.execCommand('defaultParagraphSeparator', false, 'p'); } catch (e) { /* ignore */ }
+
+function caret(el, atEnd) { const r = document.createRange(); r.selectNodeContents(el); r.collapse(!atEnd); const s = getSelection(); s.removeAllRanges(); s.addRange(r); }
+function curBlock() {
+  const s = getSelection(); if (!s.rangeCount) return null;
+  let n = s.anchorNode; if (!n || !E.body.contains(n) || n === E.body) return null;
+  while (n && n.parentNode !== E.body) n = n.parentNode;
+  return n;
+}
+function ensureBody() { if (!E.body.firstElementChild) E.body.innerHTML = '<p><br></p>'; }
+function markEmpty() {
+  $$('p.empty', E.body).forEach(p => p.classList.remove('empty'));
+  const b = curBlock(); if (b && b.nodeName === 'P' && !b.textContent && document.activeElement === E.body) b.classList.add('empty');
+  E.title.classList.toggle('empty', !E.title.textContent);
+  E.sum.classList.toggle('empty', !E.sum.textContent);
+}
+/* slash menu */
+let bmOpen = false, bmSel = 0, bmItems = [], bmBlock = null;
+function bmShow(q) {
+  bmItems = BLOCKS.filter(b => !q || b[1].includes(q) || b[3].startsWith(q.toLowerCase()));
+  bmSel = clamp(bmSel, 0, Math.max(0, bmItems.length - 1));
+  E.bm.innerHTML = '<h5>블록 추가</h5>' + (bmItems.length ? bmItems.map((b, k) => `<button role="option" data-k="${k}" class="${k === bmSel ? 'on' : ''}" aria-selected="${k === bmSel}"><i>${b[0]}</i><span><b>${b[1]}</b><small>${b[2]}</small></span></button>`).join('') : '<p class="none">맞는 블록이 없어요</p>');
+  const s = getSelection(); let r = s.rangeCount ? s.getRangeAt(0).getBoundingClientRect() : null;
+  if (!r || (!r.width && !r.height && !r.top)) r = bmBlock.getBoundingClientRect();
+  const top = r.bottom + 8 + 360 > innerHeight ? Math.max(8, r.top - 368) : r.bottom + 8;
+  E.bm.style.top = top + 'px'; E.bm.style.left = clamp(r.left, 8, innerWidth - 288) + 'px';
+  E.bm.classList.add('on'); bmOpen = true;
+}
+function bmHide() { E.bm.classList.remove('on'); bmOpen = false; bmSel = 0; }
+function bmChoose(k) {
+  const b = bmItems[k], blk = bmBlock; bmHide(); if (!b || !blk) return;
+  const after = () => { const p = document.createElement('p'); p.innerHTML = '<br>'; return p; };
+  let node, focus;
+  if (b[3] === 'p') { blk.innerHTML = '<br>'; focus = blk; }
+  else if (b[3] === 'h2' || b[3] === 'quote') { node = document.createElement(b[3] === 'h2' ? 'h2' : 'blockquote'); node.innerHTML = '<br>'; blk.replaceWith(node); focus = node; }
+  else if (b[3] === 'ul') { node = document.createElement('ul'); node.innerHTML = '<li><br></li>'; blk.replaceWith(node); focus = node.firstChild; }
+  else {
+    const tmp = document.createElement('div');
+    tmp.innerHTML = b[3] === 'hr' ? '<hr contenteditable="false">' : b[3] === 'img' ? figHTML() : '<div class="embed" contenteditable="false">▶  임베드 자리 — 영상·Figma·웹페이지 링크가 이 카드로 보여요 (데모)</div>';
+    node = tmp.firstChild; blk.replaceWith(node); const p = after(); node.after(p);
+    focus = b[3] === 'img' ? $('figcaption', node) : p;
+  }
+  E.body.focus(); caret(focus, true); markEmpty(); queueSave();
+}
+E.bm.addEventListener('mousedown', e => e.preventDefault());
+E.bm.addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b) bmChoose(+b.dataset.k); });
+E.body.addEventListener('input', () => {
+  ensureBody();
+  const b = curBlock();
+  if (b && b.nodeName === 'P' && /^\/\S*$/.test(b.textContent)) { bmBlock = b; bmShow(b.textContent.slice(1)); } else if (bmOpen) bmHide();
+  markEmpty(); queueSave();
+});
+E.body.addEventListener('keydown', e => {
+  if (!bmOpen) return;
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); bmSel = (bmSel + (e.key === 'ArrowDown' ? 1 : -1) + bmItems.length) % Math.max(1, bmItems.length); bmShow(bmBlock.textContent.slice(1)); }
+  else if (e.key === 'Enter') { e.preventDefault(); bmChoose(bmSel); }
+  else if (e.key === 'Escape') { e.preventDefault(); bmHide(); }
+});
+E.body.addEventListener('click', e => { const p = e.target.closest('[data-pick]'); if (p) { imgTarget = p; imgIn.click(); } });
+imgIn.addEventListener('change', () => {
+  const f = imgIn.files[0]; if (!f || !imgTarget) return;
+  const img = new Image(); img.src = URL.createObjectURL(f); img.alt = '';
+  imgTarget.innerHTML = ''; imgTarget.appendChild(img); imgIn.value = ''; queueSave();
+});
+[E.title, E.sum].forEach((el, k) => {
+  el.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); const nx = k ? E.body : E.sum; nx.focus(); caret(nx.firstElementChild || nx, false); } });
+  el.addEventListener('input', () => { markEmpty(); if (!k) syncSlug(); queueSave(); });
+});
+[E.title, E.sum, E.body].forEach(el => el.addEventListener('paste', e => {
+  e.preventDefault(); const t = (e.clipboardData || window.clipboardData).getData('text/plain');
+  document.execCommand('insertText', false, el === E.body ? t : t.replace(/\s*\n\s*/g, ' '));
+}));
+E.body.addEventListener('focus', markEmpty); E.body.addEventListener('blur', () => { setTimeout(() => { if (!E.bm.matches(':hover')) bmHide(); markEmpty(); }, 120); });
+
+/* selection toolbar */
+const stbHTML = E.stb.innerHTML;
+let linkRange = null;
+function stbPlace() {
+  const s = getSelection();
+  if (linkRange) return;
+  if (current !== 'write' || preview || !s.rangeCount || s.isCollapsed || !E.body.contains(s.anchorNode) || !E.body.contains(s.focusNode)) { E.stb.classList.remove('on'); return; }
+  const r = s.getRangeAt(0).getBoundingClientRect();
+  E.stb.classList.add('on');
+  const w = E.stb.offsetWidth;
+  E.stb.style.left = clamp(r.left + r.width / 2 - w / 2, 8, innerWidth - w - 8) + 'px';
+  E.stb.style.top = Math.max(68, r.top - 52) + 'px';
+  $$('[data-cmd]', E.stb).forEach(b => { try { b.classList.toggle('on', ['bold', 'italic', 'underline', 'strikeThrough'].includes(b.dataset.cmd) && document.queryCommandState(b.dataset.cmd)); } catch (e) { /* ignore */ } });
+}
+document.addEventListener('selectionchange', () => { if (current === 'write') { stbPlace(); } });
+E.stb.addEventListener('mousedown', e => { if (e.target.nodeName !== 'INPUT') e.preventDefault(); });
+E.stb.addEventListener('click', e => {
+  const b = e.target.closest('[data-cmd]'); if (!b) return;
+  const c = b.dataset.cmd, blk = curBlock();
+  if (c === 'link') {
+    linkRange = getSelection().getRangeAt(0).cloneRange();
+    E.stb.innerHTML = '<input type="url" placeholder="https:// 링크 붙여넣기" aria-label="링크 주소"><button data-ok>적용</button>';
+    $('input', E.stb).focus(); return;
+  }
+  if (c === 'h2') document.execCommand('formatBlock', false, blk && blk.nodeName === 'H2' ? 'p' : 'h2');
+  else if (c === 'quote') document.execCommand('formatBlock', false, blk && blk.nodeName === 'BLOCKQUOTE' ? 'p' : 'blockquote');
+  else if (c === 'list') document.execCommand('insertUnorderedList');
+  else document.execCommand(c);
+  stbPlace(); queueSave();
+});
+function linkDone(apply) {
+  const v = ($('input', E.stb) || {}).value || '';
+  E.stb.innerHTML = stbHTML;
+  const r = linkRange; linkRange = null;
+  if (!r) return;
+  E.body.focus(); const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+  if (apply && /^https?:\/\/\S+$/.test(v.trim())) { document.execCommand('createLink', false, v.trim()); queueSave(); }
+  else if (apply && v.trim()) toast('https:// 로 시작하는 주소를 넣어 주세요');
+  stbPlace();
+}
+E.stb.addEventListener('keydown', e => { if (e.target.nodeName !== 'INPUT') return; if (e.key === 'Enter') { e.preventDefault(); linkDone(true); } if (e.key === 'Escape') { e.preventDefault(); linkDone(false); } });
+E.stb.addEventListener('click', e => { if (e.target.closest('[data-ok]')) linkDone(true); });
+
+/* cover */
+const cover = $('#wCover'), coverIn = $('#wCoverIn'), coverHTML = cover.innerHTML;
+function setCover(file) {
+  if (!file || !file.type.startsWith('image/')) return;
+  cover.classList.add('has');
+  cover.innerHTML = `<img alt="커버 이미지 미리보기" src="${URL.createObjectURL(file)}"><button class="btn d rm" type="button">커버 지우기</button>`;
+  toast('커버는 이 화면에서만 미리 보여요 (임시저장에는 포함되지 않아요)');
+}
+cover.addEventListener('change', e => { if (e.target.id === 'wCoverIn') setCover(e.target.files[0]); });
+cover.addEventListener('click', e => { if (e.target.closest('.rm')) { e.preventDefault(); cover.classList.remove('has'); cover.innerHTML = coverHTML; } else if (cover.classList.contains('has')) e.preventDefault(); });
+cover.addEventListener('dragover', e => { e.preventDefault(); cover.classList.add('over'); });
+cover.addEventListener('dragleave', () => cover.classList.remove('over'));
+cover.addEventListener('drop', e => { e.preventDefault(); cover.classList.remove('over'); setCover(e.dataTransfer.files[0]); });
+
+/* side panel */
+function renderTopics() {
+  $('#wTopics').innerHTML = [...D.topics, ...extraTopics].map(t => `<button type="button" data-t="${esc(t)}" aria-pressed="${topicsOn.has(t)}">${esc(t)}</button>`).join('') + '<button type="button" data-new>+ 새 주제</button>';
+}
+$('#wTopics').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.hasAttribute('data-new')) {
+    const inp = Object.assign(document.createElement('input'), { placeholder: '주제 이름', maxLength: 12 });
+    b.replaceWith(inp); inp.focus();
+    const done = ok => { const v = inp.value.trim(); if (ok && v && ![...D.topics, ...extraTopics].includes(v)) { extraTopics.push(v); topicsOn.add(v); } renderTopics(); queueSave(); };
+    inp.addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); done(true); } if (ev.key === 'Escape') done(false); });
+    inp.addEventListener('blur', () => done(true));
+    return;
+  }
+  const t = b.dataset.t; topicsOn.has(t) ? topicsOn.delete(t) : topicsOn.add(t); b.setAttribute('aria-pressed', String(topicsOn.has(t))); queueSave();
+});
+$('#wType').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; wType = b.textContent; $$('#wType button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); queueSave(); });
+$('#wSum').addEventListener('input', () => { $('#wSumCnt').textContent = `${$('#wSum').value.length} / 120`; queueSave(); });
+$('#wSlug').addEventListener('input', () => { slugTouched = true; queueSave(); });
+$('#wDate').addEventListener('change', queueSave);
+$$('input[name=vis]').forEach(r => r.addEventListener('change', queueSave));
+function syncSlug() {
+  if (slugTouched) return;
+  const s = E.title.textContent.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  $('#wSlug').value = s || 'note-' + ($('#wDate').value || today()).replace(/-/g, '');
+}
+function stats() {
+  const n = (E.title.textContent + E.sum.textContent + E.body.textContent).length;
+  $('#wStat').textContent = `${n.toLocaleString('ko-KR')}자 · 약 ${Math.max(1, Math.round(n / 500))}분 읽기 · 자동 저장 켜짐`;
+}
+function queueSave() {
+  stats(); clearTimeout(saveT);
+  saveT = setTimeout(() => {
+    const ok = store.set(DRAFT, {
+      title: E.title.textContent, sum: E.sum.textContent, body: E.body.innerHTML, type: wType, topics: [...topicsOn], extra: extraTopics,
+      summary: $('#wSum').value, slug: $('#wSlug').value, slugTouched, date: $('#wDate').value, vis: ($('input[name=vis]:checked') || {}).value, t: Date.now()
+    });
+    $('#wSaved').textContent = ok ? `임시저장됨 · ${hhmm(new Date())}` : '이 브라우저에서는 임시저장이 꺼져 있어요';
+  }, 600);
+}
+function loadDraft() {
+  const d = store.get(DRAFT);
+  $('#wDate').value = today();
+  if (d && typeof d === 'object') {
+    E.title.textContent = d.title || ''; E.sum.textContent = d.sum || '';
+    E.body.innerHTML = d.body || BODY0;
+    $$('img', E.body).forEach(img => { if (/^blob:/.test(img.getAttribute('src') || '')) { const p = img.parentNode; p.innerHTML = '<span>IMAGE · 눌러서 다시 올리기</span>'; } });
+    wType = d.type === '에세이' ? '에세이' : '노트';
+    topicsOn = new Set(Array.isArray(d.topics) ? d.topics : []); extraTopics = Array.isArray(d.extra) ? d.extra : [];
+    $('#wSum').value = d.summary || ''; $('#wSlug').value = d.slug || 'note-title'; slugTouched = !!d.slugTouched;
+    if (d.date) $('#wDate').value = d.date;
+    const v = $(`input[name=vis][value="${d.vis}"]`); if (v) v.checked = true;
+    if (d.t) $('#wSaved').textContent = `임시저장됨 · ${hhmm(new Date(d.t))}`;
+  } else { E.body.innerHTML = BODY0; syncSlug(); }
+  $$('#wType button').forEach(x => x.setAttribute('aria-pressed', String(x.textContent === wType)));
+  $('#wSumCnt').textContent = `${$('#wSum').value.length} / 120`;
+  renderTopics(); markEmpty(); stats();
+}
+$('#wPreview').addEventListener('click', () => {
+  preview = !preview; E.main.classList.toggle('pv', preview);
+  [E.title, E.sum, E.body].forEach(el => el.setAttribute('contenteditable', String(!preview)));
+  $$('figcaption', E.body).forEach(el => el.setAttribute('contenteditable', String(!preview)));
+  $('#wPreview').textContent = preview ? '편집으로 돌아가기' : '미리보기';
+  $('#wPreview').setAttribute('aria-pressed', String(preview));
+  bmHide(); E.stb.classList.remove('on');
+});
+$('#wPublish').addEventListener('click', () => {
+  if (!E.title.textContent.trim()) { toast('제목을 먼저 적어 주세요'); E.title.focus(); return; }
+  dialog('아직 발행할 곳이 연결되지 않았어요', '이 화면은 글쓰기 흐름을 확인하는 데모예요. 쓴 내용은 이 브라우저에만 임시저장되고, 사이트에 실제로 올라가지는 않아요.');
+});
+loadDraft();
+
+/* ================= ROUTER ================= */
+const pages = Object.fromEntries($$('[data-page]').map(p => [p.dataset.page, p]));
+const TITLES = { home: 'brilliant.in.practice', work: 'Work — brilliant.in.practice', about: 'About — brilliant.in.practice', notes: 'Notes — brilliant.in.practice', write: '새 글 — brilliant.in.practice' };
+let current = null;
+function route() {
+  const h = location.hash.slice(1);
+  let page = 'home', arg = null, m;
+  if (pages[h] && h !== 'project' && h !== 'note') page = h;
+  else if ((m = /^project-(\d\d)$/.exec(h)) && D.works.some(w => w.id === m[1])) { page = 'project'; arg = m[1]; }
+  else if ((m = /^note-(\d\d)$/.exec(h)) && D.notes.some(n => n.id === m[1])) { page = 'note'; arg = m[1]; }
+  current = page;
+  Object.values(pages).forEach(p => p.classList.toggle('on', p.dataset.page === page));
+  document.body.classList.toggle('writing', page === 'write');
+  const navKey = { project: 'work', note: 'notes', write: 'notes' }[page] || page;
+  $$('[data-nav]').forEach(a => a.dataset.nav === navKey ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  bmHide(); E.stb.classList.remove('on');
+  if (spy && page !== 'project') { spy.disconnect(); spy = null; }
+  scrollTo(0, 0);
+  if (TITLES[page]) document.title = TITLES[page];
+  if (page === 'home') { heroSize(); heroStart(); }
+  if (page === 'work') applyWork(true);
+  if (page === 'project') renderProject(arg);
+  if (page === 'note') renderNote(arg);
+  if (page === 'about' && pendingIv !== null) {
+    const k = pendingIv; pendingIv = null;
+    setTimeout(() => { $('#aboutIv').scrollIntoView({ behavior: RM ? 'auto' : 'smooth' }); setTimeout(() => aboutCap.pick(k), RM ? 0 : 500); }, 120);
+  }
+  if (page === 'write' && !E.title.textContent) setTimeout(() => E.title.focus(), 60);
+  observe(pages[page]);
+  onScroll();
+}
+addEventListener('hashchange', route);
+
+/* header + reading progress */
+const hd = $('#hd'), prog = $('#prog');
+let ticking = false;
+function onScroll() {
+  ticking = false;
+  const y = scrollY;
+  hd.classList.toggle('solid', y > 24);
+  if (current === 'project' || current === 'note') {
+    const max = document.documentElement.scrollHeight - innerHeight;
+    prog.style.setProperty('--p', max > 0 ? clamp(y / max).toFixed(4) : 0);
+  } else prog.style.setProperty('--p', 0);
+}
+addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
+addEventListener('keydown', e => { if (e.key === 'Escape') closeDlg(); });
+
+route();
+}
