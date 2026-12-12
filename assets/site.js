@@ -50,6 +50,7 @@ document.addEventListener('click', e => {
   if (e.target.closest('[data-soon]')) { toast('아직 연결된 링크가 없어요 — 작업 내용을 채우면 연결돼요'); return; }
   if (e.target.closest('[data-copylink]')) { copy(location.href, '링크를 복사했어요'); return; }
   const f = e.target.closest('[data-filter]'); if (f) workFilter = f.dataset.filter;
+  if (e.target.closest('a[href="#contact"]') && current === 'home') { e.preventDefault(); $('#cta').scrollIntoView({ behavior: RM ? 'auto' : 'smooth' }); }
 });
 $('#toTop').addEventListener('click', () => scrollTo({ top: 0, behavior: RM ? 'auto' : 'smooth' }));
 document.addEventListener('pointermove', e => {
@@ -216,17 +217,16 @@ function carousel({ rail, feat, ctrl, items, tile, render, auto = 0, start = 0, 
 
 /* ================= HOME ================= */
 /* hero: symbol intro (rings → star → orbit trail → circle), glows, parallax */
-const hero = $('#hero'), cv = $('#symCanvas'), slot = $('#slot'), ctx = cv.getContext('2d');
+const hero = $('#hero'), hcard = $('#hcard'), cv = $('#symCanvas'), slot = $('#slot'), ctx = cv.getContext('2d');
 const P1 = 1.4, P2 = 3.2, P3 = 4.0, P4 = 6.7, P5 = 7.7, SPEED = 1.15;
 let HW = 0, HH = 0, dpr = 1, CX = 0, CY = 0, R = 46, os = 1, t0 = 0, last = 0, raf = 0, heroVis = true, parts = [], spin = 0, hot = false;
 function heroSize() {
-  const r = hero.getBoundingClientRect(); if (!r.width) return;
+  const r = hcard.getBoundingClientRect(); if (!r.width) return;
   dpr = Math.min(2, devicePixelRatio || 1); HW = r.width; HH = r.height;
   cv.width = Math.round(HW * dpr); cv.height = Math.round(HH * dpr);
   const s = slot.getBoundingClientRect();
   CX = s.left - r.left + s.width / 2; CY = s.top - r.top + s.height / 2; R = s.width * .37;
-  os = Math.min(1, HW * .94 / 1000);
-  hero.style.setProperty('--cx', CX + 'px'); hero.style.setProperty('--cy', CY + 'px'); hero.style.setProperty('--os', os.toFixed(3));
+  os = HW / 1000; /* orbit svg spans the card width, viewBox 1000 wide */
   if (!raf) drawFrame(performance.now());
 }
 function ePt(th, rx, ry, rot) {
@@ -297,7 +297,7 @@ function drawFrame(now) {
 function heroLoop(now) { if (current !== 'home' || !heroVis) { raf = 0; return; } drawFrame(now); raf = requestAnimationFrame(heroLoop); }
 function heroStart() { if (RM) { heroSize(); return; } if (!raf) raf = requestAnimationFrame(heroLoop); }
 new IntersectionObserver(es => { heroVis = es[0].isIntersecting; if (heroVis && current === 'home') heroStart(); }).observe(hero);
-new ResizeObserver(heroSize).observe(hero);
+new ResizeObserver(heroSize).observe(hcard);
 slot.addEventListener('click', () => { if (RM) return; t0 = performance.now(); parts = []; heroStart(); });
 slot.addEventListener('pointerenter', () => { hot = true; });
 slot.addEventListener('pointerleave', () => { hot = false; });
@@ -309,26 +309,44 @@ hero.addEventListener('pointermove', e => {
 hero.addEventListener('pointerleave', () => { hero.style.setProperty('--px', 0); hero.style.setProperty('--py', 0); });
 if (RM) { const o = $('#orbSvg'); if (o && o.pauseAnimations) o.pauseAnimations(); }
 
-/* selected work */
-const swFeat = $('#swFeat');
-carousel({
-  rail: $('#swRail'), feat: swFeat, ctrl: $('#selected .ctrl'), items: D.works.slice(0, 6), start: 2, auto: 6000,
-  tile: w => `<h3>${w.name}\n${w.title}</h3><span class="bt"><span>${D.CAT[w.cat][1].toUpperCase()}</span><span class="st">${STAR}</span></span>`,
-  render: w => {
-    swFeat.href = '#project-' + w.id;
-    $('.txt', swFeat).innerHTML = `<h3 class="t-h">${w.name}<br>${w.title}</h3><p>${esc(w.desc)}</p><span class="meta">${w.role} · ${w.year}</span>`;
-    $('.ph', swFeat).outerHTML = ph(w, 'IMAGE', w.id);
-  }
-});
+/* partners — organisations from the activity timeline */
+$('#logos').innerHTML = ['KUSPA', 'DEKHAUS', 'DevKor', '디자인혁신센터', '메트릭스튜디오', 'LG크루', '구름톤 유니브', '프로메테우스'].map(n => `<li>${n}</li>`).join('');
 
-/* practice panels */
-const groups = [['product', '제품 디자인', 'product', [0, 1, 2, 3]], ['ux/ui', 'UX/UI 디자인', 'uxui', [4, 5, 6, 7]], ['research', '디자인 리서치', 'research', [8, 9, 10, 11]]];
-$('#practice').innerHTML = groups.map(([en, ko, f, ids]) => `<div class="pan spot rv"><canvas class="ht ht-p" data-ht="planet" aria-hidden="true"></canvas><div><h3>practice in<b>${en}</b></h3><a class="sub" href="#work" data-filter="${f}">${ko} <span aria-hidden="true">›</span></a></div><div class="pills">${ids.map(k => { const w = D.works[k]; return `<a class="pill" href="#project-${w.id}">${w.name} — ${w.line}<i aria-hidden="true">›</i></a>`; }).join('')}</div></div>`).join('');
+/* selected work — bento (wide, narrow / narrow, wide) */
+$('#bento').innerHTML = D.works.slice(0, 4).map((w, i) => {
+  const wide = i === 0 || i === 3;
+  return `<a class="bc rv${wide ? ' w' : ''}${i % 2 ? ' d1' : ''}" href="#project-${w.id}"><span class="lbl">IMAGE</span><span class="go" aria-hidden="true">↗</span><h3>${w.name} — ${w.title}</h3><p>${D.CAT[w.cat][1]} · ${w.year}</p></a>`;
+}).join('');
 
-/* interview teaser → About */
+/* practice cards */
+const PRACT = [['제품 디자인', 'practice in product', 'Project 01 · 02 · 03 · 04', 'product'], ['UX/UI 디자인', 'practice in ux/ui', 'Project 05 · 06 · 07 · 08', 'uxui'], ['디자인 리서치', 'practice in research', 'Project 09 · 10 · 11 · 12', 'research'], ['전체 아카이브', `분야별로 모은 작업 ${D.works.length}개`, 'Work에서 모두 보기 ↗', 'all']];
+$('#pcards').innerHTML = PRACT.map(([t, a, b, f], i) => `<a class="pc rv d${i % 3}" href="#work" data-filter="${f}"><span class="ic"><span class="st">${STAR}</span></span><h3>${t}</h3><div><small>${a}</small><span>${b}</span></div></a>`).join('');
+
+/* notes — review-style card rail */
+const nrail = $('#nrail');
+nrail.innerHTML = D.notes.slice(0, 8).map(n => `<a class="ncard" href="#note-${n.id}"><div><div class="tg"><b>${n.type}</b>${n.topic}</div><h3>${esc(n.title)}</h3></div><div class="who"><span class="av"><span class="sym">${SYM}</span></span><span><b>${n.date}</b><small>${n.min}분 읽기</small></span></div></a>`).join('');
+$$('[data-ndir]').forEach(b => b.addEventListener('click', () => nrail.scrollBy({ left: +b.dataset.ndir * 316, behavior: RM ? 'auto' : 'smooth' })));
+nrail.addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); nrail.scrollBy({ left: (e.key === 'ArrowRight' ? 1 : -1) * 316, behavior: RM ? 'auto' : 'smooth' }); } });
+nrail.tabIndex = 0;
+
+/* interview as FAQ — one open at a time, "이야기 뽑기" opens a random unseen one */
 let pendingIv = null;
-const homeCap = new Capsule($('#homeCap'), i => { pendingIv = i; setTimeout(() => { location.hash = 'about'; }, RM ? 0 : 520); });
-$('#homeDraw').addEventListener('click', () => homeCap.draw1());
+const qs = $('#qs'), seenQ = new Set([0]);
+qs.innerHTML = D.interviews.map((iv, i) => `<div class="q${i === 0 ? ' open' : ''}" data-i="${i}"><button aria-expanded="${i === 0}" aria-controls="qa${i}"><span class="kw">${iv.k} · ${iv.ko}</span><span class="qq">${esc(iv.q)}</span><span class="pm" aria-hidden="true">+</span></button><div class="ans" id="qa${i}" role="region"><div><p>${esc(iv.a[0])}</p><a href="#about" data-iv="${i}">About에서 전체 답변 보기 ↗</a></div></div></div>`).join('');
+function openQ(i, flash) {
+  $$('.q', qs).forEach((q, k) => { const on = k === i && !(q.classList.contains('open') && !flash); q.classList.toggle('open', on); $('button', q).setAttribute('aria-expanded', String(on)); });
+  seenQ.add(i);
+  if (flash) { const q = $$('.q', qs)[i]; q.classList.remove('flash'); void q.offsetWidth; q.classList.add('flash'); q.scrollIntoView({ block: 'nearest', behavior: RM ? 'auto' : 'smooth' }); }
+}
+qs.addEventListener('click', e => {
+  const l = e.target.closest('[data-iv]'); if (l) { pendingIv = +l.dataset.iv; return; }
+  const b = e.target.closest('.q > button'); if (b) openQ(+b.parentElement.dataset.i, false);
+});
+$('#faqDraw').addEventListener('click', () => {
+  let pool = D.interviews.map((_, i) => i).filter(i => !seenQ.has(i));
+  if (!pool.length) { seenQ.clear(); pool = D.interviews.map((_, i) => i); }
+  openQ(pool[Math.floor(Math.random() * pool.length)], true);
+});
 
 /* notes lists */
 const noteRow = n => `<a class="nr" href="#note-${n.id}"><span class="ty">${n.type}</span><span class="ti">${esc(n.title)}</span><span class="to">${n.topic}</span><span class="da">${n.date}</span></a>`;
@@ -349,7 +367,6 @@ function notesList({ tabs, list, pg, per, countEl }) {
   pg.addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (b) { page = +b.dataset.p; render(true); list.scrollIntoView({ block: 'nearest', behavior: RM ? 'auto' : 'smooth' }); } });
   render(false);
 }
-notesList({ tabs: $('#hnTabs'), list: $('#hnList'), pg: $('#hnPg'), per: 6 });
 
 /* ================= WORK ================= */
 let workFilter = 'all';
@@ -711,8 +728,9 @@ const TITLES = { home: 'brilliant.in.practice', work: 'Work — brilliant.in.pra
 let current = null;
 function route() {
   const h = location.hash.slice(1);
-  let page = 'home', arg = null, m;
-  if (pages[h] && h !== 'project' && h !== 'note') page = h;
+  let page = 'home', arg = null, m, anchor = null;
+  if (h === 'contact') anchor = 'cta';
+  else if (pages[h] && h !== 'project' && h !== 'note') page = h;
   else if ((m = /^project-(\d\d)$/.exec(h)) && D.works.some(w => w.id === m[1])) { page = 'project'; arg = m[1]; }
   else if ((m = /^note-(\d\d)$/.exec(h)) && D.notes.some(n => n.id === m[1])) { page = 'note'; arg = m[1]; }
   current = page;
@@ -725,6 +743,7 @@ function route() {
   scrollTo(0, 0);
   if (TITLES[page]) document.title = TITLES[page];
   if (page === 'home') { heroSize(); heroStart(); }
+  if (anchor) requestAnimationFrame(() => $('#' + anchor).scrollIntoView({ behavior: 'auto' }));
   if (page === 'work') applyWork(true);
   if (page === 'project') renderProject(arg);
   if (page === 'note') renderNote(arg);

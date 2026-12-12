@@ -17,7 +17,8 @@ assets/site.js      동작 — 화면 이동, 심볼 인트로, 캐러셀, 인�
 
 - 작업·노트·인터뷰·활동 이력은 `assets/data.js`만 고치면 됩니다.
 - 작업 12개와 노트 18개는 아직 자리 표시 내용입니다.
-- 화면 주소: `#home` `#work` `#about` `#notes` `#write` `#project-01`~`12` `#note-01`~`18`
+- 화면 주소: `#home` `#work` `#about` `#notes` `#write` `#project-01`~`12` `#note-01`~`18`, `#contact`(Home 하단 연락 카드로 이동)
+- Home 구성: 히어로(문구 + 심볼 카드) → 함께 해온 곳 → Selected Work 4칸 → 분야별 카드 → 노트 카드 레일 → 인터뷰 질문 아코디언 → 연락 카드
 
 ## 로컬에서 보기
 

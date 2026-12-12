@@ -19,7 +19,7 @@ precision highp float;
 precision mediump float;
 #endif
 uniform vec2 uRes;
-uniform float uTime, uDpr, uCell, uBand, uWarp, uOn, uPullR, uPull, uStars, uGlow;
+uniform float uTime, uDpr, uCell, uBand, uWarp, uOn, uPullR, uPull, uStars, uGlow, uGlowK;
 uniform vec3 uPlanet;
 uniform vec2 uMouse;
 uniform vec3 uTrail[12];
@@ -36,7 +36,7 @@ const vec3 C3 = vec3(.13, .33, .80); // royal blue
 const vec3 C4 = vec3(.05, .12, .33); // deep navy
 
 vec3 ramp(float d){
-  if (d > 0.) return C0 * exp(-d * 4.2) * uGlow;
+  if (d > 0.) return C0 * exp(-d * uGlowK) * uGlow;
   float t = -d;
   if (t < .24) return mix(C0, C1, smoothstep(0., .24, t));
   if (t < .58) return mix(C1, C2, smoothstep(.24, .58, t));
@@ -139,7 +139,7 @@ void main(){
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   const aLoc = gl.getAttribLocation(prog, 'a'); gl.enableVertexAttribArray(aLoc); gl.vertexAttribPointer(aLoc, 2, gl.FLOAT, false, 0, 0);
   const U = {};
-  ['uRes', 'uTime', 'uDpr', 'uCell', 'uBand', 'uWarp', 'uOn', 'uPullR', 'uPull', 'uStars', 'uGlow', 'uPlanet', 'uMouse', 'uTrail', 'uRip'].forEach(n => { U[n] = gl.getUniformLocation(prog, n); });
+  ['uRes', 'uTime', 'uDpr', 'uCell', 'uBand', 'uWarp', 'uOn', 'uPullR', 'uPull', 'uStars', 'uGlow', 'uGlowK', 'uPlanet', 'uMouse', 'uTrail', 'uRip'].forEach(n => { U[n] = gl.getUniformLocation(prog, n); });
   gl.clearColor(0, 0, 0, 0);
 
   const T0 = performance.now();
@@ -171,13 +171,13 @@ void main(){
   function geom(f, W, H) {
     const d = f.cv.dataset, m = Math.min(W, H), dpr = f.dpr;
     if (f.kind === 'horizon') {
-      const R = Math.max(1.05 * W, 1.7 * H);
+      const R = Math.max(parseFloat(d.r || 1.05) * W, 1.7 * H);
       let top = H * parseFloat(d.top || .7);
       if (d.lift) top -= Math.min(scrollY, H) * .32 * dpr;
-      return { cx: W / 2, cy: top + R, R, band: H * parseFloat(d.band || .36), warp: .55, pullR: 230 * dpr, pull: .5, stars: 1, glow: 1 };
+      return { cx: W * parseFloat(d.cx || .5), cy: top + R, R, band: H * parseFloat(d.band || .36), warp: .55, pullR: 230 * dpr, pull: .4, stars: 1, glow: 1, gk: parseFloat(d.glow || 4.2) };
     }
     if (f.kind === 'ring') return { cx: W / 2, cy: H / 2, R: m / 3 * 1.03 * (1 + f.on * .03), band: m * .17, warp: .45, pullR: m * .28, pull: .9, stars: 0, glow: 1.15 };
-    if (f.kind === 'halo') return { cx: W / 2, cy: H / 2, R: m * .3 * (1 + f.on * .05), band: m * .27, warp: .45, pullR: m * .35, pull: .8, stars: 0, glow: 1 };
+    if (f.kind === 'halo') return { cx: W / 2, cy: H / 2, R: m * parseFloat(d.r || .3) * (1 + f.on * .05), band: m * parseFloat(d.band || .27), warp: .45, pullR: m * .35, pull: .8, stars: 0, glow: 1, gk: parseFloat(d.glow || 4.2) };
     return { cx: W / 2, cy: H / 2, R: m * .33 * (1 + f.on * .06), band: m * .3, warp: .5, pullR: m * .38, pull: .8, stars: 0, glow: 1 };
   }
 
@@ -193,7 +193,7 @@ void main(){
     gl.uniform2f(U.uRes, W, H); gl.uniform1f(U.uTime, RM ? 0 : t); gl.uniform1f(U.uDpr, dpr);
     gl.uniform1f(U.uCell, 6 * dpr); gl.uniform1f(U.uBand, g.band); gl.uniform1f(U.uWarp, g.warp);
     gl.uniform1f(U.uOn, f.on); gl.uniform1f(U.uPullR, g.pullR); gl.uniform1f(U.uPull, g.pull);
-    gl.uniform1f(U.uStars, g.stars); gl.uniform1f(U.uGlow, g.glow);
+    gl.uniform1f(U.uStars, g.stars); gl.uniform1f(U.uGlow, g.glow); gl.uniform1f(U.uGlowK, g.gk || 4.2);
     gl.uniform3f(U.uPlanet, g.cx, g.cy, g.R); gl.uniform2f(U.uMouse, f.mouse[0], f.mouse[1]);
     trailBuf.fill(0);
     f.trail = f.trail.filter(p => t - p[2] < 1.8);
