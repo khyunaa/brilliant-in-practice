@@ -33,5 +33,8 @@ python3 -m http.server 8000
 ## 디자인
 
 - Figma: 나만의 사이트_2026.12 → `03 Toss v3`
-- 배경 짙은 남색, 빛 그라디언트는 크림 #FDDEA7 · 호박 #F2B86A · 번트 오렌지 #D0600A · 적갈색 #7A1C02 · 회청색 #ACBCB2, 포인트 하늘색 #5CCBFF
+- 배경 짙은 남색. 빛 그라디언트만 색을 쓰고, 나머지 UI는 단색
+- 빛 팔레트: 크림 #F0E2D5 · 피치 #E39B78 · 주황 #D86131 · 적갈색 #84362A · 페리윙클 #8898BF · 스카이 #4199D8 · 로열 블루 #1F53C1
+- 그라디언트 조합(site.css 토큰): --g-warm · --g-cool · --g-mixed · --g-planet
+- 포인트 색: 주황 #EB7C4C (위 글자 #180C06)
 - 서체 Pretendard (jsDelivr CDN)

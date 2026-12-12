@@ -1,7 +1,8 @@
 /* brilliant.in.practice — dark navy theme, Pretendard, Toss-style layout */
 :root{color-scheme:dark;
 --bg:#070D18;--bg2:#0A1220;--surface:#0E1828;--raised:#13203A;--line:#1C2940;--line2:#22324D;
---ink:#EEF4FA;--rust:#7A1C02;--ember:#D0600A;--amber:#F2B86A;--cream:#FDDEA7;--slate:#ACBCB2;--muted:#8696AD;--ph:#16223A;--accent:#5CCBFF;--accent-soft:#0F2B4A;--accent-ink:#8FDBFF;--deep:#2A6BFF;--inv:#03070F;--on-accent:#071321;
+--ink:#EEF4FA;--muted:#8696AD;--ph:#16223A;--accent:#EB7C4C;--accent-soft:#3A2218;--accent-ink:#F6B08E;--deep:#1F53C1;--inv:#03070F;--on-accent:#180C06;
+--g-warm:rgb(240 226 213 / 0.85),rgb(227 155 120 / 0.62) 22%,rgb(216 97 49 / 0.42) 46%,transparent 74%;--g-cool:rgb(240 226 213 / 0.72),rgb(65 153 216 / 0.55) 24%,rgb(31 83 193 / 0.42) 50%,transparent 74%;--g-mixed:rgb(240 226 213 / 0.8),rgb(216 97 49 / 0.55) 20%,rgb(136 152 191 / 0.4) 42%,rgb(31 83 193 / 0.3) 58%,transparent 76%;--g-planet:rgb(31 83 193 / 0.7),rgb(65 153 216 / 0.6) 45%,rgb(240 226 213 / 0.78) 64%,rgb(216 97 49 / 0.52) 76%,transparent 94%;
 --max:1200px;--gut:clamp(20px,5vw,40px);--hd:52px;--rc:clamp(28px,3.2vw,44px);--rt:24px;
 --ease:cubic-bezier(.2,.7,.2,1);
 --f-d:clamp(40px,6.2vw,64px);--f-t:clamp(28px,3.6vw,40px);--f-h:clamp(24px,2.8vw,32px);--f-h2:clamp(20px,2.1vw,24px);
@@ -32,11 +33,10 @@ img{max-width:100%;display:block}
 b,strong,.b{font-weight:700}
 
 /* buttons, pills, tabs */
-.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 20px;border-radius:999px;font-size:15px;font-weight:700;transition:transform .25s var(--ease),background .25s,box-shadow .25s}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 20px;border-radius:999px;font-size:15px;font-weight:700;transition:transform .25s var(--ease),background .25s}
 .btn:hover{transform:translateY(-2px)}
 .btn.w{background:#fff;color:var(--inv)}
-.btn.a{background:var(--accent);color:var(--on-accent);box-shadow:0 0 0 0 rgba(92,203,255,.5)}
-.btn.a:hover{box-shadow:0 8px 32px -6px rgba(92,203,255,.7)}
+.btn.a{background:var(--accent);color:var(--on-accent)}
 .btn.d{background:var(--raised);color:var(--ink);border:1px solid var(--line2)}
 .btn.g{color:var(--muted);padding:0 12px}.btn.g:hover{color:var(--ink)}
 .rbtn{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--raised);border:1px solid var(--line2);font-size:18px;transition:background .2s,color .2s}
@@ -54,17 +54,13 @@ b,strong,.b{font-weight:700}
 
 /* spotlight card */
 .spot{position:relative;isolation:isolate;overflow:hidden}
-.spot::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:0;transition:opacity .4s;background:radial-gradient(420px circle at var(--mx,50%) var(--my,50%),rgba(242,184,106,.16),transparent 60%)}
+.spot::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:0;transition:opacity .4s;background:radial-gradient(420px circle at var(--mx,50%) var(--my,50%),rgb(235 124 76 / .12),transparent 60%)}
 .spot:hover::after{opacity:1}
 
 /* image placeholder art */
-.ph{position:relative;overflow:hidden;background:
- radial-gradient(60% 70% at var(--x,30%) var(--y,80%),rgba(253,222,167,.55),rgba(242,184,106,.38) 30%,rgba(208,96,10,.22) 55%,transparent 75%),
- radial-gradient(70% 60% at calc(100% - var(--x,30%)) 10%,rgba(172,188,178,.22),transparent 70%),
- var(--raised);display:grid;place-items:center;color:var(--muted);font-size:13px;letter-spacing:.06em}
-.ph::before{content:"";position:absolute;inset:0;background:radial-gradient(circle,rgba(253,222,167,.26) 1px,transparent 1.4px) 0 0/12px 12px;mask:linear-gradient(120deg,transparent 20%,#000 70%)}
-.ph span{position:relative;padding:6px 12px;border-radius:999px;background:rgba(3,7,15,.45);backdrop-filter:blur(6px)}
-.ph .no{position:absolute;right:20px;bottom:10px;font-size:clamp(48px,8vw,96px);font-weight:800;letter-spacing:-.05em;color:rgba(238,244,250,.08);line-height:1}
+.ph{position:relative;overflow:hidden;background:var(--ph);display:grid;place-items:center;color:var(--muted);font-size:13px;letter-spacing:.06em}
+.ph span{position:relative}
+.ph .no{position:absolute;right:20px;bottom:10px;font-size:clamp(48px,8vw,96px);font-weight:800;letter-spacing:-.05em;color:rgba(238,244,250,.06);line-height:1}
 .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 
 /* symbol svg */

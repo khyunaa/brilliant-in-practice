@@ -240,7 +240,7 @@ function ePt(th, rx, ry, rot) {
 function star(x, y, s, rot, a) {
   if (a <= 0) return;
   ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.globalAlpha = a; ctx.fillStyle = '#fff';
-  ctx.shadowColor = 'rgba(253,222,167,.95)'; ctx.shadowBlur = s * .55;
+  ctx.shadowColor = 'rgba(240,226,213,.95)'; ctx.shadowBlur = s * .55;
   for (const k of [0, 60, 120]) {
     ctx.save(); ctx.rotate(k * DEG); ctx.beginPath();
     PET.forEach(([px, py], j) => j ? ctx.lineTo(px * s, py * s) : ctx.moveTo(px * s, py * s));
@@ -251,7 +251,7 @@ function star(x, y, s, rot, a) {
 function trail(a0, a1, rx, ry, rot, w) {
   if (a1 <= a0) return;
   ctx.save(); ctx.strokeStyle = '#fff'; ctx.lineWidth = w; ctx.lineCap = 'butt';
-  ctx.shadowColor = 'rgba(242,150,60,.9)'; ctx.shadowBlur = w * 1.4;
+  ctx.shadowColor = 'rgba(216,97,49,.9)'; ctx.shadowBlur = w * 1.4;
   ctx.beginPath(); ctx.ellipse(CX, CY, rx, ry, rot, a0, a1); ctx.stroke(); ctx.restore();
 }
 function drawFrame(now) {
@@ -269,7 +269,7 @@ function drawFrame(now) {
       const rx = o * (.14 + .2 * (.5 + .5 * Math.sin(T * 2.6 + k * 2.1)));
       ctx.save(); ctx.translate(CX, CY); ctx.rotate(ang);
       ctx.globalAlpha = (1 - me) * .9 * clamp(T / .4); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.3;
-      ctx.shadowColor = 'rgba(253,222,167,.9)'; ctx.shadowBlur = 8;
+      ctx.shadowColor = 'rgba(240,226,213,.9)'; ctx.shadowBlur = 8;
       ctx.beginPath(); ctx.ellipse(0, 0, lerp(rx, .085 * o, me), .49 * o, 0, 0, TAU); ctx.stroke(); ctx.restore();
     }
     star(CX, CY, o, 0, me);
@@ -291,7 +291,7 @@ function drawFrame(now) {
     star(x, y, S, (T < P5 ? (1 - v) * 4 * TAU : 0) + spin, 1);
   }
   if (parts.length) {
-    ctx.save(); ctx.fillStyle = '#FFE2B0';
+    ctx.save(); ctx.fillStyle = '#F6C9AE';
     parts = parts.filter(p => (p.l -= dt / 1.3) > 0);
     if (parts.length > 500) parts.splice(0, parts.length - 500);
     for (const p of parts) { p.x += p.vx * dt; p.y += p.vy * dt; ctx.globalAlpha = p.l * .8; ctx.fillRect(p.x, p.y, p.s, p.s); }
