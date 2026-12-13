@@ -329,20 +329,28 @@ buildMarquee();
 let wRT = 0; addEventListener('resize', () => { clearTimeout(wRT); wRT = setTimeout(buildMarquee, 250); });
 
 /* experience timeline (shared by Home and About) */
-const TL_M0 = 2021 * 12 + 6, NOWD = new Date(), TL_NOW = NOWD.getFullYear() * 12 + NOWD.getMonth();
+const TL_M0 = 2021 * 12, NOWD = new Date(), TL_NOW = NOWD.getFullYear() * 12 + NOWD.getMonth();
 const TL_END = Math.max(2026 * 12 + 11, TL_NOW), TL_N = TL_END - TL_M0 + 1;
 const tlPct = ([y, m]) => ((y * 12 + m - 1) - TL_M0) / TL_N * 100;
 const tlNowPct = (TL_NOW - TL_M0 + .5) / TL_N * 100;
 function tlAxis() {
   const years = []; for (let y = 2021; y * 12 <= TL_END; y++) years.push(y);
-  return `<div class="tg" aria-hidden="true">${years.map(y => `<i style="left:${y === 2021 ? 0 : tlPct([y, 1])}%"><span>${y}</span></i>`).join('')}<i class="now" style="left:${tlNowPct}%"><span>NOW</span></i></div>`;
+  return `<div class="tg" aria-hidden="true">${years.map(y => `<i style="left:${tlPct([y, 1])}%"><span>${y}</span></i>`).join('')}<i class="now" style="left:${tlNowPct}%"><span>NOW</span></i></div>`;
 }
+/* link tiles — 16px line icons, ink on the section background */
+const TL_ICON = {
+  web: ['Website', '<circle cx="8" cy="8" r="6.25"/><ellipse cx="8" cy="8" rx="2.75" ry="6.25"/><path d="M1.75 8h12.5"/>'],
+  ig: ['Instagram', '<rect x="2" y="2" width="12" height="12" rx="3.5"/><circle cx="8" cy="8" r="2.8"/><circle cx="11.5" cy="4.5" r=".4"/>'],
+  fb: ['Facebook', '<path stroke-linejoin="round" d="M9 14.25V8.6h2l.3-2.3H9V5.1c0-.7.3-1.1 1.1-1.1h1.3V1.95c-.3 0-1-.1-1.8-.1C7.9 1.85 6.8 2.9 6.8 4.8v1.5H5v2.3h1.8v5.65"/>'],
+  news: ['Article', '<rect x="2.5" y="1.75" width="11" height="12.5" rx="1.5"/><path d="M5 5.25h6M5 8h6M5 10.75h3.5"/>']
+};
+const tlLinks = t => `<span class="tlk">${(t.links || []).map(([k, u]) => `<a href="${u}" target="_blank" rel="noopener noreferrer" title="${TL_ICON[k][0]}" aria-label="${esc(t.org)} — ${TL_ICON[k][0]} (opens in a new tab)"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">${TL_ICON[k][1]}</svg></a>`).join('')}</span>`;
 function tlRow(t, i, open) {
   const L = tlPct(t.s), R = t.e ? tlPct(t.e) + 100 / TL_N : tlNowPct, more = open && t.desc;
-  const head = `<b>${esc(t.org)}</b><span>${esc(t.role)}</span><span>${D.period(t)}</span>`;
-  return `<div class="tlr" data-cat="${t.cat}" style="--d:${i * 60}ms">${more ? `<button class="tll" aria-expanded="false" aria-controls="tld${i}">${head}<em aria-hidden="true">+</em></button>` : `<div class="tll">${head}</div>`}<div class="trk"><i class="bar" style="left:${L}%;width:${Math.max(.8, R - L)}%"></i></div>${more ? `<div class="tld" id="tld${i}" hidden><p>${esc(t.desc)}</p>${t.rel ? `<p class="rel"><span>RELATED</span>${t.rel.map(([l, h]) => h ? `<a href="${h}">${l} →</a>` : `<span class="r">${l}</span>`).join('')}</p>` : ''}</div>` : ''}</div>`;
+  const head = `<b>${esc(t.org)}</b><span>${esc(t.role)}</span>`;
+  return `<div class="tlr" data-cat="${t.cat}" style="--d:${i * 60}ms">${more ? `<button class="tll" aria-expanded="false" aria-controls="tld${i}">${head}<em aria-hidden="true">+</em></button>` : `<div class="tll">${head}</div>`}<div class="trk"><i class="bar" style="left:${L}%;width:${Math.max(.8, R - L)}%"></i></div><span class="tdt">${D.period(t)}</span>${tlLinks(t)}${more ? `<div class="tld" id="tld${i}" hidden><p>${esc(t.desc)}</p>${t.rel ? `<p class="rel"><span>RELATED</span>${t.rel.map(([l, h]) => h ? `<a href="${h}">${l} →</a>` : `<span class="r">${l}</span>`).join('')}</p>` : ''}</div>` : ''}</div>`;
 }
-$('#tlHome').innerHTML = tlAxis() + D.timeline.filter(t => t.home).sort((a, b) => a.home - b.home).map((t, i) => tlRow(t, i, false)).join('');
+$('#tlHome').innerHTML = tlAxis() + D.timeline.filter(t => t.home).map((t, i) => tlRow(t, i, false)).join('');  /* data is already in start order */
 
 /* notes — three latest as cards, only when there are three or more */
 if (D.notes.length < 3) $('#homeNotes').hidden = true;
@@ -459,9 +467,8 @@ ivText.innerHTML = ivEmpty;
 let tlCat = 'all';
 $('#tlTabs').innerHTML = [['all', 'All'], ...D.TL_CATS].map(([k, l]) => `<button class="tab" role="tab" data-c="${k}" aria-selected="${k === 'all'}">${l}</button>`).join('');
 function renderTl() {
-  let i = 0;
-  const groups = D.TL_CATS.filter(([k]) => tlCat === 'all' || k === tlCat);
-  $('#tlFull').innerHTML = tlAxis() + groups.map(([k, l]) => `<p class="tlg">${l.toUpperCase()}</p>` + D.timeline.filter(t => t.cat === k).map(t => tlRow(t, i++, true)).join('')).join('');
+  /* one list in start order; the tabs only filter it */
+  $('#tlFull').innerHTML = tlAxis() + D.timeline.filter(t => tlCat === 'all' || t.cat === tlCat).map((t, i) => tlRow(t, i, true)).join('');
   $$('#tlTabs .tab').forEach(t => t.setAttribute('aria-selected', String(t.dataset.c === tlCat)));
 }
 renderTl();

@@ -53,22 +53,39 @@ window.BIP = (() => {
   ];
 
   /* experience timeline — months as [year, month]; end null = present */
-  const TL_CATS = [['work', 'Work & Research'], ['gov', 'Student Government'], ['club', 'Clubs & Societies'], ['prog', 'Programs']];
+  const TL_CATS = [['work', 'Work & Research'], ['gov', 'Student Leadership'], ['club', 'Clubs & Societies'], ['prog', 'Programs']];
+  /* links: [kind, url] — kind is web | ig | fb | news; shown as icon tiles, open in a new tab */
   const timeline = [
-    { org: 'Intelligent Blockchain Engineering Lab, KU', role: 'Undergraduate Researcher (Design)', s: [2025, 10], e: null, cat: 'work', home: 1 },
-    { org: '메트릭스튜디오', note: 'English name to confirm', role: 'Brand Designer', s: [2023, 8], e: [2023, 12], cat: 'work', home: 4 },
-    { org: 'Design Innovation Center, KU', role: 'Student Intern — KU brand UI', s: [2022, 12], e: [2023, 3], cat: 'work', home: 5 },
-    { org: 'Central Steering Committee, KU (54th)', role: 'Member · Budget & Audit · Election Committees', s: [2022, 12], e: [2023, 12], cat: 'gov' },
-    { org: 'Design School Student Council, KU', role: 'President (33rd) · Emergency Committee Chair', s: [2022, 9], e: [2023, 12], cat: 'gov' },
-    { org: 'Prometheus, Intercollegiate AI Society (7th)', role: 'UX/UI & Content Designer', s: [2025, 4], e: null, cat: 'club', home: 2 },
-    { org: 'DevKor, KU Software Development Society', role: 'UX/UI Designer, Vice President', s: [2022, 9], e: [2026, 2], cat: 'club', home: 6,
-      desc: 'Guided product direction across developers, planners, and designers.', rel: [['toky', '#project-03'], ['repicka', '']] },
-    { org: 'DEKHAUS, Exhibition Planning Club', role: 'President (1st–2nd)', s: [2022, 9], e: [2023, 6], cat: 'club' },
-    { org: 'KUSPA, Arts & Culture Planning Club', role: 'Design Team Lead (27th)', s: [2021, 8], e: [2022, 6], cat: 'club' },
-    { org: '9oormthon UNIV (4th)', role: 'KU Lead · Seoul Northwest Lead', s: [2025, 3], e: [2025, 9], cat: 'prog' },
-    { org: 'Korea Consumer Forum, Team White (28th)', role: 'Member', s: [2025, 3], e: [2025, 9], cat: 'prog' },
-    { org: 'LG Crew (4th)', role: 'Life insights for LG Electronics', s: [2024, 3], e: [2024, 9], cat: 'prog', home: 3 }
+    { org: 'KUSPA · Arts & Culture Planning Club', role: 'Design Team Lead (27th)', s: [2021, 8], e: [2022, 6], cat: 'club',
+      links: [['fb', 'https://www.facebook.com/kuspa1223/']] },
+    { org: 'DEKHAUS · Exhibition Planning Club', role: 'President (1st–2nd)', s: [2022, 9], e: [2023, 6], cat: 'club',
+      links: [['web', 'https://and.korea.ac.kr/kuand/reference/gallery2.do']] },
+    { org: 'Design School Student Council, KU', role: 'President (33rd), Emergency Committee Chair', s: [2022, 9], e: [2023, 12], cat: 'gov',
+      links: [['ig', 'https://www.instagram.com/koreauniv_artndesign/']] },
+    { org: 'DevKor · KU Software Development Society', role: 'UX/UI Designer, Vice President', s: [2022, 9], e: [2026, 2], cat: 'club', home: true,
+      desc: 'Guided product direction across developers, planners, and designers.', rel: [['toky', '#project-03'], ['repicka', '']],
+      links: [['web', 'https://devkor.club/'], ['ig', 'https://www.instagram.com/devkor.ku/']] },
+    { org: 'Design Innovation Center, KU', role: 'Student Intern — KU brand UI', s: [2022, 12], e: [2023, 3], cat: 'work', home: true,
+      links: [['web', 'https://give.korea.ac.kr/give/802/subview.do']] },
+    { org: 'Central Steering Committee, KU (54th)', role: 'Member, Budget & Election Committees', s: [2022, 12], e: [2023, 12], cat: 'gov',
+      links: [['ig', 'https://www.instagram.com/ku_studentunion/']] },
+    { org: 'Metric Studio', role: 'Brand Designer', s: [2023, 8], e: [2023, 12], cat: 'work', home: true, links: [] },
+    { org: 'LG Crew (4th)', role: 'Life insights for LG Electronics', s: [2024, 3], e: [2024, 9], cat: 'prog', home: true,
+      links: [['news', 'https://www.lge.co.kr/story/newsroom/226701']] },
+    { org: '9oormthon UNIV (4th)', role: 'KU Lead · Seoul Northwest Lead', s: [2025, 3], e: [2025, 9], cat: 'prog',
+      links: [['web', 'https://9oormthon.university/'], ['ig', 'https://www.instagram.com/9oormthonuniv.official/']] },
+    { org: 'Korea Consumer Forum, Team White (28th)', role: 'Member', s: [2025, 3], e: [2025, 9], cat: 'prog',
+      links: [['web', 'https://ateamwhite.kcforum.co.kr/'], ['ig', 'https://www.instagram.com/ateamwhite/']] },
+    { org: 'Prometheus · Intercollegiate AI Club', role: 'UX/UI & Content Designer (7th)', s: [2025, 4], e: null, cat: 'club', home: true,
+      links: [['web', 'https://prometheus-ai.net/']] },
+    { org: 'Intelligent Blockchain Engineering Lab, KU', role: 'Undergraduate Researcher (Design)', s: [2025, 10], e: null, cat: 'work', home: true,
+      links: [['web', 'https://ibel.korea.ac.kr/']] },
+    { org: 'Graduation Exhibition Committee, KU', role: 'Chair (Design)', s: [2026, 3], e: [2026, 12], cat: 'gov', home: true,
+      links: [['web', 'http://kiid.korea.ac.kr/']] }
   ];
+  /* oldest start first; same start → the one that ended first */
+  const mo = d => d ? d[0] * 12 + d[1] : 1e9;
+  timeline.sort((a, b) => mo(a.s) - mo(b.s) || mo(a.e) - mo(b.e));
   const period = t => {
     const f = ([y, m]) => `${MON[m - 1]} ${y}`;
     if (!t.e) return `${f(t.s)} – Present`;

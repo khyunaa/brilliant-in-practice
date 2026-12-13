@@ -49,24 +49,28 @@
 
 /* experience timeline */
 .exp{background:var(--surface)}
-.tln{--lab:320px;--gap:24px;position:relative;padding-top:32px}
-.tln .tg{position:absolute;top:0;bottom:0;left:calc(var(--lab) + var(--gap));right:0;pointer-events:none}
+.tln{--lab:320px;--gap:24px;--dt:120px;--lk:64px;position:relative;padding-top:32px}
+.tln .tg{position:absolute;top:0;bottom:0;left:calc(var(--lab) + var(--gap));right:calc(var(--dt) + var(--lk) + var(--gap) * 2);pointer-events:none}
 .tln .tg i{position:absolute;top:0;bottom:0;width:1px;background:linear-gradient(var(--line2) 2px,transparent 2px) 0 26px/1px 6px repeat-y}
 .tln .tg i span{position:absolute;top:0;left:6px;font-size:13px;color:var(--muted);font-style:normal;font-variant-numeric:tabular-nums}
 .tln .tg .now{background:var(--ink);top:22px}
 .tln .tg .now span{top:-22px;left:auto;right:6px;font-weight:700;color:var(--ink)}
-.tlr{display:grid;grid-template-columns:var(--lab) minmax(0,1fr);column-gap:var(--gap);align-items:center;min-height:84px;background-image:linear-gradient(90deg,var(--line2) 2px,transparent 2px);background-size:6px 1px;background-repeat:repeat-x;background-position:0 100%;transition:opacity .25s}
-.tll{display:grid;gap:2px;padding:14px 0;text-align:left;font-size:13px;color:var(--muted);position:relative}
+.tlr{display:grid;grid-template-columns:var(--lab) minmax(0,1fr) var(--dt) var(--lk);column-gap:var(--gap);align-items:center;min-height:56px;background-image:linear-gradient(90deg,var(--line2) 2px,transparent 2px);background-size:6px 1px;background-repeat:repeat-x;background-position:0 100%;transition:opacity .25s}
+.tll{display:grid;gap:2px;padding:8px 0;text-align:left;font-size:13px;line-height:20px;color:var(--muted);position:relative}
 .tll b{font-size:14px;color:var(--ink)}
 button.tll{cursor:pointer;padding-right:28px}
-button.tll em{position:absolute;right:4px;top:14px;font-style:normal;font-size:18px;line-height:1;color:var(--ink);transition:rotate .3s var(--ease)}
+button.tll em{position:absolute;right:4px;top:8px;font-style:normal;font-size:18px;line-height:1;color:var(--ink);transition:rotate .3s var(--ease)}
 button.tll[aria-expanded=true] em{rotate:45deg}
 .trk{position:relative;height:10px}
 .trk .bar{position:absolute;top:0;height:10px;border-radius:2px;background:var(--ink);transform-origin:left;transform:scaleX(0);transition:transform 1s var(--ease) var(--d,0ms),opacity .25s}
 .tln.in .bar{transform:none}
 .tln:hover .tlr:not(:hover) .bar{opacity:.28}
+.tdt{font-size:13px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.tlk{display:flex;justify-content:flex-end;gap:8px}
+.tlk a{display:grid;place-items:center;width:28px;height:28px;border:1px solid var(--line2);border-radius:4px;color:var(--ink);transition:background .2s,color .2s,border-color .2s}
+.tlk a:hover,.tlk a:focus-visible{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .tld[hidden]{display:none}
-.tld{grid-column:1/-1;margin:0 0 16px;padding:16px 20px;border-radius:4px;background:var(--bg);display:grid;gap:10px;font-size:15px}
+.tld{grid-column:1/-1;position:relative;z-index:1;margin:0 0 16px;padding:16px 20px;border-radius:4px;background:var(--bg);display:grid;gap:10px;font-size:15px}
 .tld .rel{display:flex;gap:16px;align-items:center;font-size:14px;font-weight:700}
 .tld .rel>span:first-child{font-weight:500;color:var(--muted);letter-spacing:.03em}
 .tld .rel .r{color:var(--muted)}
@@ -78,8 +82,12 @@ button.tll[aria-expanded=true] em{rotate:45deg}
   .tln{padding-top:0;padding-left:20px}
   .tln::before{content:"";position:absolute;left:4px;top:8px;bottom:8px;width:1px;background:var(--line2)}
   .tln .tg,.trk{display:none}
-  .tlr{grid-template-columns:1fr;min-height:0;position:relative}
-  .tlr::before{content:"";position:absolute;left:-20px;top:20px;width:9px;height:9px;background:var(--ink)}
+  .tlr{grid-template-columns:minmax(0,1fr) auto;column-gap:16px;min-height:0;position:relative}
+  .tll{grid-column:1;padding-bottom:0}
+  .tdt{grid-column:1;padding:0 0 10px}
+  .tlk{grid-column:2;grid-row:1/3}
+  .tld{grid-column:1/-1}
+  .tlr::before{content:"";position:absolute;left:-20px;top:14px;width:9px;height:9px;background:var(--ink)}
   .tlg{margin-left:-20px}
 }
 
