@@ -337,18 +337,13 @@ function tlAxis() {
   const years = []; for (let y = 2021; y * 12 <= TL_END; y++) years.push(y);
   return `<div class="tg" aria-hidden="true">${years.map(y => `<i style="left:${tlPct([y, 1])}%"><span>${y}</span></i>`).join('')}<i class="now" style="left:${tlNowPct}%"><span>NOW</span></i></div>`;
 }
-/* link tiles — 16px line icons, ink on the section background */
-const TL_ICON = {
-  web: ['Website', '<circle cx="8" cy="8" r="6.25"/><ellipse cx="8" cy="8" rx="2.75" ry="6.25"/><path d="M1.75 8h12.5"/>'],
-  ig: ['Instagram', '<rect x="2" y="2" width="12" height="12" rx="3.5"/><circle cx="8" cy="8" r="2.8"/><circle cx="11.5" cy="4.5" r=".4"/>'],
-  fb: ['Facebook', '<path stroke-linejoin="round" d="M9 14.25V8.6h2l.3-2.3H9V5.1c0-.7.3-1.1 1.1-1.1h1.3V1.95c-.3 0-1-.1-1.8-.1C7.9 1.85 6.8 2.9 6.8 4.8v1.5H5v2.3h1.8v5.65"/>'],
-  news: ['Article', '<rect x="2.5" y="1.75" width="11" height="12.5" rx="1.5"/><path d="M5 5.25h6M5 8h6M5 10.75h3.5"/>']
-};
-const tlLinks = t => `<span class="tlk">${(t.links || []).map(([k, u]) => `<a href="${u}" target="_blank" rel="noopener noreferrer" title="${TL_ICON[k][0]}" aria-label="${esc(t.org)} — ${TL_ICON[k][0]} (opens in a new tab)"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">${TL_ICON[k][1]}</svg></a>`).join('')}</span>`;
+/* link tiles — same raised squares + bold glyphs as the footer and Contact tiles */
+const TL_LINK = { web: ['↗', 'Website'], news: ['↗', 'Article'], ig: ['IG', 'Instagram'], fb: ['FB', 'Facebook'] };
+const tlLinks = t => `<span class="tlk">${(t.links || []).map(([k, u]) => `<a class="sq r" href="${u}" target="_blank" rel="noopener noreferrer" title="${TL_LINK[k][1]}" aria-label="${esc(t.org)} — ${TL_LINK[k][1]} (opens in a new tab)">${TL_LINK[k][0]}</a>`).join('')}</span>`;
 function tlRow(t, i, open) {
   const L = tlPct(t.s), R = t.e ? tlPct(t.e) + 100 / TL_N : tlNowPct, more = open && t.desc;
-  const head = `<b>${esc(t.org)}</b><span>${esc(t.role)}</span>`;
-  return `<div class="tlr" data-cat="${t.cat}" style="--d:${i * 60}ms">${more ? `<button class="tll" aria-expanded="false" aria-controls="tld${i}">${head}<em aria-hidden="true">+</em></button>` : `<div class="tll">${head}</div>`}<div class="trk"><i class="bar" style="left:${L}%;width:${Math.max(.8, R - L)}%"></i></div><span class="tdt">${D.period(t)}</span>${tlLinks(t)}${more ? `<div class="tld" id="tld${i}" hidden><p>${esc(t.desc)}</p>${t.rel ? `<p class="rel"><span>RELATED</span>${t.rel.map(([l, h]) => h ? `<a href="${h}">${l} →</a>` : `<span class="r">${l}</span>`).join('')}</p>` : ''}</div>` : ''}</div>`;
+  const head = `<b>${esc(t.org)}</b><span>${esc(t.role)}<span class="tpd"><i> · </i>${D.period(t)}</span></span>`;
+  return `<div class="tlr" data-cat="${t.cat}" style="--d:${i * 60}ms">${more ? `<button class="tll" aria-expanded="false" aria-controls="tld${i}">${head}<em aria-hidden="true">+</em></button>` : `<div class="tll">${head}</div>`}<div class="trk" aria-hidden="true"><i class="bar" style="left:${L}%;width:${Math.max(.8, R - L)}%"></i></div>${tlLinks(t)}${more ? `<div class="tld" id="tld${i}" hidden><p>${esc(t.desc)}</p>${t.rel ? `<p class="rel"><span>RELATED</span>${t.rel.map(([l, h]) => h ? `<a href="${h}">${l} →</a>` : `<span class="r">${l}</span>`).join('')}</p>` : ''}</div>` : ''}</div>`;
 }
 $('#tlHome').innerHTML = tlAxis() + D.timeline.filter(t => t.home).map((t, i) => tlRow(t, i, false)).join('');  /* data is already in start order */
 

@@ -60,7 +60,7 @@ window.BIP = (() => {
       links: [['fb', 'https://www.facebook.com/kuspa1223/']] },
     { org: 'DEKHAUS · Exhibition Planning Club', role: 'President (1st–2nd)', s: [2022, 9], e: [2023, 6], cat: 'club',
       links: [['web', 'https://and.korea.ac.kr/kuand/reference/gallery2.do']] },
-    { org: 'Design School Student Council, KU', role: 'President (33rd), Emergency Committee Chair', s: [2022, 9], e: [2023, 12], cat: 'gov',
+    { org: 'Design School Student Council, KU (33rd)', role: 'President, Emergency Committee Chair', s: [2022, 9], e: [2023, 12], cat: 'gov',
       links: [['ig', 'https://www.instagram.com/koreauniv_artndesign/']] },
     { org: 'DevKor · KU Software Development Society', role: 'UX/UI Designer, Vice President', s: [2022, 9], e: [2026, 2], cat: 'club', home: true,
       desc: 'Guided product direction across developers, planners, and designers.', rel: [['toky', '#project-03'], ['repicka', '']],
