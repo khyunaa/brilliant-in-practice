@@ -65,6 +65,7 @@ button.tll[aria-expanded=true] em{rotate:45deg}
 .trk .bar{position:absolute;top:0;height:10px;border-radius:2px;background:var(--ink);transform-origin:left;transform:scaleX(0);transition:transform 1s var(--ease) var(--d,0ms),opacity .25s}
 .tln.in .bar{transform:none}
 .tln:hover .tlr:not(:hover) .bar{opacity:.28}
+.tld[hidden]{display:none}
 .tld{grid-column:1/-1;margin:0 0 16px;padding:16px 20px;border-radius:4px;background:var(--bg);display:grid;gap:10px;font-size:15px}
 .tld .rel{display:flex;gap:16px;align-items:center;font-size:14px;font-weight:700}
 .tld .rel>span:first-child{font-weight:500;color:var(--muted);letter-spacing:.03em}
