@@ -337,15 +337,36 @@ function tlAxis() {
   const years = []; for (let y = 2021; y * 12 <= TL_END; y++) years.push(y);
   return `<div class="tg" aria-hidden="true">${years.map(y => `<i style="left:${tlPct([y, 1])}%"><span>${y}</span></i>`).join('')}<i class="now" style="left:${tlNowPct}%"><span>NOW</span></i></div>`;
 }
-/* link tiles — same raised squares + bold glyphs as the footer and Contact tiles */
-const TL_LINK = { web: ['↗', 'Website'], news: ['↗', 'Article'], ig: ['IG', 'Instagram'], fb: ['FB', 'Facebook'] };
-const tlLinks = t => `<span class="tlk">${(t.links || []).map(([k, u]) => `<a class="sq r" href="${u}" target="_blank" rel="noopener noreferrer" title="${TL_LINK[k][1]}" aria-label="${esc(t.org)} — ${TL_LINK[k][1]} (opens in a new tab)">${TL_LINK[k][0]}</a>`).join('')}</span>`;
+/* links — each site's own icon, shown next to the name when the row is hovered or focused */
+const TL_KIND = { web: 'Website', news: 'Article', ig: 'Instagram', fb: 'Facebook' };
+const tlLinks = t => (t.links || []).length ? `<span class="tlk">${t.links.map(([k, u, ic], j) => `<a href="${u}" target="_blank" rel="noopener noreferrer" style="--j:${j}" title="${TL_KIND[k]}" aria-label="${esc(t.org)} — ${TL_KIND[k]} (opens in a new tab)"><img src="assets/icons/${ic || k}.png" alt="" width="16" height="16" loading="lazy" decoding="async"></a>`).join('')}</span>` : '';
+const tlMo = d => d[0] * 12 + d[1] - 1;
 function tlRow(t, i, open) {
   const L = tlPct(t.s), R = t.e ? tlPct(t.e) + 100 / TL_N : tlNowPct, more = open && t.desc;
-  const head = `<b>${esc(t.org)}</b><span>${esc(t.role)}<span class="tpd"><i> · </i>${D.period(t)}</span></span>`;
-  return `<div class="tlr" data-cat="${t.cat}" style="--d:${i * 60}ms">${more ? `<button class="tll" aria-expanded="false" aria-controls="tld${i}">${head}<em aria-hidden="true">+</em></button>` : `<div class="tll">${head}</div>`}<div class="trk" aria-hidden="true"><i class="bar" style="left:${L}%;width:${Math.max(.8, R - L)}%"></i></div>${tlLinks(t)}${more ? `<div class="tld" id="tld${i}" hidden><p>${esc(t.desc)}</p>${t.rel ? `<p class="rel"><span>RELATED</span>${t.rel.map(([l, h]) => h ? `<a href="${h}">${l} →</a>` : `<span class="r">${l}</span>`).join('')}</p>` : ''}</div>` : ''}</div>`;
+  const label = `<span class="tlh"><b>${esc(t.org)}</b>${tlLinks(t)}</span><span>${esc(t.role)}<span class="tpd"><i> · </i>${D.period(t)}</span></span>`;
+  return `<div class="tlr${more ? ' xp' : ''}" data-cat="${t.cat}" data-s="${tlMo(t.s)}" data-e="${t.e ? tlMo(t.e) : TL_NOW}" style="--d:${i * 60}ms"><div class="tll">${label}${more ? `<button class="tlx" aria-expanded="false" aria-controls="tld${i}" aria-label="More about ${esc(t.org)}">+</button>` : ''}</div><div class="trk" aria-hidden="true"><i class="bar" style="left:${L}%;width:${Math.max(.8, R - L)}%"></i></div>${more ? `<div class="tld" id="tld${i}" hidden><p>${esc(t.desc)}</p>${t.rel ? `<p class="rel"><span>RELATED</span>${t.rel.map(([l, h]) => h ? `<a href="${h}">${l} →</a>` : `<span class="r">${l}</span>`).join('')}</p>` : ''}</div>` : ''}</div>`;
+}
+/* scrubber — move the pointer across the years: a hairline follows it, and the rows that were active that month light up */
+const MONS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+function tlScrub(root) {
+  const off = () => { root.classList.remove('scrub'); root.querySelectorAll('.tlr.on').forEach(r => r.classList.remove('on')); };
+  root.addEventListener('pointermove', e => {
+    if (e.pointerType !== 'mouse') return;
+    const tg = root.querySelector('.tg'); if (!tg) return;
+    const r = tg.getBoundingClientRect(), x = e.clientX - r.left;
+    if (x < 0 || x > r.width || getComputedStyle(tg).display === 'none') return off();
+    const m = Math.min(TL_N - 1, Math.max(0, Math.floor(x / r.width * TL_N))), abs = TL_M0 + m;
+    let cur = tg.querySelector('.cur');
+    if (!cur) { cur = document.createElement('i'); cur.className = 'cur'; cur.innerHTML = '<span></span>'; tg.appendChild(cur); }
+    cur.style.left = ((m + .5) / TL_N * 100) + '%';
+    cur.firstChild.textContent = `${MONS[abs % 12]} ${Math.floor(abs / 12)}`;
+    root.classList.add('scrub');
+    root.querySelectorAll('.tlr').forEach(row => row.classList.toggle('on', +row.dataset.s <= abs && abs <= +row.dataset.e));
+  });
+  root.addEventListener('pointerleave', off);
 }
 $('#tlHome').innerHTML = tlAxis() + D.timeline.filter(t => t.home).map((t, i) => tlRow(t, i, false)).join('');  /* data is already in start order */
+tlScrub($('#tlHome'));
 
 /* notes — three latest as cards, only when there are three or more */
 if (D.notes.length < 3) $('#homeNotes').hidden = true;
@@ -468,9 +489,11 @@ function renderTl() {
 }
 renderTl();
 $('#tlTabs').addEventListener('click', e => { const b = e.target.closest('.tab'); if (b) { tlCat = b.dataset.c; renderTl(); $('#tlFull').classList.add('in'); } });
+tlScrub($('#tlFull'));
 $('#tlFull').addEventListener('click', e => {
-  const b = e.target.closest('button.tll'); if (!b) return;
-  const d = $('#' + b.getAttribute('aria-controls')), open = b.getAttribute('aria-expanded') !== 'true';
+  if (e.target.closest('.tlk a, .tld')) return;
+  const row = e.target.closest('.tlr.xp'); if (!row) return;
+  const b = row.querySelector('.tlx'), d = $('#' + b.getAttribute('aria-controls')), open = b.getAttribute('aria-expanded') !== 'true';
   b.setAttribute('aria-expanded', String(open)); d.hidden = !open;
 });
 
