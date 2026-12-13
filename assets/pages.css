@@ -7,7 +7,7 @@
 .hin .lab{opacity:0;animation:up 1s .1s var(--ease) forwards}
 .slot{width:84px;height:84px;border-radius:50%;cursor:pointer}
 .hin h1{opacity:0;translate:0 20px;animation:up 1s .35s var(--ease) forwards}
-.hin .lead{color:var(--muted);opacity:0;translate:0 14px;animation:up 1s .55s var(--ease) forwards}
+.hin .lead{max-width:560px;color:var(--muted);opacity:0;translate:0 14px;animation:up 1s .55s var(--ease) forwards}
 .ctas{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 .hin .ctas{opacity:0;animation:up 1s .75s var(--ease) forwards}
 .cue{position:absolute;left:50%;bottom:28px;translate:-50% 0;z-index:2;font-size:13px;letter-spacing:.08em;color:var(--muted);min-height:44px;display:grid;place-items:center;animation:bob 2.4s ease-in-out infinite}

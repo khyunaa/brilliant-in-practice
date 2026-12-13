@@ -76,7 +76,7 @@ class Capsule {
     this.balls = D.interviews.map((iv, i) => {
       const b = document.createElement('button');
       b.type = 'button'; b.className = 'ball'; b.textContent = iv.k.toUpperCase();
-      b.setAttribute('aria-label', `${iv.k} ${iv.ko} 이야기 열기`);
+      b.setAttribute('aria-label', `Open the ${iv.k} story`);
       el.appendChild(b);
       return { i, el: b, x: 0, y: 0, vx: 0, vy: 0 };
     });
