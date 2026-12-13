@@ -66,28 +66,32 @@
 .tlr::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--line);z-index:2;pointer-events:none}
 .tln:not(.scrub) .tlr:hover::before,.tlr:focus-within::before{opacity:1}
 .tll{grid-column:1;display:grid;gap:2px;padding:8px 0;text-align:left;font-size:13px;line-height:20px;color:var(--muted);position:relative}
-.tlh{display:flex;align-items:center;gap:8px;min-width:0}
 .tll b{font-size:14px;color:var(--ink)}
 .tpd{white-space:nowrap;font-variant-numeric:tabular-nums}
 .tpd i{font-style:normal}
 .tlr.xp{cursor:pointer}
 .tlx{position:absolute;right:4px;top:8px;width:20px;height:20px;display:grid;place-items:center;font-size:18px;line-height:1;color:var(--ink);transition:rotate .3s var(--ease)}
 .tlx[aria-expanded=true]{rotate:45deg}
-/* site icons — appear next to the name on hover (always on touch screens) */
-.tlk{display:inline-flex;gap:4px}
-.tlk a{display:grid;place-items:center;width:22px;height:22px;border-radius:4px;opacity:0;translate:-4px 0;transition:opacity .25s var(--ease) calc(var(--j) * 50ms),translate .35s var(--ease) calc(var(--j) * 50ms),background .2s}
+/* links — the hovered row grows a little and its links slide in under the role line (always open on touch screens) */
+.tlkw{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s var(--ease)}
+.tlk{min-height:0;overflow:hidden;display:flex;flex-wrap:wrap;gap:6px}
+.tlk a{display:inline-flex;align-items:center;gap:6px;height:26px;margin-top:6px;padding:0 9px 0 5px;border-radius:4px;background:var(--surface);color:var(--ink);font-size:12px;font-weight:700;line-height:1;opacity:0;translate:0 -4px;transition:opacity .25s var(--ease),translate .3s var(--ease),background .2s}
 .tlk img{width:16px;height:16px;border-radius:3px;display:block}
-.tlr:hover .tlk a,.tlr:focus-within .tlk a{opacity:1;translate:0 0}
+.tln:not(.scrub) .tlr:hover .tlkw,.tlr:focus-within .tlkw{grid-template-rows:1fr;transition-delay:.06s}
+.tln:not(.scrub) .tlr:hover .tlk a,.tlr:focus-within .tlk a{opacity:1;translate:0 0;transition-delay:calc(.12s + var(--j) * .05s)}
 .tlk a:hover,.tlk a:focus-visible{background:var(--raised)}
-@media (hover:none){.tlk a{opacity:1;translate:0 0}}
-/* bars fill the row's height. Hover (or scrubbing over a month the row covers) wipes the halftone gradient in from the left —
-   revealed with clip-path so the gradient stays put instead of stretching */
+@media (hover:none){.tlkw{grid-template-rows:1fr}.tlk a{opacity:1;translate:0 0}}
+/* bars fill the row's height. Hover (or scrubbing over a month the row covers) blooms the halftone gradient in place:
+   dots grow from nothing until they merge into a solid fill. The gradient spans the whole axis (2021 orange → now navy),
+   so each bar shows its own stretch of it */
+@property --dot{syntax:'<length>';inherits:false;initial-value:-1px}
 .trk{grid-column:2;position:relative;align-self:stretch}
-.trk .bar{position:absolute;top:0;bottom:1px;background:var(--line2);transform-origin:left;transform:scaleX(0);transition:transform 1s var(--ease) var(--d,0ms),opacity .3s}
-.trk .bar::after{content:"";position:absolute;inset:0;
-  background:radial-gradient(circle at 50% 50%,rgb(255 255 255 / .28) 0 1.1px,transparent 1.6px) 0 0/6px 6px,linear-gradient(90deg,#ED5C33,#F7E6D6 30%,#45A3E6 58%,#2154CC 82%,#0D1F54);
-  clip-path:inset(0 100% 0 0);transition:clip-path .65s cubic-bezier(.77,0,.175,1)}
-.tln:not(.scrub) .tlr:hover .bar::after,.tlr:focus-within .bar::after,.tlr.on .bar::after{clip-path:inset(0 0 0 0)}
+.trk .bar{position:absolute;top:0;bottom:1px;overflow:hidden;background:var(--line2);transform-origin:left;transform:scaleX(0);transition:transform 1s var(--ease) var(--d,0ms),opacity .3s}
+.trk .bar::after{content:"";position:absolute;top:0;bottom:0;left:calc(var(--l) / var(--w) * -100%);width:calc(10000% / var(--w));
+  background:linear-gradient(90deg,#ED5C33,#F7E6D6 30%,#45A3E6 58%,#2154CC 82%,#0D1F54);
+  --dot:-1px;-webkit-mask:radial-gradient(circle,#000 var(--dot),transparent calc(var(--dot) + .6px)) 0 0/6px 6px;mask:radial-gradient(circle,#000 var(--dot),transparent calc(var(--dot) + .6px)) 0 0/6px 6px;
+  transition:--dot .7s cubic-bezier(.5,0,.25,1)}
+.tln:not(.scrub) .tlr:hover .bar::after,.tlr:focus-within .bar::after,.tlr.on .bar::after{--dot:4.6px}
 .tln:not(.scrub):hover .tlr:not(:hover) .bar,.tln.scrub .tlr:not(.on) .bar{opacity:.35}
 .tln.in .bar{transform:none}
 .tld[hidden]{display:none}
@@ -98,7 +102,7 @@
 .tld a:hover{text-decoration:underline}
 #experience .tabs{margin-bottom:24px}
 @media(max-width:1100px){.tln{--lab:360px}}
-@media (prefers-reduced-motion:reduce){.trk .bar,.trk .bar::after,.tlk a{transition:none}.trk .bar{transform:none}}
+@media (prefers-reduced-motion:reduce){.trk .bar,.trk .bar::after,.tlk a,.tlkw{transition:none}.trk .bar{transform:none}}
 @media(max-width:760px){
   .tln{padding-top:0;padding-left:20px}
   .tln::after{display:none}
@@ -107,7 +111,6 @@
   .tlr{grid-template-columns:minmax(0,1fr);min-height:0}
   .tlr::before{display:none}
   .tll{padding:10px 28px 10px 0}
-  .tlh{flex-wrap:wrap;row-gap:2px}
   .tpd{display:block}
   .tpd i{display:none}
   .tln .tlr .tll::before{content:"";position:absolute;left:-20px;top:16px;width:9px;height:9px;background:var(--ink)}

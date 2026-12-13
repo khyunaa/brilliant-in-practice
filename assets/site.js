@@ -337,14 +337,14 @@ function tlAxis() {
   const years = []; for (let y = 2021; y * 12 <= TL_END; y++) years.push(y);
   return `<div class="tg" aria-hidden="true">${years.map(y => `<i style="left:${tlPct([y, 1])}%"><span>${y}</span></i>`).join('')}<i class="now" style="left:${tlNowPct}%"><span>NOW</span></i></div>`;
 }
-/* links — each site's own icon, shown next to the name when the row is hovered or focused */
-const TL_KIND = { web: 'Website', news: 'Article', ig: 'Instagram', fb: 'Facebook' };
-const tlLinks = t => (t.links || []).length ? `<span class="tlk">${t.links.map(([k, u, ic], j) => `<a href="${u}" target="_blank" rel="noopener noreferrer" style="--j:${j}" title="${TL_KIND[k]}" aria-label="${esc(t.org)} — ${TL_KIND[k]} (opens in a new tab)"><img src="assets/icons/${ic || k}.png" alt="" width="16" height="16" loading="lazy" decoding="async"></a>`).join('')}</span>` : '';
+/* links — each site's own icon + name; the row grows a little on hover to show them */
+const TL_KIND = { web: 'Website', news: 'Article', ig: 'Instagram', fb: 'Facebook', yt: 'YouTube' };
+const tlLinks = t => (t.links || []).length ? `<div class="tlkw"><div class="tlk">${t.links.map(([k, u, ic, lb], j) => `<a href="${u}" target="_blank" rel="noopener noreferrer" style="--j:${j}" aria-label="${esc(t.org)} — ${lb || TL_KIND[k]} (opens in a new tab)"><img src="assets/icons/${ic || k}.png" alt="" width="16" height="16" loading="lazy" decoding="async"><span>${lb || TL_KIND[k]}</span></a>`).join('')}</div></div>` : '';
 const tlMo = d => d[0] * 12 + d[1] - 1;
 function tlRow(t, i, open) {
   const L = tlPct(t.s), R = t.e ? tlPct(t.e) + 100 / TL_N : tlNowPct, more = open && t.desc;
-  const label = `<span class="tlh"><b>${esc(t.org)}</b>${tlLinks(t)}</span><span>${esc(t.role)}<span class="tpd"><i> · </i>${D.period(t)}</span></span>`;
-  return `<div class="tlr${more ? ' xp' : ''}" data-cat="${t.cat}" data-s="${tlMo(t.s)}" data-e="${t.e ? tlMo(t.e) : TL_NOW}" style="--d:${i * 60}ms"><div class="tll">${label}${more ? `<button class="tlx" aria-expanded="false" aria-controls="tld${i}" aria-label="More about ${esc(t.org)}">+</button>` : ''}</div><div class="trk" aria-hidden="true"><i class="bar" style="left:${L}%;width:${Math.max(.8, R - L)}%"></i></div>${more ? `<div class="tld" id="tld${i}" hidden><p>${esc(t.desc)}</p>${t.rel ? `<p class="rel"><span>RELATED</span>${t.rel.map(([l, h]) => h ? `<a href="${h}">${l} →</a>` : `<span class="r">${l}</span>`).join('')}</p>` : ''}</div>` : ''}</div>`;
+  const label = `<b>${esc(t.org)}</b><span>${esc(t.role)}<span class="tpd"><i> · </i>${D.period(t)}</span></span>${tlLinks(t)}`;
+  return `<div class="tlr${more ? ' xp' : ''}" data-cat="${t.cat}" data-s="${tlMo(t.s)}" data-e="${t.e ? tlMo(t.e) : TL_NOW}" style="--d:${i * 60}ms"><div class="tll">${label}${more ? `<button class="tlx" aria-expanded="false" aria-controls="tld${i}" aria-label="More about ${esc(t.org)}">+</button>` : ''}</div><div class="trk" aria-hidden="true"><i class="bar" style="left:${L}%;width:${Math.max(.8, R - L)}%;--l:${L};--w:${Math.max(.8, R - L)}"></i></div>${more ? `<div class="tld" id="tld${i}" hidden><p>${esc(t.desc)}</p>${t.rel ? `<p class="rel"><span>RELATED</span>${t.rel.map(([l, h]) => h ? `<a href="${h}">${l} →</a>` : `<span class="r">${l}</span>`).join('')}</p>` : ''}</div>` : ''}</div>`;
 }
 /* scrubber — move the pointer across the years: a hairline follows it, and the rows that were active that month light up */
 const MONS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];

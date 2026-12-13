@@ -54,8 +54,8 @@ window.BIP = (() => {
 
   /* experience timeline — months as [year, month]; end null = present */
   const TL_CATS = [['work', 'Work & Research'], ['gov', 'Student Leadership'], ['club', 'Clubs & Societies'], ['prog', 'Programs']];
-  /* links: [kind, url, icon] — kind is web | ig | fb | news; icon = file in assets/icons (ig and fb use their own);
-     shown as the site's own icon next to the name on hover, open in a new tab */
+  /* links: [kind, url, icon, label] — kind is web | ig | fb | news | yt; icon = file in assets/icons (ig, fb use their own);
+     label overrides the kind's name. Shown under the row when it's hovered, open in a new tab */
   const timeline = [
     { org: 'KUSPA · Arts & Culture Planning Club', role: 'Design Team Lead (27th)', s: [2021, 8], e: [2022, 6], cat: 'club',
       links: [['fb', 'https://www.facebook.com/kuspa1223/']] },
@@ -72,7 +72,7 @@ window.BIP = (() => {
       links: [['ig', 'https://www.instagram.com/ku_studentunion/']] },
     { org: 'Metric Studio', role: 'Brand Designer', s: [2023, 8], e: [2023, 12], cat: 'work', home: true, links: [] },
     { org: 'LG Crew (4th)', role: 'Life insights for LG Electronics', s: [2024, 3], e: [2024, 9], cat: 'prog', home: true,
-      links: [['news', 'https://www.lge.co.kr/story/newsroom/226701', 'lg']] },
+      links: [['news', 'https://www.lge.co.kr/story/newsroom/226701', 'lg'], ['ig', 'https://www.instagram.com/lgcrew_official/'], ['yt', 'https://www.youtube.com/@life_soft_research', 'youtube', 'LSR YouTube']] },
     { org: '9oormthon UNIV (4th)', role: 'KU Lead · Seoul Northwest Lead', s: [2025, 3], e: [2025, 9], cat: 'prog',
       links: [['web', 'https://9oormthon.university/', 'goorm'], ['ig', 'https://www.instagram.com/9oormthonuniv.official/']] },
     { org: 'Korea Consumer Forum, Team White (28th)', role: 'Member', s: [2025, 3], e: [2025, 9], cat: 'prog',
