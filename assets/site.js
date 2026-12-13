@@ -42,14 +42,15 @@ const closeDlg = () => $('#dlg').classList.remove('on');
 $('#dlgOk').addEventListener('click', closeDlg);
 $('#dlg').addEventListener('click', e => { if (e.target.id === 'dlg') closeDlg(); });
 async function copy(text, msg) {
-  try { await navigator.clipboard.writeText(text); toast(msg); } catch (e) { toast('복사가 막혀 있어요 · ' + text); }
+  try { await navigator.clipboard.writeText(text); toast(msg); } catch (e) { toast('Copy is blocked · ' + text); }
 }
 document.addEventListener('click', e => {
-  const c = e.target.closest('[data-copy]'); if (c) { copy(c.dataset.copy, '메일 주소를 복사했어요'); return; }
+  const c = e.target.closest('[data-copy]'); if (c) { copy(c.dataset.copy, 'Email address copied'); return; }
   const s = e.target.closest('[data-scroll]'); if (s) { e.preventDefault(); $('#' + s.dataset.scroll).scrollIntoView({ behavior: RM ? 'auto' : 'smooth' }); return; }
-  if (e.target.closest('[data-soon]')) { toast('아직 연결된 링크가 없어요 — 작업 내용을 채우면 연결돼요'); return; }
-  if (e.target.closest('[data-copylink]')) { copy(location.href, '링크를 복사했어요'); return; }
+  if (e.target.closest('[data-soon]')) { toast('No link yet — it will be added with the project'); return; }
+  if (e.target.closest('[data-copylink]')) { copy(location.href, 'Link copied'); return; }
   const f = e.target.closest('[data-filter]'); if (f) workFilter = f.dataset.filter;
+  const g = e.target.closest('[data-goto]'); if (g) pendingGoto = g.dataset.goto;
   if (e.target.closest('a[href="#contact"]') && current === 'home') { e.preventDefault(); $('#cta').scrollIntoView({ behavior: RM ? 'auto' : 'smooth' }); }
 });
 $('#toTop').addEventListener('click', () => scrollTo({ top: 0, behavior: RM ? 'auto' : 'smooth' }));
@@ -308,52 +309,48 @@ hero.addEventListener('pointermove', e => {
 });
 hero.addEventListener('pointerleave', () => { hero.style.setProperty('--px', 0); hero.style.setProperty('--py', 0); });
 
-/* partners — organisations from the activity timeline, doubled for a seamless marquee */
-const ORGS = ['KUSPA', 'DEKHAUS', 'DevKor', '디자인혁신센터', '메트릭스튜디오', 'LG크루', '구름톤 유니브', '프로메테우스'];
-$('#logos').innerHTML = [...ORGS, ...ORGS].map((n, i) => `<li${i >= ORGS.length ? ' aria-hidden="true"' : ''}>${n}</li>`).join('');
-
-/* practice — "[ → ] 김현아는" list rows */
-const PRACT = [['제품 디자인', 'practice in product · Project 01–04', 'product'], ['UX/UI 디자인', 'practice in ux/ui · Project 05–08', 'uxui'], ['디자인 리서치', 'practice in research · Project 09–12', 'research'], ['전체 아카이브', `분야별로 모은 작업 ${D.works.length}개 · Work에서 모두 보기`, 'all']];
-$('#prows').innerHTML = PRACT.map(([t, sub, f]) => `<a class="prow dash-b rv" href="#work" data-filter="${f}"><span class="pt"><b>${t}</b><small>${sub}</small></span><span class="sq" aria-hidden="true"><span class="st">${STAR}</span></span></a>`).join('');
+/* what I do — field rows with automatic counts */
+const FIELD_LINE = { product: 'Designing tangible systems, from robots to hardware.', uxui: 'Finding where people get stuck in apps and on the web — and fixing it.', research: 'Reframing problems through interviews and analysis.' };
+$('#prows').innerHTML = D.CAT_ORDER.map(c => { const n = D.works.filter(w => w.cat === c).length; return `<a class="prow dash-b rv" href="#work" data-filter="${c}"><b>${D.CAT[c]}</b><span class="pd">${FIELD_LINE[c]}</span><span class="pcount">${n} project${n === 1 ? '' : 's'} →</span><span class="sq" aria-hidden="true"><span class="st">${STAR}</span></span></a>`; }).join('');
 
 /* selected work — four cards on a dotted spine */
-$('#stack').innerHTML = D.works.slice(0, 4).map(w => `<a class="scard rv" href="#project-${w.id}"><span class="sh dash-b"><i>${w.id}</i>${w.name} — ${w.title}</span>${ph(w, 'IMAGE', w.id)}<span class="sf dash-t"><span>${D.CAT[w.cat][1]} · ${w.year}</span><i class="sq r" aria-hidden="true">↗</i></span></a>`).join('');
+$('#stack').innerHTML = D.works.filter(w => w.selected).slice(0, 4).map(w => `<a class="scard rv" href="#project-${w.id}"><span class="sh dash-b"><i>${w.id}</i>${w.name}</span>${ph(w, 'IMAGE', w.id)}<span class="ss">${esc(w.line)}</span><span class="sf dash-t"><span>${D.meta(w)}</span><i class="sq r" aria-hidden="true">→</i></span></a>`).join('');
 
-/* notes — three latest as cards */
-$('#ncards').innerHTML = D.notes.slice(0, 3).map((n, i) => `<a class="ncd rv d${i}" href="#note-${n.id}"><span class="tg"><b>${n.type}</b>${n.topic}</span><h3>${esc(n.title)}</h3><ul class="tree"><li>${n.date}</li><li>${n.min}분 읽기</li></ul><span class="nft dash-t"><i class="sq" aria-hidden="true">→</i>노트 읽기</span></a>`).join('');
+/* experience timeline (shared by Home and About) */
+const TL_M0 = 2021 * 12 + 6, NOWD = new Date(), TL_NOW = NOWD.getFullYear() * 12 + NOWD.getMonth();
+const TL_END = Math.max(2026 * 12 + 11, TL_NOW), TL_N = TL_END - TL_M0 + 1;
+const tlPct = ([y, m]) => ((y * 12 + m - 1) - TL_M0) / TL_N * 100;
+const tlNowPct = (TL_NOW - TL_M0 + .5) / TL_N * 100;
+function tlAxis() {
+  const years = []; for (let y = 2021; y * 12 <= TL_END; y++) years.push(y);
+  return `<div class="tg" aria-hidden="true">${years.map(y => `<i style="left:${y === 2021 ? 0 : tlPct([y, 1])}%"><span>${y}</span></i>`).join('')}<i class="now" style="left:${tlNowPct}%"><span>NOW</span></i></div>`;
+}
+function tlRow(t, i, open) {
+  const L = tlPct(t.s), R = t.e ? tlPct(t.e) + 100 / TL_N : tlNowPct, more = open && t.desc;
+  const head = `<b>${esc(t.org)}</b><span>${esc(t.role)}</span><span>${D.period(t)}</span>`;
+  return `<div class="tlr" data-cat="${t.cat}" style="--d:${i * 60}ms">${more ? `<button class="tll" aria-expanded="false" aria-controls="tld${i}">${head}<em aria-hidden="true">+</em></button>` : `<div class="tll">${head}</div>`}<div class="trk"><i class="bar" style="left:${L}%;width:${Math.max(.8, R - L)}%"></i></div>${more ? `<div class="tld" id="tld${i}" hidden><p>${esc(t.desc)}</p>${t.rel ? `<p class="rel"><span>RELATED</span>${t.rel.map(([l, h]) => h ? `<a href="${h}">${l} →</a>` : `<span class="r">${l}</span>`).join('')}</p>` : ''}</div>` : ''}</div>`;
+}
+$('#tlHome').innerHTML = tlAxis() + D.timeline.filter(t => t.home).sort((a, b) => a.home - b.home).map((t, i) => tlRow(t, i, false)).join('');
+
+/* notes — three latest as cards, only when there are three or more */
+if (D.notes.length < 3) $('#homeNotes').hidden = true;
+$('#ncards').innerHTML = D.notes.slice(0, 3).map((n, i) => `<a class="ncd rv d${i}" href="#note-${n.id}"><span class="tg"><b>${n.type.toUpperCase()}</b>${n.topic}</span><h3>${esc(n.title)}</h3><ul class="tree"><li>${n.when} · ${n.min} min read</li></ul><span class="nft dash-t"><i class="sq" aria-hidden="true">→</i>Read note</span></a>`).join('');
 
 /* interview gacha — draw a ball, then continue in About */
-let pendingIv = null;
+let pendingIv = null, pendingGoto = null;
 const gCount = $('#gCount');
 const homeCap = new Capsule($('#homeCap'), i => { pendingIv = i; gCount.textContent = `${homeCap.seen.size} / 6`; setTimeout(() => { location.hash = 'about'; }, RM ? 0 : 650); });
 $('#homeDraw').addEventListener('click', () => homeCap.draw1());
 $('#homeReset').addEventListener('click', () => { homeCap.reset(); gCount.textContent = '0 / 6'; });
 
-/* notes lists */
-const noteRow = n => `<a class="nr" href="#note-${n.id}"><span class="ty">${n.type}</span><span class="ti">${esc(n.title)}</span><span class="to">${n.topic}</span><span class="da">${n.date}</span></a>`;
-function notesList({ tabs, list, pg, per, countEl }) {
-  let topic = '전체', page = 0;
-  const cats = ['전체', ...D.topics];
-  tabs.innerHTML = cats.map(t => `<button class="tab" role="tab" data-t="${t}" aria-selected="false">${t}${t === '전체' ? `<small>${D.notes.length}</small>` : ''}</button>`).join('');
-  function render(anim) {
-    const all = topic === '전체' ? D.notes : D.notes.filter(n => n.topic === topic);
-    const pages = Math.max(1, Math.ceil(all.length / per)); page = Math.min(page, pages - 1);
-    list.innerHTML = all.slice(page * per, page * per + per).map(noteRow).join('') || '<p class="muted" style="padding:24px 12px">아직 노트가 없어요.</p>';
-    pg.innerHTML = pages > 1 ? Array.from({ length: pages }, (_, k) => `<button data-p="${k}" aria-current="${k === page}" aria-label="${k + 1}페이지">${k + 1}</button>`).join('') + (page < pages - 1 ? `<button data-p="${page + 1}" aria-label="다음 페이지">›</button>` : '') : '';
-    if (countEl) countEl.textContent = all.length;
-    $$('.tab', tabs).forEach(t => t.setAttribute('aria-selected', String(t.dataset.t === topic)));
-    if (anim) $$('.nr', list).forEach((r, k) => fadeIn(r, k * 30));
-  }
-  tabs.addEventListener('click', e => { const b = e.target.closest('.tab'); if (b) { topic = b.dataset.t; page = 0; render(true); } });
-  pg.addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (b) { page = +b.dataset.p; render(true); list.scrollIntoView({ block: 'nearest', behavior: RM ? 'auto' : 'smooth' }); } });
-  render(false);
-}
+/* notes list */
+const noteRow = n => `<a class="nr" href="#note-${n.id}"><span class="ty">${n.type.toUpperCase()}</span><span class="ti">${esc(n.title)}</span><span class="to">${n.topic}</span><span class="da">${n.when}</span></a>`;
 
 /* ================= WORK ================= */
 let workFilter = 'all';
-const wcats = [['all', '전체'], ['product', '제품'], ['uxui', 'UX/UI'], ['research', '리서치'], ['branding', '브랜딩'], ['robotics', '로보틱스']];
-$('#wTabs').innerHTML = wcats.map(([k, l]) => `<button class="tab" role="tab" data-f="${k}" aria-selected="false">${l}${k === 'all' ? `<small>${D.works.length}</small>` : ''}</button>`).join('');
-$('#wGrid').innerHTML = D.works.map(w => `<a class="wc rv" href="#project-${w.id}" data-cat="${w.cat}">${ph(w, 'IMAGE', w.id)}<div><h3>${w.name}</h3><p>${D.CAT[w.cat][1]} · ${w.year}</p></div></a>`).join('');
+const wcats = [['all', 'All'], ...D.CAT_ORDER.map(c => [c, D.CAT[c]])];
+$('#wTabs').innerHTML = wcats.map(([k, l]) => `<button class="tab" role="tab" data-f="${k}" aria-selected="false">${l}<small>${k === 'all' ? D.works.length : D.works.filter(w => w.cat === k).length}</small></button>`).join('');
+$('#wGrid').innerHTML = D.works.map(w => `<a class="wc rv" href="#project-${w.id}" data-cat="${w.cat}">${ph(w, 'IMAGE', w.id)}<div><h3>${w.name}</h3><p class="ln">${esc(w.line)}</p><p>${D.meta(w)}</p></div></a>`).join('');
 function applyWork(anim) {
   $$('#wTabs .tab').forEach(t => t.setAttribute('aria-selected', String(t.dataset.f === workFilter)));
   let n = 0;
@@ -368,42 +365,45 @@ $('#wTabs').addEventListener('click', e => { const b = e.target.closest('.tab');
 /* ================= WORK DETAIL ================= */
 let spy = null;
 function renderProject(id) {
-  const k = D.works.findIndex(w => w.id === id), w = D.works[k], prev = D.works[(k + 11) % 12], next = D.works[(k + 1) % 12];
-  const secs = [['overview', '개요'], ['problem', '문제'], ['process', '과정'], ['solution', '해결'], ['outcome', '결과']];
+  const N = D.works.length, k = Math.max(0, D.works.findIndex(w => w.id === id)), w = D.works[k], prev = D.works[(k + N - 1) % N], next = D.works[(k + 1) % N];
+  const secs = [['overview', 'Overview'], ['problem', 'Problem'], ['process', 'Process'], ['solution', 'Solution'], ['outcome', 'Outcome']];
   const fig = (label, cap) => `<figure>${ph(w, label)}<figcaption>${cap}</figcaption></figure>`;
+  const dash = v => v || '—';
   const el = $('#pDetail');
   el.innerHTML = `
   <div class="wrap dt-hd">
-    <a class="back rv" href="#work">‹  전체 작업</a>
-    <p class="t-c rv" style="color:var(--accent);font-weight:700">${w.role} · ${w.year}</p>
-    <h1 class="t-t rv d1">${w.name} — ${w.title}</h1>
-    <p class="lead rv d1">프로젝트를 한 문장으로 요약하는 자리. 어떤 문제를, 누구를 위해, 어떻게 풀었는지.</p>
-    <dl class="facts rv d2"><div><dt>역할</dt><dd>${w.role}</dd></div><div><dt>팀</dt><dd>${w.team}</dd></div><div><dt>기간</dt><dd>${w.period}</dd></div><div><dt>도구</dt><dd>${w.tools}</dd></div></dl>
-    <div class="acts rv d2"><button class="btn w" data-soon>라이브 사이트 <span aria-hidden="true">↗</span></button><button class="btn d" data-soon>프로토타입 보기 <span aria-hidden="true">↗</span></button></div>
+    <a class="back rv" href="#work">‹  All work</a>
+    <p class="t-c rv kick">${D.CAT[w.cat].toUpperCase()}${w.year ? ' · ' + w.year : ''}</p>
+    <h1 class="t-t rv d1">${w.name}</h1>
+    <p class="lead rv d1">${esc(w.line)}</p>
+    <dl class="facts rv d2"><div><dt>Timeline</dt><dd>${dash(w.timeline || w.year)}</dd></div><div><dt>Team</dt><dd>${dash(w.team)}</dd></div><div><dt>My role</dt><dd>${dash(w.role)}</dd></div><div><dt>Tools</dt><dd>${dash(w.tools)}</dd></div></dl>
+    <div class="did rv d2"><b>What I did</b><ul><li>Start each line with a verb — e.g. Ran and synthesized user interviews</li><li>e.g. Designed the key screens and flows</li><li>e.g. Shaped the presentation story and scenarios</li></ul></div>
+    <div class="acts rv d2"><button class="btn w" data-soon>Live site <span aria-hidden="true">↗</span></button><button class="btn d" data-soon>Prototype <span aria-hidden="true">↗</span></button></div>
   </div>
   <div class="wrap">
-    <div class="rv">${ph(w, 'COVER — 이미지 · 영상 16:9', w.id, 'cover')}</div>
-    <div class="sum rv"><div><b>문제</b><p>사용자가 겪던 문제를 한 문장으로.</p></div><div><b>해결</b><p>내가 만든 해결책을 한 문장으로.</p></div><div><b>결과</b><p>만들어진 변화를 숫자나 한 문장으로.</p></div></div>
+    <div class="rv">${ph(w, 'COVER — IMAGE OR VIDEO, 16:9', w.id, 'cover')}</div>
+    <h2 class="t-h2 glance rv">At a glance</h2>
+    <div class="sum rv"><div><b>PROBLEM</b><p>The user’s problem, in one sentence.</p></div><div><b>SOLUTION</b><p>What I built, in one sentence.</p></div><div><b>OUTCOME</b><p>What changed, in one sentence.</p></div></div>
   </div>
-  <nav class="stabs" aria-label="섹션 바로가기"><div class="wrap">${secs.map(([s, l]) => `<button data-sec="${s}">${l}</button>`).join('')}</div></nav>
+  <nav class="stabs" aria-label="Sections"><div class="wrap">${secs.map(([s, l]) => `<button data-sec="${s}">${l}</button>`).join('')}</div></nav>
   <div class="wrap">
-    <section class="cs" id="cs-overview"><span class="no rv">01 · 개요</span><h2 class="t-h rv">배경과 개요</h2><p class="intro rv">어떤 배경에서 시작했는지, 누구를 위한 무엇인지, 나의 역할 범위를 2–3문장으로 적어요.</p>
-      <div class="media rv">${fig('IMAGE · Full', '프로젝트를 대표하는 장면 한 장')}</div></section>
-    <section class="cs" id="cs-problem"><span class="no rv">02 · 문제</span><h2 class="t-h rv">문제와 인사이트</h2><p class="intro rv">사용자가 겪던 문제와 리서치에서 발견한 것을 정리해요.</p>
-      <div class="ins rv"><canvas class="ht" data-ht="planet" aria-hidden="true"></canvas><b>KEY INSIGHT</b><blockquote>“리서치에서 발견한 핵심 인사이트를 한 문장으로.”</blockquote><small>근거: 인터뷰 8명, 설문 120명</small></div>
-      <div class="media h rv">${fig('IMAGE · Half', '리서치 자료 · 인터뷰 정리')}${fig('IMAGE · Half', '문제 지점 · 여정 지도')}</div></section>
-    <section class="cs" id="cs-process"><span class="no rv">03 · 과정</span><h2 class="t-h rv">어떻게 풀었나</h2><p class="intro rv">단계별로 무엇을 했고, 왜 그렇게 결정했는지 짧게 적어요.</p>
-      <div class="steps rv">${[['리서치', '인터뷰·관찰로 문제 확인'], ['정의', '핵심 문제와 목표 설정'], ['아이디에이션', '아이디어 발산과 선택'], ['검증', '프로토타입 테스트와 개선']].map(([t, d], j) => `<div><i>${pad(j + 1)}</i><b>${t}</b><p>${d}</p></div>`).join('')}</div>
-      <div class="media h rv">${fig('IMAGE · Half', '스케치 · 와이어프레임')}${fig('IMAGE · Half', '사용성 테스트 장면')}</div></section>
-    <section class="cs" id="cs-solution"><span class="no rv">04 · 해결</span><h2 class="t-h rv">핵심 화면과 기능</h2><p class="intro rv">최종 결과물을 보여주고, 화면마다 어떤 문제를 풀었는지 한 줄씩 붙여요.</p>
-      <div class="media rv">${fig('IMAGE · Full', '대표 화면 · 영상도 가능')}</div>
-      <div class="media t rv">${fig('IMAGE · Third', '기능 1 — 한 줄 설명')}${fig('IMAGE · Third', '기능 2 — 한 줄 설명')}${fig('IMAGE · Third', '기능 3 — 한 줄 설명')}</div></section>
-    <section class="cs" id="cs-outcome"><span class="no rv">05 · 결과</span><h2 class="t-h rv">결과와 배운 점</h2><p class="intro rv">만들어진 변화를 숫자로 보여주고, 다음에 다르게 할 점을 적어요.</p>
-      <div class="stats rv"><div><strong>00%</strong><span>지표 설명</span></div><div><strong>0.0×</strong><span>지표 설명</span></div><div><strong>00+</strong><span>지표 설명</span></div></div>
-      <div class="learn rv"><b>배운 점</b><p>프로젝트를 통해 배운 것과 다음에 다르게 할 점을 3–4문장으로 정리하는 자리예요.</p></div></section>
+    <section class="cs" id="cs-overview"><span class="no rv">01 · OVERVIEW</span><h2 class="t-h rv">Background</h2><p class="intro rv">Where it started, who it’s for, and what it is — in two or three sentences.</p>
+      <div class="media rv">${fig('IMAGE · FULL', 'The scene that represents the project')}</div></section>
+    <section class="cs" id="cs-problem"><span class="no rv">02 · PROBLEM</span><h2 class="t-h rv">Problem & insight</h2><p class="intro rv">What people struggled with, and what research revealed.</p>
+      <div class="ins rv"><canvas class="ht" data-ht="planet" aria-hidden="true"></canvas><b>KEY INSIGHT</b><blockquote>“The key insight from research, in one sentence.”</blockquote><small>Based on interviews and field observations</small></div>
+      <div class="media h rv">${fig('IMAGE · HALF', 'Research notes · interview synthesis')}${fig('IMAGE · HALF', 'Pain points · journey map')}</div></section>
+    <section class="cs" id="cs-process"><span class="no rv">03 · PROCESS</span><h2 class="t-h rv">How I solved it</h2><p class="intro rv">What I did at each step, and why I decided that way.</p>
+      <div class="steps three rv">${['Step one', 'Step two', 'Step three'].map((t, j) => `<div><i>${pad(j + 1)}</i><b>${t}</b><p>What I did, and why — in one line.</p></div>`).join('')}</div>
+      <div class="media h rv">${fig('IMAGE · HALF', 'Sketches · wireframes')}${fig('IMAGE · HALF', 'Testing in the field')}</div></section>
+    <section class="cs" id="cs-solution"><span class="no rv">04 · SOLUTION</span><h2 class="t-h rv">Key screens & features</h2><p class="intro rv">The final work, with one line on the problem each screen solves.</p>
+      <div class="media rv">${fig('IMAGE · FULL', 'Key screen — video works too')}</div>
+      <div class="media t rv">${fig('IMAGE · THIRD', 'Feature 1 — one-line description')}${fig('IMAGE · THIRD', 'Feature 2 — one-line description')}${fig('IMAGE · THIRD', 'Feature 3 — one-line description')}</div></section>
+    <section class="cs" id="cs-outcome"><span class="no rv">05 · OUTCOME</span><h2 class="t-h rv">Outcome & what I learned</h2><p class="intro rv">Numbers where there are some — otherwise awards, testing, and feedback.</p>
+      <div class="stats rv"><div><b>AWARDS · SELECTION</b><span>Result at a competition or exhibition</span></div><div><b>USER TESTING</b><span>How many people completed the task</span></div><div><b>FEEDBACK</b><span>“One line heard from the field, a professor, or a user”</span></div></div>
+      <div class="learn rv"><b>What I learned</b><p>What I learned, and what I’d do differently next time — in three or four sentences.</p></div></section>
   </div>
-  <div class="wrap pn"><a href="#project-${prev.id}"><small>‹ 이전 작업</small><b>${prev.name}</b></a><a href="#project-${next.id}"><small>다음 작업 ›</small><b>${next.name}</b></a></div>
-  <div class="wrap c"><a class="btn d" href="#work">전체 작업 보기 <span aria-hidden="true">↗</span></a></div>`;
+  <div class="wrap pn"><a href="#project-${prev.id}"><small>‹ Previous</small><b>${prev.name}</b></a><a href="#project-${next.id}"><small>Next ›</small><b>${next.name}</b></a></div>
+  <div class="wrap c"><a class="btn d" href="#work">View all work →</a></div>`;
   const bar = $('.stabs .wrap', el), btns = $$('[data-sec]', el);
   bar.addEventListener('click', e => { const b = e.target.closest('[data-sec]'); if (b) $('#cs-' + b.dataset.sec).scrollIntoView({ behavior: RM ? 'auto' : 'smooth' }); });
   const setOn = s => btns.forEach(b => {
@@ -415,7 +415,7 @@ function renderProject(id) {
   $$('.cs', el).forEach(s => spy.observe(s));
   observe(el);
   if (window.HTF) HTF.scan(el);
-  document.title = `${w.name} — brilliant.in.practice`;
+  document.title = `${w.name} — Hyuna Kim`;
 }
 
 /* ================= ABOUT ================= */
@@ -425,53 +425,71 @@ function swapIv(html) {
   ivText.classList.add('swap');
   setTimeout(() => { ivText.innerHTML = html; ivText.classList.remove('swap'); }, 230);
 }
-const ivEmpty = `<p class="meta">INTERVIEWS  ·  ${D.ivDate}</p><h3>Six words.<span>여섯 개의 키워드</span></h3><p class="empty">캡슐 속 공을 하나 눌러 보거나, 끌었다가 놓아 보세요. 그 키워드에 대한 짧은 인터뷰가 열려요.</p><div class="actions"><button class="btn w" data-act="draw">이야기 뽑기 <span aria-hidden="true">↗</span></button></div>`;
+const ivEmpty = `<p class="meta">INTERVIEWS · ${D.ivDate.toUpperCase()}</p><h3>Six words.</h3><p class="empty">Tap a ball in the capsule, or drag one and let go. A short interview on that keyword opens here.</p><div class="actions"><button class="btn w" data-act="draw">Draw a story</button></div>`;
 function openIv(i) {
   const iv = D.interviews[i];
-  swapIv(`<p class="meta">INTERVIEW ${pad(i + 1)}  ·  ${D.ivDate}</p><h3>${iv.k}<span>${iv.ko}</span></h3><p class="q">${esc(iv.q)}</p><div class="a">${iv.a.map(p => `<p>${esc(p)}</p>`).join('')}</div><div class="actions"><button class="btn w" data-act="draw">다른 이야기 뽑기 <span aria-hidden="true">↗</span></button></div>`);
-  syncIv(); $('#ivStatus').textContent = `${iv.k} 이야기를 열었어요. ${aboutCap.seen.size}개를 만나봤어요.`;
+  swapIv(`<p class="meta">INTERVIEW ${pad(i + 1)} · ${D.ivDate.toUpperCase()}</p><h3>${iv.k}</h3><p class="q">${esc(iv.q)}</p><div class="a" lang="ko">${iv.a.map(p => `<p>${esc(p)}</p>`).join('')}</div><div class="actions"><button class="btn w" data-act="draw">Draw another</button></div>`);
+  syncIv(); $('#ivStatus').textContent = `Opened ${iv.k}. ${aboutCap.seen.size} of 6 seen.`;
 }
 function syncIv() {
   $('#ivCnt').textContent = `${aboutCap.seen.size} / 6`;
   $$('#ivChips .chip').forEach((c, k) => { c.setAttribute('aria-pressed', String(k === aboutCap.active)); c.classList.toggle('seen', aboutCap.seen.has(k)); });
 }
 const aboutCap = new Capsule($('#aboutCap'), openIv);
-$('#ivChips').innerHTML = D.interviews.map((iv, i) => `<button class="chip" data-i="${i}" aria-pressed="false">${iv.k} ${iv.ko}</button>`).join('');
+$('#ivChips').innerHTML = D.interviews.map((iv, i) => `<button class="chip" data-i="${i}" aria-pressed="false">${iv.k}</button>`).join('');
 $('#ivChips').addEventListener('click', e => { const c = e.target.closest('.chip'); if (c) aboutCap.pick(+c.dataset.i); });
 $('#aboutDraw').addEventListener('click', () => aboutCap.draw1());
-$('#aboutReset').addEventListener('click', () => { aboutCap.reset(); swapIv(ivEmpty); syncIv(); $('#ivStatus').textContent = '처음부터 다시 뽑을 수 있어요.'; });
+$('#aboutReset').addEventListener('click', () => { aboutCap.reset(); swapIv(ivEmpty); syncIv(); $('#ivStatus').textContent = 'You can draw from the start again.'; });
 ivText.addEventListener('click', e => { if (e.target.closest('[data-act=draw]')) aboutCap.draw1(); });
 ivText.innerHTML = ivEmpty;
 
-/* timeline */
-const tlFeat = $('#tlFeat');
-carousel({
-  rail: $('#tlRail'), feat: tlFeat, ctrl: $('.tl .ctrl'), items: D.timeline, start: D.timeline.length - 1,
-  tile: t => `<h3>${br(t.name)}</h3><span class="bt"><span>${t.year}</span><span class="st">${STAR}</span></span>`,
-  render: t => {
-    $('.txt', tlFeat).innerHTML = `<span class="t-c" style="color:var(--accent);font-weight:700">${esc(t.period)}</span><h3 class="t-h">${br(t.name)}</h3><p class="role">${esc(t.role)}</p><span class="meta">활동 설명은 직접 채워 넣을 자리예요.</span>`;
-    $('.side', tlFeat).innerHTML = `<div class="big">${t.year}</div>`;
-  },
-  onSet: k => { $('#tlCount').textContent = `${k + 1} / ${D.timeline.length}`; }
+/* experience — full timeline with filters and expandable rows */
+let tlCat = 'all';
+$('#tlTabs').innerHTML = [['all', 'All'], ...D.TL_CATS].map(([k, l]) => `<button class="tab" role="tab" data-c="${k}" aria-selected="${k === 'all'}">${l}</button>`).join('');
+function renderTl() {
+  let i = 0;
+  const groups = D.TL_CATS.filter(([k]) => tlCat === 'all' || k === tlCat);
+  $('#tlFull').innerHTML = tlAxis() + groups.map(([k, l]) => `<p class="tlg">${l.toUpperCase()}</p>` + D.timeline.filter(t => t.cat === k).map(t => tlRow(t, i++, true)).join('')).join('');
+  $$('#tlTabs .tab').forEach(t => t.setAttribute('aria-selected', String(t.dataset.c === tlCat)));
+}
+renderTl();
+$('#tlTabs').addEventListener('click', e => { const b = e.target.closest('.tab'); if (b) { tlCat = b.dataset.c; renderTl(); $('#tlFull').classList.add('in'); } });
+$('#tlFull').addEventListener('click', e => {
+  const b = e.target.closest('button.tll'); if (!b) return;
+  const d = $('#' + b.getAttribute('aria-controls')), open = b.getAttribute('aria-expanded') !== 'true';
+  b.setAttribute('aria-expanded', String(open)); d.hidden = !open;
 });
 
 /* ================= NOTES ================= */
 const nf = D.notes[0];
 $('#nFeat').href = '#note-' + nf.id;
-$('#nFeat').innerHTML = `<canvas class="ht" data-ht="planet" aria-hidden="true"></canvas><div class="txt"><span class="k">최신 노트</span><h3 class="t-h">${esc(nf.title)}</h3><p>${esc(nf.sum)}</p><span class="meta">${nf.type} · ${nf.date} · ${nf.min}분</span></div>${ph(nf, 'IMAGE')}`;
-notesList({ tabs: $('#nTabs'), list: $('#nList'), pg: $('#nPg'), per: 10, countEl: $('#nCount') });
+$('#nFeat').innerHTML = `<canvas class="ht" data-ht="planet" aria-hidden="true"></canvas><div class="txt"><span class="k">LATEST</span><h3 class="t-h">${esc(nf.title)}</h3><p>${esc(nf.sum)}</p><span class="meta">${nf.type} · ${nf.topic} · ${nf.when} · ${nf.min} min read</span></div>${ph(nf, 'IMAGE (OPTIONAL)')}`;
+let nType = 'All', nTopicV = '';
+$('#nTabs').innerHTML = ['All', ...D.TYPES].map(t => `<button class="tab" role="tab" data-t="${t}" aria-selected="false">${t}${t === 'All' ? `<small>${D.notes.length}</small>` : ''}</button>`).join('');
+$('#nTopic').insertAdjacentHTML('beforeend', D.topics.map(t => `<option value="${t}">Topic: ${t}</option>`).join(''));
+function renderNotes(anim) {
+  const all = D.notes.slice(1).filter(n => (nType === 'All' || n.type === nType) && (!nTopicV || n.topic === nTopicV));
+  $('#nList').innerHTML = all.map(noteRow).join('') || '<p class="muted" style="padding:24px 12px">No notes here yet.</p>';
+  $('#nCount').textContent = all.length;
+  $('#nEmpty').hidden = D.notes.length >= 3 + 1;
+  $$('#nTabs .tab').forEach(t => t.setAttribute('aria-selected', String(t.dataset.t === nType)));
+  if (anim) $$('.nr', $('#nList')).forEach((r, k) => fadeIn(r, k * 30));
+}
+$('#nTabs').addEventListener('click', e => { const b = e.target.closest('.tab'); if (b) { nType = b.dataset.t; renderNotes(true); } });
+$('#nTopic').addEventListener('change', e => { nTopicV = e.target.value; renderNotes(true); });
+renderNotes(false);
 
 function renderNote(id) {
   const k = D.notes.findIndex(n => n.id === id), n = D.notes[k], N = D.notes.length;
   const older = D.notes[(k + 1) % N], newer = D.notes[(k - 1 + N) % N];
-  const more = [1, 2, 3].map(j => D.notes[(k + j) % N]);
+  const more = [1, 2, 3].map(j => D.notes[(k + j) % N]).filter(m => m !== n);
   const el = $('#nDetail');
   el.innerHTML = `
   <article>
-    <header class="art art-hd"><a class="back rv" href="#notes">‹  전체 노트</a><span class="k rv">${n.topic} · ${n.type}</span><h1 class="t-t rv d1">${esc(n.title)}</h1><p class="m rv d1">${n.date} · ${n.min}분 읽기</p></header>
-    <div class="rv d2">${ph(n, 'COVER (선택)', '', 'art-cover')}</div>
+    <header class="art art-hd"><a class="back rv" href="#notes">‹  All notes</a><span class="k rv">${n.topic} · ${n.type}</span><h1 class="t-t rv d1">${esc(n.title)}</h1><p class="m rv d1">${n.when} · ${n.min} min read</p></header>
+    <div class="rv d2">${ph(n, 'COVER (OPTIONAL)', '', 'art-cover')}</div>
     <div class="art">
-      <div class="prose rv">
+      <div class="prose rv" lang="ko">
         <p>본문 첫 문단이 들어가는 자리예요. 한 문단은 3–5문장 정도로, 줄 길이는 720px을 넘지 않게 해서 읽기 편하게 만들어요.</p>
         <p>두 번째 문단. 노트는 길게 쓰지 않아도 돼요. 배운 것 하나, 생각 하나를 분명하게 남기는 게 목표예요.</p>
         <h2>소제목이 들어가는 자리</h2>
@@ -481,22 +499,22 @@ function renderNote(id) {
         <ul><li>목록 항목 하나</li><li>목록 항목 둘</li><li>목록 항목 셋</li></ul>
         <p>마무리 문단. 이 노트에서 남기고 싶은 생각을 한두 문장으로 정리해요.</p>
       </div>
-      <div class="tags"><div class="t"><span>#${n.topic}</span><span>#${n.type}</span><span>#기록</span></div><button class="btn d" data-copylink>링크 복사</button></div>
-      <div class="pn" style="padding-bottom:0"><a href="#note-${older.id}"><small>‹ 이전 노트</small><b>${esc(older.title)}</b></a><a href="#note-${newer.id}"><small>다음 노트 ›</small><b>${esc(newer.title)}</b></a></div>
+      <div class="tags"><div class="t"><span>#${n.topic}</span><span>#${n.type}</span></div><button class="btn d" data-copylink>Copy link</button></div>
+      <div class="pn" style="padding-bottom:0"><a href="#note-${older.id}"><small>‹ Previous</small><b>${esc(older.title)}</b></a><a href="#note-${newer.id}"><small>Next ›</small><b>${esc(newer.title)}</b></a></div>
     </div>
   </article>
-  <div class="wrap more"><h2 class="t-h2">다른 노트</h2><div class="cards">${more.map(m => `<a href="#note-${m.id}"><small>${m.type} · ${m.topic}</small><b>${esc(m.title)}</b><span>${m.date}</span></a>`).join('')}</div></div>`;
+  <div class="wrap more"><h2 class="t-h2">More notes</h2><div class="cards">${more.map(m => `<a href="#note-${m.id}"><small>${m.type} · ${m.topic}</small><b>${esc(m.title)}</b><span>${m.when}</span></a>`).join('')}</div></div>`;
   observe(el);
-  document.title = `${n.title} — brilliant.in.practice`;
+  document.title = `${n.title} — Hyuna Kim`;
 }
 
 /* ================= WRITE (editor demo) ================= */
 const E = { title: $('#eTitle'), sum: $('#eSum'), body: $('#eBody'), bm: $('#bm'), stb: $('#stb'), main: $('#wMain') };
 const DRAFT = 'bip-draft-v1';
 const BLOCKS = [['T', '텍스트', '일반 문단', 'p'], ['H', '소제목', '섹션 나누기', 'h2'], ['▣', '이미지', '사진·GIF + 캡션', 'img'], ['❝', '인용', '강조하고 싶은 문장', 'quote'], ['•', '목록', '글머리 기호 목록', 'ul'], ['—', '구분선', '내용 사이 쉼표', 'hr'], ['▶', '임베드', '영상·링크·Figma', 'embed']];
-const BODY0 = '<p>생각을 실천으로 옮긴 과정을 짧게 기록하는 문단이에요. 단어를 선택하면 위에 서식 도구가 떠요.</p><h2>소제목</h2><p>소제목 아래 문단이에요. 엔터를 치면 새 문단, \'/\'를 치면 블록 메뉴가 열려요.</p><p><br></p>';
+const BODY0 = '<p>문단을 입력하세요. 단어를 선택하면 서식 도구가 떠요.</p><h2>소제목</h2><p>소제목 아래 문단이에요. 엔터를 치면 새 문단, \'/\'를 치면 블록 메뉴가 열려요.</p><p><br></p>';
 const figHTML = () => `<figure contenteditable="false"><div class="ph" style="--x:30%;--y:80%" data-pick><span>IMAGE · 눌러서 올리기</span></div><figcaption contenteditable="true" data-ph="캡션을 입력하세요"></figcaption></figure>`;
-let topicsOn = new Set(['타이포그래피']), extraTopics = [], wType = '노트', slugTouched = false, saveT = 0, preview = false;
+let topicsOn = new Set(['Typography']), extraTopics = [], wType = '노트', slugTouched = false, saveT = 0, preview = false;
 const imgIn = Object.assign(document.createElement('input'), { type: 'file', accept: 'image/*', hidden: true });
 document.body.appendChild(imgIn);
 let imgTarget = null;
@@ -733,6 +751,7 @@ function route() {
     setTimeout(() => { $('#aboutIv').scrollIntoView({ behavior: RM ? 'auto' : 'smooth' }); setTimeout(() => aboutCap.pick(k), RM ? 0 : 500); }, 120);
   }
   if (page === 'write' && !E.title.textContent) setTimeout(() => E.title.focus(), 60);
+  if (pendingGoto) { const g = $('#' + pendingGoto); pendingGoto = null; if (g) setTimeout(() => g.scrollIntoView({ behavior: 'auto' }), 80); }
   observe(pages[page]);
   if (window.HTF) { HTF.scan(pages[page]); HTF.scan($('#ft')); }
   onScroll();
