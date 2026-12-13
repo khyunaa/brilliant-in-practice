@@ -313,8 +313,20 @@ hero.addEventListener('pointerleave', () => { hero.style.setProperty('--px', 0);
 const FIELD_LINE = { product: 'Designing tangible systems, from robots to hardware.', uxui: 'Finding where people get stuck in apps and on the web — and fixing it.', research: 'Reframing problems through interviews and analysis.' };
 $('#prows').innerHTML = D.CAT_ORDER.map(c => { const n = D.works.filter(w => w.cat === c).length; return `<a class="prow dash-b rv" href="#work" data-filter="${c}"><b>${D.CAT[c]}</b><span class="pd">${FIELD_LINE[c]}</span><span class="pcount">${n} project${n === 1 ? '' : 's'} →</span><span class="sq" aria-hidden="true"><span class="st">${STAR}</span></span></a>`; }).join('');
 
-/* selected work — four cards on a dotted spine */
-$('#stack').innerHTML = D.works.filter(w => w.selected).slice(0, 4).map(w => `<a class="scard rv" href="#project-${w.id}"><span class="sh dash-b"><i>${w.id}</i>${w.name}</span>${ph(w, 'IMAGE', w.id)}<span class="ss">${esc(w.line)}</span><span class="sf dash-t"><span>${D.meta(w)}</span><i class="sq r" aria-hidden="true">→</i></span></a>`).join('');
+/* selected work — every project as a row of cards that keeps looping (pauses on hover/focus) */
+const wTrack = $('#wtrack');
+const wCard = (w, dup) => `<a class="wc" href="#project-${w.id}"${dup ? ' aria-hidden="true" tabindex="-1"' : ''}>${ph(w, 'IMAGE', w.id)}<div><h3>${w.name}</h3><p class="ln">${esc(w.line)}</p><p>${D.meta(w)}</p></div></a>`;
+let wReps = 0;
+function buildMarquee() {
+  const step = Math.min(320, Math.max(240, innerWidth * .22)) + 24;
+  const reps = Math.max(1, Math.ceil((innerWidth + step) / (step * D.works.length)));
+  if (reps === wReps) return; wReps = reps;
+  const set = Array.from({ length: reps }, () => D.works).flat();
+  wTrack.innerHTML = set.map((w, i) => wCard(w, i >= D.works.length)).join('') + set.map(w => wCard(w, true)).join('');
+  wTrack.style.setProperty('--dur', (set.length * 6) + 's');
+}
+buildMarquee();
+let wRT = 0; addEventListener('resize', () => { clearTimeout(wRT); wRT = setTimeout(buildMarquee, 250); });
 
 /* experience timeline (shared by Home and About) */
 const TL_M0 = 2021 * 12 + 6, NOWD = new Date(), TL_NOW = NOWD.getFullYear() * 12 + NOWD.getMonth();

@@ -18,7 +18,8 @@ assets/site.js      동작 — 화면 이동, 심볼 인트로, 캐러셀, 인�
 - 작업·노트·인터뷰·활동 이력은 `assets/data.js`만 고치면 됩니다.
 - 작업 12개와 노트 18개는 아직 자리 표시 내용입니다.
 - 화면 주소: `#home` `#work` `#about` `#notes` `#write` `#project-01`~`12` `#note-01`~`18`, `#contact`(Home 하단 연락 카드로 이동)
-- Home 구성(2026.12.13 기획 반영, 영어 중심): 하프톤 포털 히어로(직무 라벨 · 브랜드 문장 · 소개) → Selected work(점선 축 카드 4개) → What I do(분야 3개) → Experience 타임라인 축약판 → A few sides of me(가챠) → Notes(3편 이상일 때) → Let’s talk → 푸터
+- Home 구성(2026.12.13 밤): 하프톤 포털 히어로 → Experience 타임라인 축약판 → Selected work(작업 카드가 한 줄로 계속 흐름, 마우스·포커스에서 멈춤) → What I do → A few sides of me(가챠) → Notes(3편 이상일 때) → Let’s talk → 푸터
+- 색: sui.io 무채색 체계(검정 · 흰색 · 회색 #F4F5F7–#131518), 포인트 파랑 없음. 색 토큰은 site.css :root(어두움)와 .light(밝음)
 - 콘텐츠는 assets/data.js: works(후보 6개 — 연도·역할은 비어 있음), notes(자리 표시), interviews(질문 영어 · 답변 한국어), timeline(시작·끝 월, 분류, home 순서)
 - 밝은 구간은 `.light` 클래스가 색 변수를 흰 배경용으로 바꿔요
 
