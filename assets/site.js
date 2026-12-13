@@ -802,6 +802,7 @@ function onScroll() {
   ticking = false;
   const y = scrollY;
   hd.classList.toggle('solid', y > 24);
+  if (current === 'home') hero.style.setProperty('--sp', clamp(y / Math.max(1, hero.offsetHeight)).toFixed(4));  /* hero scroll progress 0 → 1 */
   if (current === 'project' || current === 'note') {
     const max = document.documentElement.scrollHeight - innerHeight;
     prog.style.setProperty('--p', max > 0 ? clamp(y / max).toFixed(4) : 0);

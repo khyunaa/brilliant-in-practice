@@ -3,7 +3,7 @@
    so the page never holds more than one GL context.
    Kinds (data-ht): horizon · planet · ring · halo
    Interaction: cursor pulls the planet rim toward it, the cursor trail swells the dots,
-   a click sends a ripple, scrolling lifts the hero horizon, and the field drifts like an aurora. */
+   a click sends a ripple, scrolling lifts the horizon / opens the portal, and the field drifts like an aurora. */
 window.HTF = (() => {
   const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const glc = document.createElement('canvas');
@@ -176,7 +176,12 @@ void main(){
       if (d.lift) top -= Math.min(scrollY, H) * .32 * dpr;
       return { cx: W * parseFloat(d.cx || .5), cy: top + R, R, band: H * parseFloat(d.band || .36), warp: .55, pullR: 230 * dpr, pull: .4, stars: 1, glow: 1, gk: parseFloat(d.glow || 4.2) };
     }
-    if (f.kind === 'portal') { const hh = Math.hypot(W, H) / 2; return { cx: W / 2, cy: H * .52, R: hh * parseFloat(d.r || .755) * (1 + f.on * .012), band: hh * parseFloat(d.band || .097), warp: .5, pullR: 230 * dpr, pull: .4, stars: 1, glow: 1, gk: parseFloat(d.glow || 5.2) }; }
+    if (f.kind === 'portal') {
+      /* scroll (data-scroll="zoom"): the ring opens past the screen edges as you scroll, its colour band thickens and the glow spreads —
+         like falling through the portal into the next section */
+      const hh = Math.hypot(W, H) / 2, s = f.sc || 0, e = s * s * (3 - 2 * s);
+      return { cx: W / 2, cy: H * (.52 - e * .1), R: hh * parseFloat(d.r || .755) * (1 + f.on * .012) * (1 + e * .55), band: hh * parseFloat(d.band || .097) * (1 + e * 1.6), warp: .5 + e * .35, pullR: 230 * dpr, pull: .4, stars: 1 - e, glow: 1 + e * .25, gk: parseFloat(d.glow || 5.2) * (1 - e * .4) };
+    }
     if (f.kind === 'ring') return { cx: W / 2, cy: H / 2, R: m / 3 * 1.03 * (1 + f.on * .03), band: m * .17, warp: .45, pullR: m * .28, pull: .9, stars: 0, glow: 1.15 };
     if (f.kind === 'halo') return { cx: W / 2, cy: H / 2, R: m * parseFloat(d.r || .3) * (1 + f.on * .05), band: m * parseFloat(d.band || .27), warp: .45, pullR: m * .35, pull: .8, stars: 0, glow: 1, gk: parseFloat(d.glow || 4.2) };
     return { cx: W / 2, cy: H / 2, R: m * .33 * (1 + f.on * .06), band: m * .3, warp: .5, pullR: m * .38, pull: .8, stars: 0, glow: 1 };
@@ -189,6 +194,7 @@ void main(){
     if (f.cv.width !== W || f.cv.height !== H) { f.cv.width = W; f.cv.height = H; }
     if (glc.width < W || glc.height < H) { glc.width = Math.max(glc.width, W); glc.height = Math.max(glc.height, H); }
     f.on += (f.onT - f.on) * (RM ? 1 : .07);
+    if (f.cv.dataset.scroll && !RM) { f.st = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height))); f.sc = (f.sc || 0) + (f.st - (f.sc || 0)) * .16; }
     const g = geom(f, W, H);
     gl.viewport(0, 0, W, H); gl.clear(gl.COLOR_BUFFER_BIT);
     gl.uniform2f(U.uRes, W, H); gl.uniform1f(U.uTime, RM ? 0 : t); gl.uniform1f(U.uDpr, dpr);
@@ -206,7 +212,7 @@ void main(){
     f.ctx.clearRect(0, 0, W, H);
     f.ctx.drawImage(glc, 0, glc.height - H, W, H, 0, 0, W, H);
     f.dirty = false;
-    return f.trail.length || f.rip.some(c => t - c[2] < 2.4) || Math.abs(f.onT - f.on) > .01;
+    return f.trail.length || f.rip.some(c => t - c[2] < 2.4) || Math.abs(f.onT - f.on) > .01 || Math.abs((f.st || 0) - (f.sc || 0)) > .002;
   }
 
   function frame() {
@@ -224,7 +230,7 @@ void main(){
     if (busy) raf = requestAnimationFrame(frame);
   }
   function kick() { if (!raf) raf = requestAnimationFrame(frame); }
-  addEventListener('scroll', () => { for (const f of fields) if (f.cv.dataset.lift) f.dirty = true; if (RM) kick(); }, { passive: true });
+  addEventListener('scroll', () => { for (const f of fields) if (f.cv.dataset.lift || f.cv.dataset.scroll) f.dirty = true; kick(); }, { passive: true });
   document.addEventListener('visibilitychange', kick);
   setInterval(() => { for (const f of fields) if (f.vis) { kick(); break; } }, 500);
   return { scan, kick };

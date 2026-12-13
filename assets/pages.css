@@ -2,6 +2,14 @@
 /* hero: halftone portal + centered symbol, headline, actions */
 .hero{position:relative;overflow:hidden;isolation:isolate;background:var(--bg);min-height:max(640px,min(100svh,960px));display:grid;place-items:center;padding:calc(var(--hd) + 24px) 0 88px;--px:0;--py:0}
 .hero .fx{position:absolute;inset:0;z-index:-2;pointer-events:none}
+/* the hero doesn't stop at a hard edge: its bottom dissolves through a blue haze into the light section below,
+   and the haze rises as you scroll (--sp = hero scroll progress, set in site.js) */
+.hero{--sp:0}
+.hero::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:calc(36% + var(--sp) * 46%);z-index:-1;pointer-events:none;
+  background:linear-gradient(180deg,rgb(13 31 84 / 0) 0%,rgb(33 84 204 / .22) 26%,rgb(69 163 230 / .42) 48%,rgb(178 208 240 / .78) 70%,rgb(232 237 245 / .96) 88%,#F4F5F7 100%)}
+.hin{translate:0 calc(var(--sp) * -90px);opacity:calc(1 - var(--sp) * 1.5)}
+.hero #symCanvas{opacity:calc(1 - var(--sp) * 1.5)}
+.cue{opacity:calc(1 - var(--sp) * 5)}
 .hero #symCanvas{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
 .hin{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:22px;text-align:center;padding-inline:var(--gut)}
 .hin .lab{opacity:0;animation:up 1s .1s var(--ease) forwards}
@@ -10,12 +18,12 @@
 .hin .lead{max-width:560px;color:var(--muted);opacity:0;translate:0 14px;animation:up 1s .55s var(--ease) forwards}
 .ctas{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 .hin .ctas{opacity:0;animation:up 1s .75s var(--ease) forwards}
-.cue{position:absolute;left:50%;bottom:28px;translate:-50% 0;z-index:2;font-size:13px;letter-spacing:.08em;color:var(--muted);min-height:44px;display:grid;place-items:center;animation:bob 2.4s ease-in-out infinite}
+.cue{position:absolute;left:50%;bottom:28px;translate:-50% 0;z-index:2;font-size:13px;letter-spacing:.08em;color:#0D1F54;min-height:44px;display:grid;place-items:center;animation:bob 2.4s ease-in-out infinite}
 @keyframes up{to{opacity:1;translate:0 0}}
 @keyframes bob{50%{transform:translateY(6px)}}
 .hin h1{font-weight:400}
 @media(max-width:600px){.hin h1 br{display:none}}
-@media (prefers-reduced-motion:reduce){.hin .lab,.hin h1,.hin .lead,.hin .ctas{opacity:1;translate:none}}
+@media (prefers-reduced-motion:reduce){.hin .lab,.hin h1,.hin .lead,.hin .ctas{opacity:1;translate:none}.hin{translate:none;opacity:1}.hero::after{height:36%}}
 
 /* partners: marquee */
 .partners{padding:64px 0;text-align:center}
@@ -64,7 +72,7 @@
 .tlr{display:grid;grid-template-columns:var(--lab) minmax(0,1fr);column-gap:var(--gap);align-items:center;min-height:56px;position:relative}
 .tlr::before{content:"";position:absolute;inset:0 0 1px;background:var(--bg);opacity:0;transition:opacity .3s var(--ease);pointer-events:none}
 .tlr::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--line);z-index:2;pointer-events:none}
-.tln:not(.scrub) .tlr:hover::before,.tlr:focus-within::before{opacity:1}
+.tlr:hover::before,.tlr:focus-within::before{opacity:1}
 .tll{grid-column:1;display:grid;gap:2px;padding:8px 0;text-align:left;font-size:13px;line-height:20px;color:var(--muted);position:relative}
 .tll b{font-size:14px;color:var(--ink)}
 .tpd{white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -77,11 +85,12 @@
 .tlk{min-height:0;overflow:hidden;display:flex;flex-wrap:wrap;gap:6px}
 .tlk a{display:inline-flex;align-items:center;gap:6px;height:26px;margin-top:6px;padding:0 9px 0 5px;border-radius:4px;background:var(--surface);color:var(--ink);font-size:12px;font-weight:700;line-height:1;opacity:0;translate:0 -4px;transition:opacity .25s var(--ease),translate .3s var(--ease),background .2s}
 .tlk img{width:16px;height:16px;border-radius:3px;display:block}
-.tln:not(.scrub) .tlr:hover .tlkw,.tlr:focus-within .tlkw{grid-template-rows:1fr;transition-delay:.06s}
-.tln:not(.scrub) .tlr:hover .tlk a,.tlr:focus-within .tlk a{opacity:1;translate:0 0;transition-delay:calc(.12s + var(--j) * .05s)}
+.tlr:hover .tlkw,.tlr:focus-within .tlkw{grid-template-rows:1fr;transition-delay:.06s}
+.tlr:hover .tlk a,.tlr:focus-within .tlk a{opacity:1;translate:0 0;transition-delay:calc(.12s + var(--j) * .05s)}
 .tlk a:hover,.tlk a:focus-visible{background:var(--raised)}
 @media (hover:none){.tlkw{grid-template-rows:1fr}.tlk a{opacity:1;translate:0 0}}
-/* bars fill the row's height. Hover (or scrubbing over a month the row covers) blooms the halftone gradient in place:
+/* bars fill the row's height. Hovering anywhere along a row (name or bar) grows it, shows its links and blooms its bar in place
+   (while scrubbing, the rows active that month stay solid grey and the rest dim):
    dots grow from nothing until they merge into a solid fill. The gradient spans the whole axis (2021 orange → now navy),
    so each bar shows its own stretch of it */
 @property --dot{syntax:'<length>';inherits:false;initial-value:-1px}
@@ -91,8 +100,8 @@
   background:linear-gradient(90deg,#ED5C33,#F7E6D6 30%,#45A3E6 58%,#2154CC 82%,#0D1F54);
   --dot:-1px;-webkit-mask:radial-gradient(circle,#000 var(--dot),transparent calc(var(--dot) + .6px)) 0 0/6px 6px;mask:radial-gradient(circle,#000 var(--dot),transparent calc(var(--dot) + .6px)) 0 0/6px 6px;
   transition:--dot .7s cubic-bezier(.5,0,.25,1)}
-.tln:not(.scrub) .tlr:hover .bar::after,.tlr:focus-within .bar::after,.tlr.on .bar::after{--dot:4.6px}
-.tln:not(.scrub):hover .tlr:not(:hover) .bar,.tln.scrub .tlr:not(.on) .bar{opacity:.35}
+.tlr:hover .bar::after,.tlr:focus-within .bar::after{--dot:4.6px}
+.tln:not(.scrub):hover .tlr:not(:hover) .bar,.tln.scrub .tlr:not(.on):not(:hover) .bar{opacity:.35}
 .tln.in .bar{transform:none}
 .tld[hidden]{display:none}
 .tld{grid-column:1/-1;position:relative;z-index:1;margin:0 0 16px;padding:16px 20px;border-radius:4px;background:var(--bg);display:grid;gap:10px;font-size:15px;cursor:auto}
