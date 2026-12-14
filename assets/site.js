@@ -16,6 +16,10 @@ const store = {
 };
 const hhmm = d => pad(d.getHours()) + ':' + pad(d.getMinutes());
 const today = () => { const d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+/* Notes are closed until there is something written (12.15). Set to true to reopen: nav, footer link, Home section and the
+   notes / note-xx / write pages all come back. */
+const NOTES_OPEN = false;
+if (NOTES_OPEN) $$('[data-notes]').forEach(e => { e.hidden = false; });
 
 /* ---------- symbol ---------- */
 const DEG = Math.PI / 180, TAU = Math.PI * 2;
@@ -231,8 +235,9 @@ const bez = (x1, y1, x2, y2) => t => { /* cubic-bezier easing, like CSS */
   return 3 * y1 * u * (1 - u) ** 2 + 3 * y2 * u * u * (1 - u) + u ** 3;
 };
 const FLY = bez(.22, .61, .36, 1);                 /* launched at full speed by the burst, then slows all the way into place */
-const SRV = { dur: 2.4, pivot: [68.903, 25.114], origin: [50, 57.85], head: -60 }; /* symbol units (viewBox 100): star frame centre at rest, orbit centre, flight axis */
-const INTRO = window.HERO_INTRO = { t0: 0, ox: .5, oy: .47, pending: !RM };
+const SLOW = 1.3;                                   /* 12.15 아침: whole intro ×1.3 slower (symbol, ring, stars, flash, haze, text all scaled together) */
+const SRV = { dur: 2.4 * SLOW, pivot: [68.903, 25.114], origin: [50, 57.85], head: -60 }; /* symbol units (viewBox 100): star frame centre at rest, orbit centre, flight axis */
+const INTRO = window.HERO_INTRO = { t0: 0, ox: .5, oy: .47, pending: !RM, slow: SLOW };
 /* the star's route: out of the orbit centre → around to the start of the orbit → along the orbit's centre line → into its place */
 const srvRoute = (() => {
   const NS = 'http://www.w3.org/2000/svg', d = srvM.getAttribute('d'), n = d.match(/-?\d+(?:\.\d+)?/g).map(Number);
@@ -259,7 +264,7 @@ function srvPose(T) {
   const st = 1 + .5 * w, k = .32 + .68 * Math.min(1, e * 1.5);                      /* stretch along the travel (volume kept), size grows from the flash */
   const [px, py] = SRV.pivot;
   srvS.setAttribute('transform', `translate(${q.x.toFixed(3)} ${q.y.toFixed(3)}) rotate(${ang.toFixed(2)}) scale(${(k * st).toFixed(4)} ${(k / st).toFixed(4)}) rotate(${-SRV.head}) translate(${-px} ${-py})`);
-  srvS.style.opacity = clamp(T / .12).toFixed(3);
+  srvS.style.opacity = clamp(T / (.12 * SLOW)).toFixed(3);
   if (u >= 1) { srvS.setAttribute('transform', ''); srvO.removeAttribute('mask'); } /* settled: crisp, no mask */
 }
 function srvOrigin() {
@@ -361,7 +366,7 @@ $('#tlHome').innerHTML = tlAxis() + D.timeline.filter(t => t.home).map((t, i) =>
 tlScrub($('#tlHome'));
 
 /* notes — three latest as cards, only when there are three or more */
-if (D.notes.length < 3) $('#homeNotes').hidden = true;
+if (!NOTES_OPEN || D.notes.length < 3) $('#homeNotes').hidden = true;
 $('#ncards').innerHTML = D.notes.slice(0, 3).map((n, i) => `<a class="ncd rv d${i}" href="#note-${n.id}"><span class="tg"><b>${n.type.toUpperCase()}</b>${n.topic}</span><h3>${esc(n.title)}</h3><ul class="tree"><li>${n.when} · ${n.min} min read</li></ul><span class="nft dash-t"><i class="sq" aria-hidden="true">→</i>Read note</span></a>`).join('');
 
 /* interview gacha — draw a ball, then continue in About */
@@ -759,7 +764,8 @@ let current = null;
 function route() {
   const h = location.hash.slice(1);
   let page = 'home', arg = null, m, anchor = null;
-  if (h === 'contact') anchor = 'cta';
+  if (!NOTES_OPEN && (h === 'notes' || h === 'note' || h === 'write' || /^note-\d\d$/.test(h))) { history.replaceState(null, '', location.pathname + location.search); }
+  else if (h === 'contact') anchor = 'cta';
   else if (pages[h] && h !== 'project' && h !== 'note') page = h;
   else if ((m = /^project-(\d\d)$/.exec(h)) && D.works.some(w => w.id === m[1])) { page = 'project'; arg = m[1]; }
   else if ((m = /^note-(\d\d)$/.exec(h)) && D.notes.some(n => n.id === m[1])) { page = 'note'; arg = m[1]; }

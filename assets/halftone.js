@@ -200,7 +200,7 @@ void main(){
       const g = { cx: W / 2, cy: H * (.52 - e * .1), R: hh * parseFloat(d.r || .755) * (1 + f.on * .012) * (1 + e * .55), band: hh * parseFloat(d.band || .097) * (1 + e * 1.6), warp: .5 + e * .35, pullR: 230 * dpr, pull: .4, stars: 1 - e, glow: 1 + e * .25, gk: parseFloat(d.glow || 5.2) * (1 - e * .4) };
       /* hero intro (site.js): the ring bursts out of the symbol's starting point — radius, band and centre open with an expo-out,
          and the glow is stronger while it is small, like a shockwave */
-      const k = introK(1.6);
+      const k = introK(1.6 * ((window.HERO_INTRO || {}).slow || 1));
       if (k < 1) {
         const I = window.HERO_INTRO;
         g.R *= Math.max(.002, k); g.band *= .16 + .84 * k;
@@ -222,7 +222,7 @@ void main(){
     if (glc.width < W || glc.height < H) { glc.width = Math.max(glc.width, W); glc.height = Math.max(glc.height, H); }
     f.on += (f.onT - f.on) * (RM ? 1 : .07);
     if (f.cv.dataset.scroll && !RM) { f.st = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height))); f.sc = (f.sc || 0) + (f.st - (f.sc || 0)) * .16; }
-    if (f.kind === 'portal' && introK(1.6) <= 0) { f.ctx.clearRect(0, 0, W, H); f.dirty = false; return true; } /* hero intro not started yet */
+    if (f.kind === 'portal' && introK(1.6 * ((window.HERO_INTRO || {}).slow || 1)) <= 0) { f.ctx.clearRect(0, 0, W, H); f.dirty = false; return true; } /* hero intro not started yet */
     const g = geom(f, W, H);
     gl.viewport(0, 0, W, H); gl.clear(gl.COLOR_BUFFER_BIT);
     gl.uniform2f(U.uRes, W, H); gl.uniform1f(U.uTime, RM ? 0 : t); gl.uniform1f(U.uDpr, dpr);
@@ -242,7 +242,7 @@ void main(){
     f.ctx.clearRect(0, 0, W, H);
     f.ctx.drawImage(glc, 0, glc.height - H, W, H, 0, 0, W, H);
     f.dirty = false;
-    return f.trail.length || f.rip.some(c => t - c[2] < 2.4) || Math.abs(f.onT - f.on) > .01 || Math.abs((f.st || 0) - (f.sc || 0)) > .002 || (f.kind === 'portal' && introK(1.6) < 1);
+    return f.trail.length || f.rip.some(c => t - c[2] < 2.4) || Math.abs(f.onT - f.on) > .01 || Math.abs((f.st || 0) - (f.sc || 0)) > .002 || (f.kind === 'portal' && introK(1.6 * ((window.HERO_INTRO || {}).slow || 1)) < 1);
   }
 
   function frame() {

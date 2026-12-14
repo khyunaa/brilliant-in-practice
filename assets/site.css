@@ -76,6 +76,7 @@ b,strong,.b{font-weight:700}
 .wm .sym{width:24px;height:24px;color:var(--ink)}
 .wm i{font-style:normal;font-weight:400}.wm b{font-weight:800}
 .nav{display:flex;gap:4px}
+[data-notes][hidden]{display:none!important}
 .nav a{min-height:36px;display:inline-flex;align-items:center;gap:8px;padding:0 10px;border-radius:4px;font-size:14px;font-weight:500;color:var(--ink);transition:background .2s}
 .nav a i{font-style:normal;width:18px;height:18px;display:grid;place-items:center;border-radius:2px;background:var(--raised);color:var(--muted);font-size:11px;transition:background .2s,color .2s}
 .nav a:hover i{background:var(--ink);color:var(--inv)}

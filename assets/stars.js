@@ -49,7 +49,7 @@
     const I = window.HERO_INTRO;
     if (!I || RM) return { w: 1 };
     if (I.pending) return { w: 0 };
-    const u = (performance.now() - I.t0) / 1000 / WARP;
+    const u = (performance.now() - I.t0) / 1000 / (WARP * (I.slow || 1));
     return { w: ex(u), wp: ex(u - .045), ox: I.ox * W, oy: I.oy * H };
   }
   function draw(t, dt) {
