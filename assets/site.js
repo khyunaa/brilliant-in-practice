@@ -315,7 +315,7 @@ $('#prows').innerHTML = D.CAT_ORDER.map(c => { const n = D.works.filter(w => w.c
 
 /* selected work — every project as a row of cards that keeps looping (pauses on hover/focus) */
 const wTrack = $('#wtrack');
-const wCard = (w, dup) => `<a class="wc" href="#project-${w.id}"${dup ? ' aria-hidden="true" tabindex="-1"' : ''}>${ph(w, 'IMAGE', w.id)}<div><h3>${w.name}</h3><p class="ln">${esc(w.line)}</p><p>${D.meta(w)}</p></div></a>`;
+const wCard = (w, dup) => `<a class="wc" href="#project-${w.id}"${dup ? ' aria-hidden="true" tabindex="-1"' : ''}>${ph(w, 'IMAGE')}<div><h3>${w.name}</h3><p class="ln">${esc(w.line)}</p><p>${D.meta(w)}</p></div></a>`;
 let wReps = 0;
 function buildMarquee() {
   const step = Math.min(320, Math.max(240, innerWidth * .22)) + 24;
@@ -386,7 +386,7 @@ const noteRow = n => `<a class="nr" href="#note-${n.id}"><span class="ty">${n.ty
 let workFilter = 'all';
 const wcats = [['all', 'All'], ...D.CAT_ORDER.map(c => [c, D.CAT[c]])];
 $('#wTabs').innerHTML = wcats.map(([k, l]) => `<button class="tab" role="tab" data-f="${k}" aria-selected="false">${l}<small>${k === 'all' ? D.works.length : D.works.filter(w => w.cat === k).length}</small></button>`).join('');
-$('#wGrid').innerHTML = D.works.map(w => `<a class="wc rv" href="#project-${w.id}" data-cat="${w.cat}">${ph(w, 'IMAGE', w.id)}<div><h3>${w.name}</h3><p class="ln">${esc(w.line)}</p><p>${D.meta(w)}</p></div></a>`).join('');
+$('#wGrid').innerHTML = D.works.map(w => `<a class="wc rv" href="#project-${w.id}" data-cat="${w.cat}">${ph(w, 'IMAGE')}<div><h3>${w.name}</h3><p class="ln">${esc(w.line)}</p><p>${D.meta(w)}</p></div></a>`).join('');
 function applyWork(anim) {
   $$('#wTabs .tab').forEach(t => t.setAttribute('aria-selected', String(t.dataset.f === workFilter)));
   let n = 0;
@@ -500,7 +500,7 @@ $('#tlFull').addEventListener('click', e => {
 /* ================= NOTES ================= */
 const nf = D.notes[0];
 $('#nFeat').href = '#note-' + nf.id;
-$('#nFeat').innerHTML = `<canvas class="ht" data-ht="planet" aria-hidden="true"></canvas><div class="txt"><span class="k">LATEST</span><h3 class="t-h">${esc(nf.title)}</h3><p>${esc(nf.sum)}</p><span class="meta">${nf.type} · ${nf.topic} · ${nf.when} · ${nf.min} min read</span></div>${ph(nf, 'IMAGE (OPTIONAL)')}`;
+$('#nFeat').innerHTML = `<canvas class="ht" data-ht="planet" aria-hidden="true"></canvas><div class="txt"><h3 class="t-h">${esc(nf.title)}</h3><p>${esc(nf.sum)}</p><span class="meta">${nf.type} · ${nf.topic} · ${nf.when} · ${nf.min} min read</span></div>${ph(nf, 'IMAGE (OPTIONAL)')}`;
 let nType = 'All', nTopicV = '';
 $('#nTabs').innerHTML = ['All', ...D.TYPES].map(t => `<button class="tab" role="tab" data-t="${t}" aria-selected="false">${t}${t === 'All' ? `<small>${D.notes.length}</small>` : ''}</button>`).join('');
 $('#nTopic').insertAdjacentHTML('beforeend', D.topics.map(t => `<option value="${t}">Topic: ${t}</option>`).join(''));
