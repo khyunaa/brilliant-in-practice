@@ -37,8 +37,8 @@ const STAR = `<svg viewBox="-.52 -.52 1.04 1.04" aria-hidden="true">${starPolys(
 $$('[data-sym]').forEach(el => { el.innerHTML = SYM; });
 
 /* ---------- shared bits ---------- */
-const ph = (o, label = 'IMAGE', no = '', cls = '') =>
-  `<div class="ph ${cls}" style="--x:${o.x};--y:${o.y}"><span>${esc(label)}</span>${no ? `<b class="no">${esc(no)}</b>` : ''}</div>`;
+const ph = (o, label = '', no = '', cls = '') =>  /* empty image box — no 'IMAGE' word (12.15) */
+  `<div class="ph ${cls}" style="--x:${o.x};--y:${o.y}">${label ? `<span>${esc(label)}</span>` : ''}${no ? `<b class="no">${esc(no)}</b>` : ''}</div>`;
 let toastT;
 function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2400); }
 function dialog(title, body) { $('#dlgT').textContent = title; $('#dlgP').textContent = body; $('#dlg').classList.add('on'); $('#dlgOk').focus(); }
@@ -311,7 +311,7 @@ $('#prows').innerHTML = D.CAT_ORDER.map(c => { const n = D.works.filter(w => w.c
 
 /* selected work — every project as a row of cards that keeps looping (pauses on hover/focus) */
 const wTrack = $('#wtrack');
-const wImg = w => w.thumb ? `<div class="ph has" style="--x:${w.x};--y:${w.y}"><img src="assets/works/${w.thumb}?v=202612150830" alt="" width="688" height="480" loading="lazy" decoding="async"></div>` : ph(w, 'IMAGE');
+const wImg = w => w.thumb ? `<div class="ph has" style="--x:${w.x};--y:${w.y}"><img src="assets/works/${w.thumb}?v=202612150900" alt="" width="688" height="480" loading="lazy" decoding="async"></div>` : ph(w);
 const wCard = (w, dup) => `<a class="wc" href="#project-${w.id}"${dup ? ' aria-hidden="true" tabindex="-1"' : ''}>${wImg(w)}<div><h3>${w.name}</h3><p class="ln">${esc(w.line)}</p><p>${D.meta(w)}</p></div></a>`;
 let wReps = 0;
 function buildMarquee() {
@@ -407,7 +407,7 @@ function renderProject(id) {
   const facts = [['Timeline', w.timeline], ['Team', w.team], ['My role', w.role], ['Tools', w.tools]].filter(f => f[1]);
   const did = w.did || [], links = w.links || [], secs = (w.cs || []).filter(c => c.title);
   const gl = w.glance ? [['PROBLEM', w.glance.problem], ['SOLUTION', w.glance.solution], ['OUTCOME', w.glance.outcome]].filter(g => g[1]) : [];
-  const img = (f, cap) => `<figure><img src="assets/works/${f}?v=202612150830" alt="${esc(cap || '')}" loading="lazy" decoding="async">${cap ? `<figcaption>${esc(cap)}</figcaption>` : ''}</figure>`;
+  const img = (f, cap) => `<figure><img src="assets/works/${f}?v=202612150900" alt="${esc(cap || '')}" loading="lazy" decoding="async">${cap ? `<figcaption>${esc(cap)}</figcaption>` : ''}</figure>`;
   const el = $('#pDetail');
   el.innerHTML = `
   <div class="wrap dt-hd">
@@ -450,7 +450,7 @@ function swapIv(html) {
 const ivEmpty = `<p class="meta">INTERVIEWS · ${D.ivDate.toUpperCase()}</p><h3>Six words.</h3><p class="empty">Tap a ball in the capsule, or drag one and let go. A short interview on that keyword opens here.</p><div class="actions"><button class="btn w" data-act="draw">Draw a story</button></div>`;
 function openIv(i) {
   const iv = D.interviews[i];
-  swapIv(`<p class="meta">INTERVIEW ${pad(i + 1)} · ${D.ivDate.toUpperCase()}</p><h3>${iv.k}</h3><p class="q">${esc(iv.q)}</p><div class="a" lang="ko">${iv.a.map(p => `<p>${esc(p)}</p>`).join('')}</div><div class="actions"><button class="btn w" data-act="draw">Draw another</button></div>`);
+  swapIv(`<p class="meta">INTERVIEW ${pad(i + 1)} · ${D.ivDate.toUpperCase()}</p><h3>${iv.k}</h3><p class="q">${esc(iv.q)}</p><div class="a" lang="ko">${iv.a.map(p => `<p>${esc(p)}</p>`).join('')}</div>`);
   syncIv(); $('#ivStatus').textContent = `Opened ${iv.k}. ${aboutCap.seen.size} of 6 seen.`;
 }
 function syncIv() {
@@ -510,14 +510,14 @@ function renderNote(id) {
   el.innerHTML = `
   <article>
     <header class="art art-hd"><a class="back rv" href="#notes">‹  All notes</a><span class="k rv">${n.topic} · ${n.type}</span><h1 class="t-t rv d1">${esc(n.title)}</h1><p class="m rv d1">${n.when} · ${n.min} min read</p></header>
-    <div class="rv d2">${ph(n, 'COVER (OPTIONAL)', '', 'art-cover')}</div>
+    <div class="rv d2">${ph(n, '', '', 'art-cover')}</div>
     <div class="art">
       <div class="prose rv" lang="ko">
         <p>본문 첫 문단이 들어가는 자리예요. 한 문단은 3–5문장 정도로, 줄 길이는 720px을 넘지 않게 해서 읽기 편하게 만들어요.</p>
         <p>두 번째 문단. 노트는 길게 쓰지 않아도 돼요. 배운 것 하나, 생각 하나를 분명하게 남기는 게 목표예요.</p>
         <h2>소제목이 들어가는 자리</h2>
         <p>소제목 아래 문단. 필요하면 이미지와 캡션, 인용, 목록을 섞어 써요.</p>
-        <figure>${ph(n, 'IMAGE 16:9')}<figcaption>이미지 설명 한 줄</figcaption></figure>
+        <figure>${ph(n)}<figcaption>이미지 설명 한 줄</figcaption></figure>
         <blockquote>인용이나 강조하고 싶은 한 문장이 들어가는 자리.</blockquote>
         <ul><li>목록 항목 하나</li><li>목록 항목 둘</li><li>목록 항목 셋</li></ul>
         <p>마무리 문단. 이 노트에서 남기고 싶은 생각을 한두 문장으로 정리해요.</p>

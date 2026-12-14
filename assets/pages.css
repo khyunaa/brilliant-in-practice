@@ -103,16 +103,14 @@
 @media (hover:none){.tlkw{grid-template-rows:1fr}.tlk a{opacity:1;translate:0 0}}
 /* bars fill the row's height. Hovering anywhere along a row (name or bar) grows it, shows its links and blooms its bar in place
    (while scrubbing, the rows active that month stay solid grey and the rest dim):
-   dots grow from nothing until they merge into a solid fill. The gradient spans the whole axis (2021 orange → now navy),
+   the gradient fades in where the bar is (12.15: no halftone dots). The gradient spans the whole axis (2021 orange → now navy),
    so each bar shows its own stretch of it */
-@property --dot{syntax:'<length>';inherits:false;initial-value:-1px}
 .trk{grid-column:2;position:relative;align-self:stretch}
 .trk .bar{position:absolute;top:0;bottom:1px;overflow:hidden;background:var(--line2);transform-origin:left;transform:scaleX(0);transition:transform 1s var(--ease) var(--d,0ms),opacity .3s}
 .trk .bar::after{content:"";position:absolute;top:0;bottom:0;left:calc(var(--l) / var(--w) * -100%);width:calc(10000% / var(--w));
   background:linear-gradient(90deg,#ED5C33,#F7E6D6 30%,#45A3E6 58%,#2154CC 82%,#0D1F54);
-  --dot:-1px;-webkit-mask:radial-gradient(circle,#000 var(--dot),transparent calc(var(--dot) + .6px)) 0 0/6px 6px;mask:radial-gradient(circle,#000 var(--dot),transparent calc(var(--dot) + .6px)) 0 0/6px 6px;
-  transition:--dot .7s cubic-bezier(.5,0,.25,1)}
-.tlr:hover .bar::after,.tlr:focus-within .bar::after{--dot:4.6px}
+  opacity:0;transition:opacity .7s cubic-bezier(.5,0,.25,1)}
+.tlr:hover .bar::after,.tlr:focus-within .bar::after{opacity:1}
 .tln:not(.scrub):hover .tlr:not(:hover) .bar,.tln.scrub .tlr:not(.on):not(:hover) .bar{opacity:.35}
 .tln.in .bar{transform:none}
 .tld[hidden]{display:none}
@@ -206,7 +204,6 @@
 
 /* interview teaser */
 .cap{position:relative;width:min(400px,100%);aspect-ratio:1;border-radius:50%;background:#000;touch-action:none;user-select:none;-webkit-user-select:none}
-.cap .lbl{position:absolute;top:13%;left:0;right:0;text-align:center;font-size:13px;letter-spacing:.08em;color:var(--muted);pointer-events:none}
 .ball{position:absolute;left:0;top:0;width:var(--bd);height:var(--bd);border-radius:50%;display:grid;place-items:center;background:var(--bg);color:var(--ink);font-size:13px;font-weight:800;letter-spacing:.02em;cursor:grab;will-change:transform;transition:background .3s,color .3s,box-shadow .3s}
 .ball:hover{box-shadow:0 0 0 2px var(--accent)}
 .ball.seen{box-shadow:inset 0 0 0 2px rgb(255 255 255 / .6)}

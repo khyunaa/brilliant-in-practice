@@ -1,7 +1,8 @@
 /* Interactive RGB-halftone "planet" gradient.
    One shared WebGL renderer draws every visible <canvas class="ht"> (copied over with drawImage),
    so the page never holds more than one GL context.
-   Kinds (data-ht): horizon · planet · ring · halo · portal. data-smooth draws the same gradient as a soft glow, without the dots (the hero portal).
+   Kinds (data-ht): horizon · planet · ring · halo · portal. Since 12.15 every field is drawn smooth — the same gradient as a soft glow,
+   without the dot screen (no halftone left on the site). data-dots brings the halftone back for one canvas.
    Interaction: cursor pulls the planet rim toward it, the cursor trail swells the dots,
    a click sends a ripple, scrolling lifts the horizon / opens the portal, and the field drifts like an aurora. */
 window.HTF = (() => {
@@ -228,7 +229,7 @@ void main(){
     gl.uniform2f(U.uRes, W, H); gl.uniform1f(U.uTime, RM ? 0 : t); gl.uniform1f(U.uDpr, dpr);
     gl.uniform1f(U.uCell, 6 * dpr); gl.uniform1f(U.uBand, g.band); gl.uniform1f(U.uWarp, g.warp);
     gl.uniform1f(U.uOn, f.on); gl.uniform1f(U.uPullR, g.pullR); gl.uniform1f(U.uPull, g.pull);
-    const smooth = 'smooth' in f.cv.dataset;
+    const smooth = !('dots' in f.cv.dataset);
     gl.uniform1f(U.uSmooth, smooth ? 1 : 0);
     gl.uniform1f(U.uStars, smooth ? 0 : g.stars); gl.uniform1f(U.uGlow, g.glow); gl.uniform1f(U.uGlowK, g.gk || 4.2);
     gl.uniform3f(U.uPlanet, g.cx, g.cy, g.R); gl.uniform2f(U.uMouse, f.mouse[0], f.mouse[1]);
