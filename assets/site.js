@@ -231,7 +231,7 @@ const bez = (x1, y1, x2, y2) => t => { /* cubic-bezier easing, like CSS */
   return 3 * y1 * u * (1 - u) ** 2 + 3 * y2 * u * u * (1 - u) + u ** 3;
 };
 const FLY = bez(.22, .61, .36, 1);                 /* launched at full speed by the burst, then slows all the way into place */
-const SRV = { dur: 2.4, pivot: [85.174, 29.905], origin: [44.2, 53.05], head: -60 }; /* symbol units (viewBox 100): star frame centre at rest, orbit centre, flight axis */
+const SRV = { dur: 2.4, pivot: [68.903, 25.114], origin: [50, 57.85], head: -60 }; /* symbol units (viewBox 100): star frame centre at rest, orbit centre, flight axis */
 const INTRO = window.HERO_INTRO = { t0: 0, ox: .5, oy: .47, pending: !RM };
 /* the star's route: out of the orbit centre → around to the start of the orbit → along the orbit's centre line → into its place */
 const srvRoute = (() => {
@@ -306,7 +306,7 @@ $('#prows').innerHTML = D.CAT_ORDER.map(c => { const n = D.works.filter(w => w.c
 
 /* selected work — every project as a row of cards that keeps looping (pauses on hover/focus) */
 const wTrack = $('#wtrack');
-const wImg = w => w.thumb ? `<div class="ph has" style="--x:${w.x};--y:${w.y}"><img src="assets/works/${w.thumb}?v=202612150300" alt="" width="688" height="480" loading="lazy" decoding="async"></div>` : ph(w, 'IMAGE');
+const wImg = w => w.thumb ? `<div class="ph has" style="--x:${w.x};--y:${w.y}"><img src="assets/works/${w.thumb}?v=202612150330" alt="" width="688" height="480" loading="lazy" decoding="async"></div>` : ph(w, 'IMAGE');
 const wCard = (w, dup) => `<a class="wc" href="#project-${w.id}"${dup ? ' aria-hidden="true" tabindex="-1"' : ''}>${wImg(w)}<div><h3>${w.name}</h3><p class="ln">${esc(w.line)}</p><p>${D.meta(w)}</p></div></a>`;
 let wReps = 0;
 function buildMarquee() {
