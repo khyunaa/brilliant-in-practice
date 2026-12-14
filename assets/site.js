@@ -217,91 +217,54 @@ function carousel({ rail, feat, ctrl, items, tile, render, auto = 0, start = 0, 
 }
 
 /* ================= HOME ================= */
-/* hero: symbol intro (rings → star → orbit trail → circle), glows, parallax */
-const hero = $('#hero'), cv = $('#symCanvas'), slot = $('#slot'), ctx = cv.getContext('2d');
-const P1 = 1.4, P2 = 3.2, P3 = 4.0, P4 = 6.7, P5 = 7.7, SPEED = 1.15;
-let HW = 0, HH = 0, dpr = 1, CX = 0, CY = 0, R = 46, os = 1, t0 = 0, last = 0, raf = 0, heroVis = true, parts = [], spin = 0, hot = false;
-function heroSize() {
-  const r = hero.getBoundingClientRect(); if (!r.width) return;
-  dpr = Math.min(2, devicePixelRatio || 1); HW = r.width; HH = r.height;
-  cv.width = Math.round(HW * dpr); cv.height = Math.round(HH * dpr);
-  const s = slot.getBoundingClientRect();
-  CX = s.left - r.left + s.width / 2; CY = s.top - r.top + s.height / 2; R = s.width * .37;
-  os = Math.min(.5, HW * .8 / 1000); /* orbit path of the intro: rx 490·os around the slot */
-  if (!raf) drawFrame(performance.now());
-}
-function ePt(th, rx, ry, rot) {
-  const c = Math.cos(th), s = Math.sin(th), cr = Math.cos(rot), sr = Math.sin(rot), x = rx * c, y = ry * s;
-  return [CX + x * cr - y * sr, CY + x * sr + y * cr];
-}
-function star(x, y, s, rot, a) {
-  if (a <= 0) return;
-  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.globalAlpha = a; ctx.fillStyle = '#fff';
-  ctx.shadowColor = 'rgba(255,255,255,.9)'; ctx.shadowBlur = s * .55;
-  for (const k of [0, 60, 120]) {
-    ctx.save(); ctx.rotate(k * DEG); ctx.beginPath();
-    PET.forEach(([px, py], j) => j ? ctx.lineTo(px * s, py * s) : ctx.moveTo(px * s, py * s));
-    ctx.closePath(); ctx.fill(); ctx.restore();
+/* hero: Serve symbol intro — the star runs one lap at the head of the orbit it draws, settles at the outer end, twinkles once
+   (same keyframes as Figma 00 Foundation 'card / serve': draw 0–1.6s · settle 1.6–1.95s · twinkle 1.95–2.45s) */
+const hero = $('#hero'), slot = $('#slot'), srvM = $('.srv-m', slot), srvS = $('.srv-s', slot);
+const bez = (x1, y1, x2, y2) => t => { /* cubic-bezier easing, like CSS */
+  if (t <= 0 || t >= 1) return clamp(t);
+  let u = t;
+  for (let i = 0; i < 8; i++) { const x = 3 * x1 * u * (1 - u) ** 2 + 3 * x2 * u * u * (1 - u) + u ** 3 - t, d = 3 * x1 * (1 - u) ** 2 + 6 * (x2 - x1) * u * (1 - u) + 3 * (1 - x2) * u * u; if (Math.abs(x) < 1e-5 || !d) break; u = clamp(u - x / d); }
+  return 3 * y1 * u * (1 - u) ** 2 + 3 * y2 * u * u * (1 - u) + u ** 3;
+};
+const EIO = bez(.5, 0, .5, 1), EOUT = bez(0, 0, .58, 1);
+const SRV = { draw: 1.6, settle: 1.95, peak: 2.15, end: 2.45, delay: .3, pivot: [85.174, 29.905] }; /* pivot = centre of the star's frame at rest */
+const srvLen = srvM.getTotalLength(), srvAt = e => { const q = srvM.getPointAtLength(srvLen * e); return [q.x, q.y]; }; /* the mask path is already in the 100-unit symbol space */
+let srvT0 = 0, srvRaf = 0, srvPlayed = false, heroVis = true;
+function srvPose(T) {
+  const [px, py] = SRV.pivot;
+  const e = EIO(clamp(T / SRV.draw));
+  srvM.setAttribute('stroke-dasharray', `${e.toFixed(4)} 2`);
+  srvM.style.opacity = T > 0 ? 1 : 0; /* no round-cap dot before the run starts */
+  let x = px, y = py;
+  if (T < SRV.settle) {
+    const [hx, hy] = srvAt(e), v = EOUT(clamp((T - SRV.draw) / (SRV.settle - SRV.draw)));
+    x = lerp(hx, px, v); y = lerp(hy, py, v);
   }
-  ctx.restore();
+  const k = T < SRV.settle ? 1 : T < SRV.peak ? lerp(1, 1.1, EIO((T - SRV.settle) / (SRV.peak - SRV.settle))) : lerp(1.1, 1, EIO(clamp((T - SRV.peak) / (SRV.end - SRV.peak))));
+  srvS.setAttribute('transform', `translate(${x.toFixed(3)} ${y.toFixed(3)}) scale(${k.toFixed(4)}) translate(${-px} ${-py})`);
+  srvS.style.opacity = EOUT(clamp(T / .15)).toFixed(3);
 }
-function trail(a0, a1, rx, ry, rot, w) {
-  if (a1 <= a0) return;
-  ctx.save(); ctx.strokeStyle = '#fff'; ctx.lineWidth = w; ctx.lineCap = 'butt';
-  ctx.shadowColor = 'rgba(255,255,255,.75)'; ctx.shadowBlur = w * 1.2;
-  ctx.beginPath(); ctx.ellipse(CX, CY, rx, ry, rot, a0, a1); ctx.stroke(); ctx.restore();
+function srvLoop(now) {
+  const T = (now - srvT0) / 1000 - SRV.delay;
+  srvPose(Math.max(0, T));
+  srvRaf = T < SRV.end ? requestAnimationFrame(srvLoop) : 0;
 }
-function drawFrame(now) {
-  if (!HW) return;
-  if (!t0) t0 = now;
-  const dt = Math.min(.05, (now - (last || now)) / 1000); last = now;
-  const T = RM ? P5 : (now - t0) / 1000 * SPEED;
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, HW, HH);
-  const S = .628 * R, W0 = .15224 * R, rxE = 490 * os, ryE = 170 * os, rotE = -8 * DEG;
-  spin += dt * (hot ? 2.2 : .14);
-  if (T < P2) {
-    const me = eio(clamp((T - P1) / (P2 - P1))), o = lerp(2.6 * S, S, me);
-    for (let k = 0; k < 3; k++) {
-      const ang = k * 60 * DEG + (1 - me) * T * (90 + 40 * k) * DEG * (k % 2 ? -1 : 1);
-      const rx = o * (.14 + .2 * (.5 + .5 * Math.sin(T * 2.6 + k * 2.1)));
-      ctx.save(); ctx.translate(CX, CY); ctx.rotate(ang);
-      ctx.globalAlpha = (1 - me) * .9 * clamp(T / .4); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.3;
-      ctx.shadowColor = 'rgba(255,255,255,.85)'; ctx.shadowBlur = 8;
-      ctx.beginPath(); ctx.ellipse(0, 0, lerp(rx, .085 * o, me), .49 * o, 0, 0, TAU); ctx.stroke(); ctx.restore();
-    }
-    star(CX, CY, o, 0, me);
-  } else if (T < P3) {
-    const u = eio((T - P2) / (P3 - P2)), [ex, ey] = ePt(-45 * DEG, rxE, ryE, rotE);
-    const lift = Math.sin(u * Math.PI) * 30;
-    star(lerp(CX, ex, u), lerp(CY, ey, u) - lift, S, u * 60 * DEG, 1);
-  } else if (T < P4) {
-    const u = eio((T - P3) / (P4 - P3)), th = (-45 + 360 * u) * DEG;
-    trail(-15 * DEG, th - 30 * DEG, rxE, ryE, rotE, W0 * lerp(.5, .8, u));
-    const [x, y] = ePt(th, rxE, ryE, rotE);
-    for (let k = 0; k < 3; k++) parts.push({ x: x + (Math.random() - .5) * W0 * 2, y: y + (Math.random() - .5) * W0 * 2, vx: (Math.random() - .5) * 30, vy: (Math.random() - .5) * 30, l: 1, s: .6 + Math.random() * 1.4 });
-    star(x, y, S, th * 2, 1);
-  } else {
-    const v = T < P5 ? eio((T - P4) / (P5 - P4)) : 1;
-    const rx = lerp(rxE, R, v), ry = lerp(ryE, R, v), rot = lerp(rotE, 0, v);
-    trail(-15 * DEG, 285 * DEG, rx, ry, rot, W0 * lerp(.8, 1, v));
-    const [x, y] = ePt(315 * DEG, rx, ry, rot);
-    star(x, y, S, (T < P5 ? (1 - v) * 4 * TAU : 0) + spin, 1);
-  }
-  if (parts.length) {
-    ctx.save(); ctx.fillStyle = '#FFFFFF';
-    parts = parts.filter(p => (p.l -= dt / 1.3) > 0);
-    if (parts.length > 500) parts.splice(0, parts.length - 500);
-    for (const p of parts) { p.x += p.vx * dt; p.y += p.vy * dt; ctx.globalAlpha = p.l * .8; ctx.fillRect(p.x, p.y, p.s, p.s); }
-    ctx.restore();
-  }
+function srvPlay(delay = SRV.delay) {
+  if (RM) { srvPose(SRV.end); return; }
+  SRV.delay = delay; srvPlayed = true; srvT0 = performance.now();
+  if (!srvRaf) srvRaf = requestAnimationFrame(srvLoop);
 }
-function heroLoop(now) { if (current !== 'home' || !heroVis) { raf = 0; return; } drawFrame(now); raf = requestAnimationFrame(heroLoop); }
-function heroStart() { if (RM) { heroSize(); return; } if (!raf) raf = requestAnimationFrame(heroLoop); }
+function srvTwinkle() { /* hover: only the last step */
+  if (RM || srvRaf) return;
+  srvT0 = performance.now() - SRV.settle * 1000; SRV.delay = 0;
+  srvRaf = requestAnimationFrame(srvLoop);
+}
+srvPose(0);
+function heroSize() {}
+function heroStart() { if (!srvPlayed && heroVis) srvPlay(); }
 new IntersectionObserver(es => { heroVis = es[0].isIntersecting; if (heroVis && current === 'home') heroStart(); }).observe(hero);
-new ResizeObserver(heroSize).observe(hero);
-slot.addEventListener('click', () => { if (RM) return; t0 = performance.now(); parts = []; heroStart(); });
-slot.addEventListener('pointerenter', () => { hot = true; });
-slot.addEventListener('pointerleave', () => { hot = false; });
+slot.addEventListener('click', () => srvPlay(0));
+slot.addEventListener('pointerenter', srvTwinkle);
 hero.addEventListener('pointermove', e => {
   const r = hero.getBoundingClientRect();
   hero.style.setProperty('--px', ((e.clientX - r.left) / r.width * 2 - 1).toFixed(3));
@@ -315,7 +278,7 @@ $('#prows').innerHTML = D.CAT_ORDER.map(c => { const n = D.works.filter(w => w.c
 
 /* selected work — every project as a row of cards that keeps looping (pauses on hover/focus) */
 const wTrack = $('#wtrack');
-const wImg = w => w.thumb ? `<div class="ph has" style="--x:${w.x};--y:${w.y}"><img src="assets/works/${w.thumb}?v=202612142300" alt="" width="688" height="480" loading="lazy" decoding="async"></div>` : ph(w, 'IMAGE');
+const wImg = w => w.thumb ? `<div class="ph has" style="--x:${w.x};--y:${w.y}"><img src="assets/works/${w.thumb}?v=202612150200" alt="" width="688" height="480" loading="lazy" decoding="async"></div>` : ph(w, 'IMAGE');
 const wCard = (w, dup) => `<a class="wc" href="#project-${w.id}"${dup ? ' aria-hidden="true" tabindex="-1"' : ''}>${wImg(w)}<div><h3>${w.name}</h3><p class="ln">${esc(w.line)}</p><p>${D.meta(w)}</p></div></a>`;
 let wReps = 0;
 function buildMarquee() {
