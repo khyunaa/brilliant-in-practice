@@ -1,7 +1,8 @@
 /* ================= HOME (sui.io-inspired) ================= */
-/* hero: halftone portal + centered symbol, headline, actions */
+/* hero: star field (assets/stars.js) + centered symbol and headline */
 .hero{position:relative;overflow:hidden;isolation:isolate;background:var(--bg);min-height:max(760px,min(120svh,1200px));display:grid;place-items:center;padding:calc(var(--hd) + 24px) 0 88px;--px:0;--py:0}
 .hero .fx{position:absolute;inset:0;z-index:-2;pointer-events:none}
+.hero .stars{position:absolute;inset:0;width:100%;height:100%;display:block}
 /* the hero doesn't stop at a hard edge: its bottom dissolves through a blue haze into the light section below,
    and the haze rises as you scroll (--sp = hero scroll progress, set in site.js) */
 .hero{--sp:0}
@@ -65,7 +66,7 @@
 .tln .tg{position:absolute;top:0;bottom:0;left:calc(var(--lab) + var(--gap));right:0;pointer-events:none}
 .tln .tg i{position:absolute;top:26px;bottom:0;width:1px;background:var(--line)}
 .tln .tg i span{position:absolute;top:-27px;left:6px;font-size:14px;color:var(--muted);font-style:normal;font-variant-numeric:tabular-nums;transition:opacity .2s}
-.tln .tg .now{background:var(--ink);top:22px}
+.tln .tg .now{background:var(--ink);top:22px;z-index:3}
 .tln .tg .now span{top:-22px;left:auto;right:8px;font-weight:700;color:var(--ink)}
 /* scrubber hairline + month chip */
 .tln .tg .cur{top:22px;z-index:4;background:var(--ink);opacity:0;transition:opacity .2s}
@@ -487,5 +488,5 @@ body.writing .hd,body.writing .ft{display:none}
 .ivc,.ivp,.ctc{position:relative;overflow:hidden;isolation:isolate}
 .no-gl .ht{display:none}
 .no-gl .fband{background:radial-gradient(120% 140% at 50% 140%,rgb(31 83 193 / .55),rgb(240 226 213 / .3) 45%,rgb(216 97 49 / .3) 58%,transparent 72%)}
-.no-gl .hero .fx{background:radial-gradient(closest-side,transparent 72%,rgb(31 83 193 / .5) 82%,rgb(240 226 213 / .3) 88%,rgb(216 97 49 / .3) 92%,transparent)}
+
 .no-gl .ahero .fx{background:radial-gradient(120% 60% at 50% 115%,rgb(31 83 193 / .55),rgb(240 226 213 / .35) 45%,rgb(216 97 49 / .3) 58%,transparent 72%)}
