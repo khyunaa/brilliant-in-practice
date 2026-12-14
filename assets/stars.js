@@ -41,22 +41,42 @@
     build(); draw(performance.now(), 0);
   }
 
+  /* hero intro (site.js): the field bursts out of the symbol's starting point — every star is pulled in to that point and
+     released with an expo-out, drawn as a short streak while it moves fast */
+  const ex = u => u <= 0 ? 0 : u >= 1 ? 1 : (1 - Math.pow(2, -10 * u)) / (1 - Math.pow(2, -10));
+  const WARP = 1.4;
+  function intro() {
+    const I = window.HERO_INTRO;
+    if (!I || RM) return { w: 1 };
+    if (I.pending) return { w: 0 };
+    const u = (performance.now() - I.t0) / 1000 / WARP;
+    return { w: ex(u), wp: ex(u - .045), ox: I.ox * W, oy: I.oy * H };
+  }
   function draw(t, dt) {
     ctx.clearRect(0, 0, W, H);
     const cx = W / 2, cy = H * .46, sec = t / 1000;
+    const I = intro();
+    if (I.w <= 0) return;
     for (const s of stars) {
       if (!RM && dt) { s.z -= SPEED * dt; if (s.z < Z0) place(s, 1); }
       const z = Math.max(.06, s.z - sp * .22);                        // scroll pushes the camera forward a little
       const k = F / z, near = 1 / z;                                  // 1 (far) … ~7 (near)
       const par = 1 - (z - Z0) / (1 - Z0);                            // 0 far … 1 near
-      const x = cx + s.x * k + mx * 6 * near;
-      const y = cy + s.y * k + my * 5 * near + scrollY0 * (1 - par) * .55;   // far stars hold still while the page scrolls
+      let x = cx + s.x * k + mx * 6 * near;
+      let y = cy + s.y * k + my * 5 * near + scrollY0 * (1 - par) * .55;   // far stars hold still while the page scrolls
+      let px = 0, py = 0;
+      if (I.w < 1) { px = I.ox + (x - I.ox) * I.wp; py = I.oy + (y - I.oy) * I.wp; x = I.ox + (x - I.ox) * I.w; y = I.oy + (y - I.oy) * I.w; }
       if (x < -20 || x > W + 20 || y < -20 || y > H + 20) continue;
       const r = Math.min(2.4, .35 + .32 * near);
       let a = s.b * Math.min(1, .25 + par * 1.1);
       a *= Math.min(1, (1 - s.z) / .08);                              // fade in at the back
       if (s.tw && !RM) a *= .72 + .28 * Math.sin(sec * s.tw + s.ph);
+      if (I.w < 1) a *= Math.min(1, I.w * 1.4);
       if (a <= .02) continue;
+      if (I.w < 1 && Math.hypot(x - px, y - py) > r * 2) {                // streak while it flies out
+        ctx.strokeStyle = `rgba(${s.tint},${a * .8})`; ctx.lineWidth = r * 1.1; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(x, y); ctx.stroke();
+      }
       if (r > 1.5) {                                                  // soft light around the nearest stars
         ctx.fillStyle = `rgba(${s.tint},${a * .12})`;
         ctx.beginPath(); ctx.arc(x, y, r * 3.2, 0, 6.2832); ctx.fill();

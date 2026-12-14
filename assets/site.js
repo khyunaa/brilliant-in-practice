@@ -217,54 +217,82 @@ function carousel({ rail, feat, ctrl, items, tile, render, auto = 0, start = 0, 
 }
 
 /* ================= HOME ================= */
-/* hero: Serve symbol intro — the star runs one lap at the head of the orbit it draws, settles at the outer end, twinkles once
-   (same keyframes as Figma 00 Foundation 'card / serve': draw 0–1.6s · settle 1.6–1.95s · twinkle 1.95–2.45s) */
-const hero = $('#hero'), slot = $('#slot'), srvM = $('.srv-m', slot), srvS = $('.srv-s', slot);
+/* hero intro — one start for everything. A flash at the centre of the symbol's orbit; the gradient ring (halftone.js) and the
+   star field (stars.js) burst outward from that same point, and the star flies out of it, draws the orbit as it goes and slows
+   into its place in one continuous deceleration. While it is fast the star turns to its direction of travel and stretches along it
+   (volume kept); as it slows it settles back to its own shape and angle. No twinkle at the end.
+   Shared clock: window.HERO_INTRO.t0 (ms, performance.now) and the origin ox / oy (fractions of the hero box). */
+const hero = $('#hero'), slot = $('#slot'), burst = $('.burst', hero);
+const srvSvg = $('svg', slot), srvM = $('.srv-m', slot), srvO = $('.srv-o', slot), srvS = $('.srv-s', slot);
 const bez = (x1, y1, x2, y2) => t => { /* cubic-bezier easing, like CSS */
   if (t <= 0 || t >= 1) return clamp(t);
   let u = t;
   for (let i = 0; i < 8; i++) { const x = 3 * x1 * u * (1 - u) ** 2 + 3 * x2 * u * u * (1 - u) + u ** 3 - t, d = 3 * x1 * (1 - u) ** 2 + 6 * (x2 - x1) * u * (1 - u) + 3 * (1 - x2) * u * u; if (Math.abs(x) < 1e-5 || !d) break; u = clamp(u - x / d); }
   return 3 * y1 * u * (1 - u) ** 2 + 3 * y2 * u * u * (1 - u) + u ** 3;
 };
-const EIO = bez(.5, 0, .5, 1), EOUT = bez(0, 0, .58, 1);
-const SRV = { draw: 1.6, settle: 1.95, peak: 2.15, end: 2.45, delay: .3, pivot: [85.174, 29.905] }; /* pivot = centre of the star's frame at rest */
-const srvLen = srvM.getTotalLength(), srvAt = e => { const q = srvM.getPointAtLength(srvLen * e); return [q.x, q.y]; }; /* the mask path is already in the 100-unit symbol space */
-let srvT0 = 0, srvRaf = 0, srvPlayed = false, heroVis = true;
+const FLY = bez(.22, .61, .36, 1);                 /* launched at full speed by the burst, then slows all the way into place */
+const SRV = { dur: 2.4, pivot: [85.174, 29.905], origin: [44.2, 53.05], head: -60 }; /* symbol units (viewBox 100): star frame centre at rest, orbit centre, flight axis */
+const INTRO = window.HERO_INTRO = { t0: 0, ox: .5, oy: .47, pending: !RM };
+/* the star's route: out of the orbit centre → around to the start of the orbit → along the orbit's centre line → into its place */
+const srvRoute = (() => {
+  const NS = 'http://www.w3.org/2000/svg', d = srvM.getAttribute('d'), n = d.match(/-?\d+(?:\.\d+)?/g).map(Number);
+  const st = [n[0], n[1]], c1 = [n[2], n[3]], en = [n.at(-2), n.at(-1)], c9 = [n.at(-4), n.at(-3)];
+  const unit = (a, b) => { const x = b[0] - a[0], y = b[1] - a[1], l = Math.hypot(x, y) || 1; return [x / l, y / l]; };
+  const t0 = unit(st, c1), t9 = unit(c9, en), [ox, oy] = SRV.origin, [px, py] = SRV.pivot;
+  const head = `M${ox} ${oy}Q${(st[0] - t0[0] * 20).toFixed(3)} ${(st[1] - t0[1] * 20).toFixed(3)} ${st[0]} ${st[1]}`;
+  const mk = dd => { const e = document.createElementNS(NS, 'path'); e.setAttribute('d', dd); e.setAttribute('fill', 'none'); e.style.visibility = 'hidden'; srvSvg.appendChild(e); return e; };
+  const hp = mk(head), L0 = hp.getTotalLength(); hp.remove();
+  const path = mk(head + d.replace(/^M\s*-?[\d.]+\s+-?[\d.]+/, '') + `Q${(en[0] + t9[0] * 5).toFixed(3)} ${(en[1] + t9[1] * 5).toFixed(3)} ${px} ${py}`);
+  return { path, L0, Lm: srvM.getTotalLength(), L: path.getTotalLength() };
+})();
+const vMax = FLY(.002) / .002;
+const angDiff = (a, b) => ((a - b + 540) % 360) - 180;
 function srvPose(T) {
+  const u = clamp(T / SRV.dur), e = FLY(u), s = e * srvRoute.L;
+  srvM.setAttribute('stroke-dasharray', `${clamp((s - srvRoute.L0) / srvRoute.Lm).toFixed(4)} 2`);
+  srvM.style.opacity = s > srvRoute.L0 ? 1 : 0;
+  const P = srvRoute.path, q = P.getPointAtLength(s), qa = P.getPointAtLength(Math.max(0, s - .5)), qb = P.getPointAtLength(Math.min(srvRoute.L, s + .5));
+  const vel = Math.atan2(qb.y - qa.y, qb.x - qa.x) * 180 / Math.PI;
+  const v = clamp((FLY(Math.min(1, u + .004)) - FLY(Math.max(0, u - .004))) / (Math.min(1, u + .004) - Math.max(0, u - .004)) / vMax); /* speed 0…1 */
+  const w = v * v * (3 - 2 * v);                                                     /* how much it turns to its direction of travel */
+  const ang = SRV.head + angDiff(vel, SRV.head) * Math.min(1, w * 1.6);
+  const st = 1 + .5 * w, k = .32 + .68 * Math.min(1, e * 1.5);                      /* stretch along the travel (volume kept), size grows from the flash */
   const [px, py] = SRV.pivot;
-  const e = EIO(clamp(T / SRV.draw));
-  srvM.setAttribute('stroke-dasharray', `${e.toFixed(4)} 2`);
-  srvM.style.opacity = T > 0 ? 1 : 0; /* no round-cap dot before the run starts */
-  let x = px, y = py;
-  if (T < SRV.settle) {
-    const [hx, hy] = srvAt(e), v = EOUT(clamp((T - SRV.draw) / (SRV.settle - SRV.draw)));
-    x = lerp(hx, px, v); y = lerp(hy, py, v);
-  }
-  const k = T < SRV.settle ? 1 : T < SRV.peak ? lerp(1, 1.1, EIO((T - SRV.settle) / (SRV.peak - SRV.settle))) : lerp(1.1, 1, EIO(clamp((T - SRV.peak) / (SRV.end - SRV.peak))));
-  srvS.setAttribute('transform', `translate(${x.toFixed(3)} ${y.toFixed(3)}) scale(${k.toFixed(4)}) translate(${-px} ${-py})`);
-  srvS.style.opacity = EOUT(clamp(T / .15)).toFixed(3);
+  srvS.setAttribute('transform', `translate(${q.x.toFixed(3)} ${q.y.toFixed(3)}) rotate(${ang.toFixed(2)}) scale(${(k * st).toFixed(4)} ${(k / st).toFixed(4)}) rotate(${-SRV.head}) translate(${-px} ${-py})`);
+  srvS.style.opacity = clamp(T / .12).toFixed(3);
+  if (u >= 1) { srvS.setAttribute('transform', ''); srvO.removeAttribute('mask'); } /* settled: crisp, no mask */
 }
+function srvOrigin() {
+  const h = hero.getBoundingClientRect(), r = slot.getBoundingClientRect();
+  if (!h.width) return;
+  INTRO.ox = (r.left - h.left + r.width * SRV.origin[0] / 100) / h.width;
+  INTRO.oy = (r.top - h.top + r.height * SRV.origin[1] / 100) / h.height;
+  hero.style.setProperty('--ox', (INTRO.ox * 100).toFixed(2) + '%'); hero.style.setProperty('--oy', (INTRO.oy * 100).toFixed(2) + '%');
+}
+let srvRaf = 0, srvPlayed = false, heroVis = true;
 function srvLoop(now) {
-  const T = (now - srvT0) / 1000 - SRV.delay;
+  const T = (now - INTRO.t0) / 1000;
   srvPose(Math.max(0, T));
-  srvRaf = T < SRV.end ? requestAnimationFrame(srvLoop) : 0;
+  srvRaf = T < SRV.dur ? requestAnimationFrame(srvLoop) : 0;
 }
-function srvPlay(delay = SRV.delay) {
-  if (RM) { srvPose(SRV.end); return; }
-  SRV.delay = delay; srvPlayed = true; srvT0 = performance.now();
+function srvPlay(delay = .25) {
+  srvPlayed = true; srvOrigin();
+  if (RM) { INTRO.pending = false; INTRO.t0 = -1e9; srvPose(SRV.dur); return; }
+  srvO.setAttribute('mask', 'url(#srvM)'); srvPose(0);
+  INTRO.t0 = performance.now() + delay * 1000; INTRO.pending = false;
+  burst.classList.remove('go'); hero.classList.remove('intro-go'); void burst.offsetWidth;
+  burst.style.animationDelay = delay + 's'; hero.style.setProperty('--intro-delay', delay + 's');
+  burst.classList.add('go'); hero.classList.replace('intro-wait', 'intro-go') || hero.classList.add('intro-go');
+  if (window.HTF) HTF.kick();
   if (!srvRaf) srvRaf = requestAnimationFrame(srvLoop);
 }
-function srvTwinkle() { /* hover: only the last step */
-  if (RM || srvRaf) return;
-  srvT0 = performance.now() - SRV.settle * 1000; SRV.delay = 0;
-  srvRaf = requestAnimationFrame(srvLoop);
-}
 srvPose(0);
-function heroSize() {}
+if (!RM) hero.classList.add('intro-wait');
+function heroSize() { srvOrigin(); }
 function heroStart() { if (!srvPlayed && heroVis) srvPlay(); }
 new IntersectionObserver(es => { heroVis = es[0].isIntersecting; if (heroVis && current === 'home') heroStart(); }).observe(hero);
+new ResizeObserver(srvOrigin).observe(hero);
 slot.addEventListener('click', () => srvPlay(0));
-slot.addEventListener('pointerenter', srvTwinkle);
 hero.addEventListener('pointermove', e => {
   const r = hero.getBoundingClientRect();
   hero.style.setProperty('--px', ((e.clientX - r.left) / r.width * 2 - 1).toFixed(3));
@@ -278,7 +306,7 @@ $('#prows').innerHTML = D.CAT_ORDER.map(c => { const n = D.works.filter(w => w.c
 
 /* selected work — every project as a row of cards that keeps looping (pauses on hover/focus) */
 const wTrack = $('#wtrack');
-const wImg = w => w.thumb ? `<div class="ph has" style="--x:${w.x};--y:${w.y}"><img src="assets/works/${w.thumb}?v=202612150200" alt="" width="688" height="480" loading="lazy" decoding="async"></div>` : ph(w, 'IMAGE');
+const wImg = w => w.thumb ? `<div class="ph has" style="--x:${w.x};--y:${w.y}"><img src="assets/works/${w.thumb}?v=202612150300" alt="" width="688" height="480" loading="lazy" decoding="async"></div>` : ph(w, 'IMAGE');
 const wCard = (w, dup) => `<a class="wc" href="#project-${w.id}"${dup ? ' aria-hidden="true" tabindex="-1"' : ''}>${wImg(w)}<div><h3>${w.name}</h3><p class="ln">${esc(w.line)}</p><p>${D.meta(w)}</p></div></a>`;
 let wReps = 0;
 function buildMarquee() {
