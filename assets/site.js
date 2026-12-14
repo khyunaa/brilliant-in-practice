@@ -16,8 +16,8 @@ const store = {
 };
 const hhmm = d => pad(d.getHours()) + ':' + pad(d.getMinutes());
 const today = () => { const d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
-/* Notes are closed until there is something written (12.15). Set to true to reopen: nav, footer link, Home section and the
-   notes / note-xx / write pages all come back. */
+/* Notes aren't open until there is something written (12.15). The menu and footer keep Notes; while this is false, #notes,
+   #note-xx and #write show the 'not open yet' page and the Home Notes section stays hidden. Set to true to open the real pages. */
 const NOTES_OPEN = false;
 if (NOTES_OPEN) $$('[data-notes]').forEach(e => { e.hidden = false; });
 
@@ -311,7 +311,7 @@ $('#prows').innerHTML = D.CAT_ORDER.map(c => { const n = D.works.filter(w => w.c
 
 /* selected work — every project as a row of cards that keeps looping (pauses on hover/focus) */
 const wTrack = $('#wtrack');
-const wImg = w => w.thumb ? `<div class="ph has" style="--x:${w.x};--y:${w.y}"><img src="assets/works/${w.thumb}?v=202612150330" alt="" width="688" height="480" loading="lazy" decoding="async"></div>` : ph(w, 'IMAGE');
+const wImg = w => w.thumb ? `<div class="ph has" style="--x:${w.x};--y:${w.y}"><img src="assets/works/${w.thumb}?v=202612150830" alt="" width="688" height="480" loading="lazy" decoding="async"></div>` : ph(w, 'IMAGE');
 const wCard = (w, dup) => `<a class="wc" href="#project-${w.id}"${dup ? ' aria-hidden="true" tabindex="-1"' : ''}>${wImg(w)}<div><h3>${w.name}</h3><p class="ln">${esc(w.line)}</p><p>${D.meta(w)}</p></div></a>`;
 let wReps = 0;
 function buildMarquee() {
@@ -401,9 +401,13 @@ $('#wTabs').addEventListener('click', e => { const b = e.target.closest('.tab');
 let spy = null;
 function renderProject(id) {
   const N = D.works.length, k = Math.max(0, D.works.findIndex(w => w.id === id)), w = D.works[k], prev = D.works[(k + N - 1) % N], next = D.works[(k + 1) % N];
-  const secs = [['overview', 'Overview'], ['problem', 'Problem'], ['process', 'Process'], ['solution', 'Solution'], ['outcome', 'Outcome']];
-  const fig = (label, cap) => `<figure>${ph(w, label)}<figcaption>${cap}</figcaption></figure>`;
-  const dash = v => v || '—';
+  /* 12.15: only blocks with real content are drawn — no placeholder text or IMAGE boxes. Each block appears once its data is in
+     data.js: timeline / team / role / tools, did [lines], links, cover (file in assets/works), glance { problem, solution, outcome },
+     cs [{ key, label, title, intro, imgs: [[file, caption], …] }] (section tabs appear from two sections) */
+  const facts = [['Timeline', w.timeline], ['Team', w.team], ['My role', w.role], ['Tools', w.tools]].filter(f => f[1]);
+  const did = w.did || [], links = w.links || [], secs = (w.cs || []).filter(c => c.title);
+  const gl = w.glance ? [['PROBLEM', w.glance.problem], ['SOLUTION', w.glance.solution], ['OUTCOME', w.glance.outcome]].filter(g => g[1]) : [];
+  const img = (f, cap) => `<figure><img src="assets/works/${f}?v=202612150830" alt="${esc(cap || '')}" loading="lazy" decoding="async">${cap ? `<figcaption>${esc(cap)}</figcaption>` : ''}</figure>`;
   const el = $('#pDetail');
   el.innerHTML = `
   <div class="wrap dt-hd">
@@ -411,43 +415,26 @@ function renderProject(id) {
     <p class="t-c rv kick">${D.CAT[w.cat].toUpperCase()}${w.year ? ' · ' + w.year : ''}</p>
     <h1 class="t-t rv d1">${w.name}</h1>
     <p class="lead rv d1">${esc(w.line)}</p>
-    <dl class="facts rv d2"><div><dt>Timeline</dt><dd>${dash(w.timeline || w.year)}</dd></div><div><dt>Team</dt><dd>${dash(w.team)}</dd></div><div><dt>My role</dt><dd>${dash(w.role)}</dd></div><div><dt>Tools</dt><dd>${dash(w.tools)}</dd></div></dl>
-    <div class="did rv d2"><b>What I did</b><ul><li>Start each line with a verb — e.g. Ran and synthesized user interviews</li><li>e.g. Designed the key screens and flows</li><li>e.g. Shaped the presentation story and scenarios</li></ul></div>
-    <div class="acts rv d2">${(w.links || []).length ? w.links.map(([l, u]) => `<a class="btn w" href="${u}" target="_blank" rel="noopener noreferrer">${esc(l)} <span aria-hidden="true">↗</span></a>`).join('') : `<button class="btn w" data-soon>Live site <span aria-hidden="true">↗</span></button><button class="btn d" data-soon>Prototype <span aria-hidden="true">↗</span></button>`}</div>
+    ${facts.length ? `<dl class="facts rv d2">${facts.map(([t, v]) => `<div><dt>${t}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : ''}
+    ${did.length ? `<div class="did rv d2"><b>What I did</b><ul>${did.map(d => `<li>${esc(d)}</li>`).join('')}</ul></div>` : ''}
+    ${links.length ? `<div class="acts rv d2">${links.map(([l, u]) => `<a class="btn w" href="${u}" target="_blank" rel="noopener noreferrer">${esc(l)} <span aria-hidden="true">↗</span></a>`).join('')}</div>` : ''}
   </div>
-  <div class="wrap">
-    <div class="rv">${ph(w, 'COVER — IMAGE OR VIDEO, 16:9', w.id, 'cover')}</div>
-    <h2 class="t-h2 glance rv">At a glance</h2>
-    <div class="sum rv"><div><b>PROBLEM</b><p>The user’s problem, in one sentence.</p></div><div><b>SOLUTION</b><p>What I built, in one sentence.</p></div><div><b>OUTCOME</b><p>What changed, in one sentence.</p></div></div>
-  </div>
-  <nav class="stabs" aria-label="Sections"><div class="wrap">${secs.map(([s, l]) => `<button data-sec="${s}">${l}</button>`).join('')}</div></nav>
-  <div class="wrap">
-    <section class="cs" id="cs-overview"><span class="no rv">01 · OVERVIEW</span><h2 class="t-h rv">Background</h2><p class="intro rv">Where it started, who it’s for, and what it is — in two or three sentences.</p>
-      <div class="media rv">${fig('IMAGE · FULL', 'The scene that represents the project')}</div></section>
-    <section class="cs" id="cs-problem"><span class="no rv">02 · PROBLEM</span><h2 class="t-h rv">Problem & insight</h2><p class="intro rv">What people struggled with, and what research revealed.</p>
-      <div class="ins rv"><canvas class="ht" data-ht="planet" aria-hidden="true"></canvas><b>KEY INSIGHT</b><blockquote>“The key insight from research, in one sentence.”</blockquote><small>Based on interviews and field observations</small></div>
-      <div class="media h rv">${fig('IMAGE · HALF', 'Research notes · interview synthesis')}${fig('IMAGE · HALF', 'Pain points · journey map')}</div></section>
-    <section class="cs" id="cs-process"><span class="no rv">03 · PROCESS</span><h2 class="t-h rv">How I solved it</h2><p class="intro rv">What I did at each step, and why I decided that way.</p>
-      <div class="steps three rv">${['Step one', 'Step two', 'Step three'].map((t, j) => `<div><i>${pad(j + 1)}</i><b>${t}</b><p>What I did, and why — in one line.</p></div>`).join('')}</div>
-      <div class="media h rv">${fig('IMAGE · HALF', 'Sketches · wireframes')}${fig('IMAGE · HALF', 'Testing in the field')}</div></section>
-    <section class="cs" id="cs-solution"><span class="no rv">04 · SOLUTION</span><h2 class="t-h rv">Key screens & features</h2><p class="intro rv">The final work, with one line on the problem each screen solves.</p>
-      <div class="media rv">${fig('IMAGE · FULL', 'Key screen — video works too')}</div>
-      <div class="media t rv">${fig('IMAGE · THIRD', 'Feature 1 — one-line description')}${fig('IMAGE · THIRD', 'Feature 2 — one-line description')}${fig('IMAGE · THIRD', 'Feature 3 — one-line description')}</div></section>
-    <section class="cs" id="cs-outcome"><span class="no rv">05 · OUTCOME</span><h2 class="t-h rv">Outcome & what I learned</h2><p class="intro rv">Numbers where there are some — otherwise awards, testing, and feedback.</p>
-      <div class="stats rv"><div><b>AWARDS · SELECTION</b><span>Result at a competition or exhibition</span></div><div><b>USER TESTING</b><span>How many people completed the task</span></div><div><b>FEEDBACK</b><span>“One line heard from the field, a professor, or a user”</span></div></div>
-      <div class="learn rv"><b>What I learned</b><p>What I learned, and what I’d do differently next time — in three or four sentences.</p></div></section>
-  </div>
+  ${w.cover || gl.length ? `<div class="wrap">${w.cover ? `<div class="dt-cover rv">${img(w.cover)}</div>` : ''}${gl.length ? `<h2 class="t-h2 glance rv">At a glance</h2><div class="sum rv">${gl.map(([t, v]) => `<div><b>${t}</b><p>${esc(v)}</p></div>`).join('')}</div>` : ''}</div>` : ''}
+  ${secs.length > 1 ? `<nav class="stabs" aria-label="Sections"><div class="wrap">${secs.map(c => `<button data-sec="${c.key}">${esc(c.label)}</button>`).join('')}</div></nav>` : ''}
+  ${secs.length ? `<div class="wrap">${secs.map((c, i) => `<section class="cs" id="cs-${c.key}"><span class="no rv">${pad(i + 1)} · ${esc(c.label).toUpperCase()}</span><h2 class="t-h rv">${esc(c.title)}</h2>${c.intro ? `<p class="intro rv">${esc(c.intro)}</p>` : ''}${(c.imgs || []).length ? `<div class="media${c.imgs.length === 2 ? ' h' : c.imgs.length > 2 ? ' t' : ''} rv">${c.imgs.map(([f, cap]) => img(f, cap)).join('')}</div>` : ''}</section>`).join('')}</div>` : ''}
   <div class="wrap pn"><a href="#project-${prev.id}"><small>‹ Previous</small><b>${prev.name}</b></a><a href="#project-${next.id}"><small>Next ›</small><b>${next.name}</b></a></div>
   <div class="wrap c"><a class="btn d" href="#work">View all work →</a></div>`;
-  const bar = $('.stabs .wrap', el), btns = $$('[data-sec]', el);
-  bar.addEventListener('click', e => { const b = e.target.closest('[data-sec]'); if (b) $('#cs-' + b.dataset.sec).scrollIntoView({ behavior: RM ? 'auto' : 'smooth' }); });
-  const setOn = s => btns.forEach(b => {
-    const on = b.dataset.sec === s; b.classList.toggle('on', on);
-    if (on) bar.scrollTo({ left: b.offsetLeft - 24, behavior: RM ? 'auto' : 'smooth' });
-  });
-  if (spy) spy.disconnect();
-  spy = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) setOn(e.target.id.slice(3)); }), { rootMargin: '-40% 0px -55% 0px' });
-  $$('.cs', el).forEach(s => spy.observe(s));
+  if (spy) { spy.disconnect(); spy = null; }
+  if (secs.length > 1) {
+    const bar = $('.stabs .wrap', el), btns = $$('[data-sec]', el);
+    bar.addEventListener('click', e => { const b = e.target.closest('[data-sec]'); if (b) $('#cs-' + b.dataset.sec).scrollIntoView({ behavior: RM ? 'auto' : 'smooth' }); });
+    const setOn = s => btns.forEach(b => {
+      const on = b.dataset.sec === s; b.classList.toggle('on', on);
+      if (on) bar.scrollTo({ left: b.offsetLeft - 24, behavior: RM ? 'auto' : 'smooth' });
+    });
+    spy = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) setOn(e.target.id.slice(3)); }), { rootMargin: '-40% 0px -55% 0px' });
+    $$('.cs', el).forEach(c => spy.observe(c));
+  }
   observe(el);
   if (window.HTF) HTF.scan(el);
   document.title = `${w.name} — Hyuna Kim`;
@@ -759,20 +746,20 @@ loadDraft();
 
 /* ================= ROUTER ================= */
 const pages = Object.fromEntries($$('[data-page]').map(p => [p.dataset.page, p]));
-const TITLES = { home: 'brilliant.in.practice', work: 'Work — brilliant.in.practice', about: 'About — brilliant.in.practice', notes: 'Notes — brilliant.in.practice', write: '새 글 — brilliant.in.practice' };
+const TITLES = { home: 'brilliant.in.practice', work: 'Work — brilliant.in.practice', about: 'About — brilliant.in.practice', notes: 'Notes — brilliant.in.practice', 'notes-soon': 'Notes — brilliant.in.practice', write: '새 글 — brilliant.in.practice' };
 let current = null;
 function route() {
   const h = location.hash.slice(1);
   let page = 'home', arg = null, m, anchor = null;
-  if (!NOTES_OPEN && (h === 'notes' || h === 'note' || h === 'write' || /^note-\d\d$/.test(h))) { history.replaceState(null, '', location.pathname + location.search); }
+  if (!NOTES_OPEN && (h === 'notes' || h === 'note' || h === 'write' || /^note-\d\d$/.test(h))) { page = 'notes-soon'; if (h !== 'notes') history.replaceState(null, '', '#notes'); }
   else if (h === 'contact') anchor = 'cta';
-  else if (pages[h] && h !== 'project' && h !== 'note') page = h;
+  else if (pages[h] && h !== 'project' && h !== 'note' && h !== 'notes-soon') page = h;
   else if ((m = /^project-(\d\d)$/.exec(h)) && D.works.some(w => w.id === m[1])) { page = 'project'; arg = m[1]; }
   else if ((m = /^note-(\d\d)$/.exec(h)) && D.notes.some(n => n.id === m[1])) { page = 'note'; arg = m[1]; }
   current = page;
   Object.values(pages).forEach(p => p.classList.toggle('on', p.dataset.page === page));
   document.body.classList.toggle('writing', page === 'write');
-  const navKey = { project: 'work', note: 'notes', write: 'notes' }[page] || page;
+  const navKey = { project: 'work', note: 'notes', write: 'notes', 'notes-soon': 'notes' }[page] || page;
   $$('[data-nav]').forEach(a => a.dataset.nav === navKey ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   bmHide(); E.stb.classList.remove('on');
   if (spy && page !== 'project') { spy.disconnect(); spy = null; }

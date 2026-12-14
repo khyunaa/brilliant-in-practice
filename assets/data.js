@@ -6,7 +6,8 @@ window.BIP = (() => {
   const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const fmtDate = iso => { const [y, m, d] = iso.split('-').map(Number); return `${MON[m - 1]} ${d}, ${y}`; };
 
-  /* projects — candidates from the planning page (decision ②). year/role/team stay empty until confirmed. */
+  /* projects — candidates from the planning page (decision ②). year/role/team stay empty until confirmed.
+     The detail page draws only what is filled in (site.js renderProject): timeline · team · role · tools, did, links, cover, glance, cs. */
   const works = [
     { name: 'BOLT', cat: 'product', line: 'An autonomous mobile veterinary robot system for large-animal care', tags: ['Robotics', 'Team'], year: '', selected: true },
     { name: 'AXIIS', cat: 'product', line: 'A remote collaboration robot with a VR control interface', tags: ['Robotics'], year: '', selected: true },
