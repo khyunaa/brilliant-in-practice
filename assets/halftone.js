@@ -1,7 +1,7 @@
 /* Interactive RGB-halftone "planet" gradient.
    One shared WebGL renderer draws every visible <canvas class="ht"> (copied over with drawImage),
    so the page never holds more than one GL context.
-   Kinds (data-ht): horizon · planet · ring · halo
+   Kinds (data-ht): horizon · planet · ring · halo · portal. data-smooth draws the same gradient as a soft glow, without the dots (the hero portal).
    Interaction: cursor pulls the planet rim toward it, the cursor trail swells the dots,
    a click sends a ripple, scrolling lifts the horizon / opens the portal, and the field drifts like an aurora. */
 window.HTF = (() => {
@@ -19,7 +19,7 @@ precision highp float;
 precision mediump float;
 #endif
 uniform vec2 uRes;
-uniform float uTime, uDpr, uCell, uBand, uWarp, uOn, uPullR, uPull, uStars, uGlow, uGlowK;
+uniform float uTime, uDpr, uCell, uBand, uWarp, uOn, uPullR, uPull, uStars, uGlow, uGlowK, uSmooth;
 uniform vec3 uPlanet;
 uniform vec2 uMouse;
 uniform vec3 uTrail[12];
@@ -97,6 +97,15 @@ float dots(vec2 p, float ang, vec3 sel, float rp, float tr){
 void main(){
   vec2 p = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y);
   float rp = ripple(p), tr = trail(p);
+  if (uSmooth > .5) {
+    // the same colour field without the dot screen: a soft glowing ring (cursor trail and ripples brighten it)
+    vec3 g = field(p, rp) * (1. + tr * .35 + rp * .25);
+    g += (hash(p + fract(uTime)) - .5) * (1.5 / 255.);   // dither against banding
+    g = clamp(g, 0., 1.);
+    float ga = max(g.r, max(g.g, g.b));
+    gl_FragColor = vec4(g * .94, ga * .94);
+    return;
+  }
   vec3 col = vec3(
     dots(p, .2618, vec3(1., 0., 0.), rp, tr),
     dots(p, .7854, vec3(0., 1., 0.), rp, tr),
@@ -139,7 +148,7 @@ void main(){
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   const aLoc = gl.getAttribLocation(prog, 'a'); gl.enableVertexAttribArray(aLoc); gl.vertexAttribPointer(aLoc, 2, gl.FLOAT, false, 0, 0);
   const U = {};
-  ['uRes', 'uTime', 'uDpr', 'uCell', 'uBand', 'uWarp', 'uOn', 'uPullR', 'uPull', 'uStars', 'uGlow', 'uGlowK', 'uPlanet', 'uMouse', 'uTrail', 'uRip'].forEach(n => { U[n] = gl.getUniformLocation(prog, n); });
+  ['uRes', 'uTime', 'uDpr', 'uCell', 'uBand', 'uWarp', 'uOn', 'uPullR', 'uPull', 'uStars', 'uGlow', 'uGlowK', 'uSmooth', 'uPlanet', 'uMouse', 'uTrail', 'uRip'].forEach(n => { U[n] = gl.getUniformLocation(prog, n); });
   gl.clearColor(0, 0, 0, 0);
 
   const T0 = performance.now();
@@ -200,7 +209,9 @@ void main(){
     gl.uniform2f(U.uRes, W, H); gl.uniform1f(U.uTime, RM ? 0 : t); gl.uniform1f(U.uDpr, dpr);
     gl.uniform1f(U.uCell, 6 * dpr); gl.uniform1f(U.uBand, g.band); gl.uniform1f(U.uWarp, g.warp);
     gl.uniform1f(U.uOn, f.on); gl.uniform1f(U.uPullR, g.pullR); gl.uniform1f(U.uPull, g.pull);
-    gl.uniform1f(U.uStars, g.stars); gl.uniform1f(U.uGlow, g.glow); gl.uniform1f(U.uGlowK, g.gk || 4.2);
+    const smooth = 'smooth' in f.cv.dataset;
+    gl.uniform1f(U.uSmooth, smooth ? 1 : 0);
+    gl.uniform1f(U.uStars, smooth ? 0 : g.stars); gl.uniform1f(U.uGlow, g.glow); gl.uniform1f(U.uGlowK, g.gk || 4.2);
     gl.uniform3f(U.uPlanet, g.cx, g.cy, g.R); gl.uniform2f(U.uMouse, f.mouse[0], f.mouse[1]);
     trailBuf.fill(0);
     f.trail = f.trail.filter(p => t - p[2] < 1.8);
