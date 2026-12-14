@@ -164,7 +164,6 @@
 .gpanel .cn{position:absolute;width:6px;height:6px;background:var(--ink)}
 .gpanel .cn:nth-of-type(1){left:-1px;top:-1px}.gpanel .cn:nth-of-type(2){right:-1px;top:-1px}.gpanel .cn:nth-of-type(3){left:-1px;bottom:-1px}.gpanel .cn:nth-of-type(4){right:-1px;bottom:-1px}
 .gpanel .cap{position:absolute;left:50%;top:50%;translate:-50% -50%;width:60.6%}
-.gpanel .cap{box-shadow:inset 0 0 0 1px var(--line)}  /* no ring behind it any more (12.15): a thin outline keeps the capsule readable on black */
 .gcount{position:absolute;left:20px;bottom:14px;font-size:14px;color:var(--muted)}
 @media(max-width:900px){.gwrap{grid-template-columns:1fr}.gpanel{aspect-ratio:1}.gpanel .cap{width:72%}}
 
@@ -203,7 +202,12 @@
 /* practice */
 
 /* interview teaser */
-.cap{position:relative;width:min(400px,100%);aspect-ratio:1;border-radius:50%;background:#000;touch-action:none;user-select:none;-webkit-user-select:none}
+.cap{position:relative;width:min(400px,100%);aspect-ratio:1;border-radius:50%;touch-action:none;user-select:none;-webkit-user-select:none;
+  /* light glass (12.15): a translucent sheet with a soft highlight top-left, a rim that fades downward and a little depth, so the capsule
+     separates from the black background while the black balls stay readable */
+  background:radial-gradient(120% 120% at 30% 18%,rgb(255 255 255 / .10),rgb(255 255 255 / .035) 45%,rgb(255 255 255 / .015) 75%);
+  -webkit-backdrop-filter:blur(14px) saturate(140%);backdrop-filter:blur(14px) saturate(140%);
+  box-shadow:inset 0 1px 0 rgb(255 255 255 / .16),inset 0 0 0 1px rgb(255 255 255 / .08),inset 0 -18px 40px rgb(0 0 0 / .35),0 24px 60px rgb(0 0 0 / .45)}
 .ball{position:absolute;left:0;top:0;width:var(--bd);height:var(--bd);border-radius:50%;display:grid;place-items:center;background:var(--bg);color:var(--ink);font-size:13px;font-weight:800;letter-spacing:.02em;cursor:grab;will-change:transform;transition:background .3s,color .3s,box-shadow .3s}
 .ball:hover{box-shadow:0 0 0 2px var(--accent)}
 .ball.seen{box-shadow:inset 0 0 0 2px rgb(255 255 255 / .6)}
@@ -325,10 +329,10 @@
 .ivt{display:grid;gap:16px;align-content:center;transition:opacity .45s var(--ease),transform .45s var(--ease)}
 .ivt.swap{opacity:0;transform:translateY(14px)}
 .ivt .meta{font-size:14px;font-weight:700;color:var(--accent);letter-spacing:.02em}
-.ivt h3{display:flex;align-items:baseline;gap:12px;font-size:var(--f-t);font-weight:800}
-.ivt h3 span{font-size:18px;font-weight:500;color:var(--muted)}
-.ivt .q{font-size:18px;font-weight:700}
-.ivt .a{display:grid;gap:12px;color:rgba(255,255,255,.84);font-size:16px;line-height:1.75}
+.ivt h3{display:flex;align-items:baseline;gap:12px;font-size:calc(var(--f-t) - 2px);font-weight:800}  /* 12.15: title → answer 2px smaller */
+.ivt h3 span{font-size:16px;font-weight:500;color:var(--muted)}
+.ivt .q{font-size:16px;font-weight:700}
+.ivt .a{display:grid;gap:12px;color:rgba(255,255,255,.84);font-size:14px;line-height:1.75}
 .ivt .empty{color:var(--muted)}
 .ivt .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
 @media(max-width:900px){.ivp{grid-template-columns:1fr}}
@@ -492,7 +496,7 @@ body.writing .hd,body.writing .ft{display:none}
 .symwrap .ht-halo{width:280%;aspect-ratio:1;left:50%;top:50%;translate:-50% -50%}
 .ivc,.ivp,.ctc{position:relative;overflow:hidden;isolation:isolate}
 .no-gl .ht{display:none}
-.no-gl .fband{background:radial-gradient(120% 140% at 50% 140%,rgb(31 83 193 / .55),rgb(240 226 213 / .3) 45%,rgb(216 97 49 / .3) 58%,transparent 72%)}
+.no-gl .fband{background:radial-gradient(120% 140% at 50% 140%,rgb(31 83 193 / .28),rgb(240 226 213 / .15) 45%,rgb(216 97 49 / .15) 58%,transparent 72%)}
 
 .no-gl .ahero .fx{background:radial-gradient(120% 60% at 50% 115%,rgb(31 83 193 / .55),rgb(240 226 213 / .35) 45%,rgb(216 97 49 / .3) 58%,transparent 72%)}
 .no-gl .hero .fx{background:radial-gradient(circle at 50% 52%,transparent 0 46%,rgb(13 31 84 / .7) 52%,rgb(33 84 204 / .9) 57%,rgb(69 163 230 / .9) 60%,rgb(247 230 214 / .9) 63%,rgb(237 92 51 / .85) 65%,transparent 69%)}
@@ -506,4 +510,4 @@ body.writing .hd,body.writing .ft{display:none}
 .dt-cover img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:var(--rc)}
 .media img{display:block;width:100%;border-radius:var(--rc)}
 /* footer horizon: the smooth gradient's faint outer glow fades out before the band's top edge */
-.fband .ht{-webkit-mask-image:linear-gradient(to bottom,transparent,#000 40%);mask-image:linear-gradient(to bottom,transparent,#000 40%)}
+.fband .ht{opacity:.5;-webkit-mask-image:linear-gradient(to bottom,transparent,#000 40%);mask-image:linear-gradient(to bottom,transparent,#000 40%)}
