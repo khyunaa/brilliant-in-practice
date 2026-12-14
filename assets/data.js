@@ -10,10 +10,10 @@ window.BIP = (() => {
   const works = [
     { name: 'BOLT', cat: 'product', line: 'An autonomous mobile veterinary robot system for large-animal care', tags: ['Robotics', 'Team'], year: '', selected: true },
     { name: 'AXIIS', cat: 'product', line: 'A remote collaboration robot with a VR control interface', tags: ['Robotics'], year: '', selected: true },
-    { name: 'toky', cat: 'uxui', line: 'A match-prediction service for the annual Korea–Yonsei games', tags: ['Team'], year: '2023–2025', selected: true, thumb: 'toky.jpg' },
-    { name: 'Bisaek', cat: 'uxui', line: 'A web exhibition on the beauty of Goryeo celadon', tags: ['Web', 'Solo'], year: '', selected: true },
+    { name: 'TOKY', cat: 'uxui', line: 'A match-prediction service for the annual Korea–Yonsei games', tags: ['Team'], year: '2023–2025', selected: true, thumb: 'toky.jpg',
+      links: [['Instagram', 'https://www.instagram.com/official.toky/']] },
     { name: 'flAsk', cat: 'uxui', line: 'A community app for SKY university students', tags: [], year: '', thumb: 'flask.jpg' },
-    { name: 'Gangnam Unni price display', cat: 'research', line: 'Price display analysis and UI fixes for a cosmetic-procedure platform', tags: [], year: '' }
+    { name: 'Repicka', cat: 'uxui', line: 'A second-hand marketplace for buying and renting Korea University replica jerseys', tags: ['Team'], year: '2025' }
   ].map((w, i) => ({ ...w, id: pad(i + 1), timeline: '', team: '', role: '', tools: '',
     x: [22, 70, 34, 80, 18, 60][i] + '%', y: [86, 20, 70, 90, 30, 78][i] + '%' }));
   const meta = w => [CAT[w.cat], w.year, ...w.tags].filter(Boolean).join(' · ');
@@ -64,7 +64,7 @@ window.BIP = (() => {
     { org: 'Design School Student Council, KU (33rd)', role: 'President, Emergency Committee Chair', s: [2022, 9], e: [2023, 12], cat: 'gov',
       links: [['ig', 'https://www.instagram.com/koreauniv_artndesign/']] },
     { org: 'DevKor · KU Software Development Society', role: 'UX/UI Designer, Vice President', s: [2022, 9], e: [2026, 2], cat: 'club', home: true,
-      desc: 'Guided product direction across developers, planners, and designers.', rel: [['toky', '#project-03'], ['repicka', '']],
+      desc: 'Guided product direction across developers, planners, and designers.', rel: [['TOKY', '#project-03'], ['Repicka', '#project-05']],
       links: [['web', 'https://devkor.club/', 'devkor'], ['ig', 'https://www.instagram.com/devkor.ku/']] },
     { org: 'Design Innovation Center, KU', role: 'Student Intern — KU brand UI', s: [2022, 12], e: [2023, 3], cat: 'work', home: true,
       links: [['web', 'https://give.korea.ac.kr/give/802/subview.do', 'ku']] },

@@ -311,11 +311,11 @@ hero.addEventListener('pointerleave', () => { hero.style.setProperty('--px', 0);
 
 /* what I do — field rows with automatic counts */
 const FIELD_LINE = { product: 'Designing tangible systems, from robots to hardware.', uxui: 'Finding where people get stuck in apps and on the web — and fixing it.', research: 'Reframing problems through interviews and analysis.' };
-$('#prows').innerHTML = D.CAT_ORDER.map(c => { const n = D.works.filter(w => w.cat === c).length; return `<a class="prow dash-b rv" href="#work" data-filter="${c}"><b>${D.CAT[c]}</b><span class="pd">${FIELD_LINE[c]}</span><span class="pcount">${n} project${n === 1 ? '' : 's'} →</span><span class="sq" aria-hidden="true"><span class="st">${STAR}</span></span></a>`; }).join('');
+$('#prows').innerHTML = D.CAT_ORDER.map(c => { const n = D.works.filter(w => w.cat === c).length; return `<a class="prow dash-b rv" href="#work" data-filter="${c}"><b>${D.CAT[c]}</b><span class="pd">${FIELD_LINE[c]}</span>${n ? `<span class="pcount">${n} project${n === 1 ? '' : 's'} →</span>` : ''}<span class="sq" aria-hidden="true"><span class="st">${STAR}</span></span></a>`; }).join('');
 
 /* selected work — every project as a row of cards that keeps looping (pauses on hover/focus) */
 const wTrack = $('#wtrack');
-const wImg = w => w.thumb ? `<div class="ph has" style="--x:${w.x};--y:${w.y}"><img src="assets/works/${w.thumb}?v=202612142100" alt="" width="688" height="480" loading="lazy" decoding="async"></div>` : ph(w, 'IMAGE');
+const wImg = w => w.thumb ? `<div class="ph has" style="--x:${w.x};--y:${w.y}"><img src="assets/works/${w.thumb}?v=202612142300" alt="" width="688" height="480" loading="lazy" decoding="async"></div>` : ph(w, 'IMAGE');
 const wCard = (w, dup) => `<a class="wc" href="#project-${w.id}"${dup ? ' aria-hidden="true" tabindex="-1"' : ''}>${wImg(w)}<div><h3>${w.name}</h3><p class="ln">${esc(w.line)}</p><p>${D.meta(w)}</p></div></a>`;
 let wReps = 0;
 function buildMarquee() {
@@ -385,8 +385,10 @@ const noteRow = n => `<a class="nr" href="#note-${n.id}"><span class="ty">${n.ty
 
 /* ================= WORK ================= */
 let workFilter = 'all';
-const wcats = [['all', 'All'], ...D.CAT_ORDER.map(c => [c, D.CAT[c]])];
+const wcats = [['all', 'All'], ...D.CAT_ORDER.filter(c => D.works.some(w => w.cat === c)).map(c => [c, D.CAT[c]])];
 $('#wTabs').innerHTML = wcats.map(([k, l]) => `<button class="tab" role="tab" data-f="${k}" aria-selected="false">${l}<small>${k === 'all' ? D.works.length : D.works.filter(w => w.cat === k).length}</small></button>`).join('');
+/* a field with no projects yet: footer link hidden, other links open All */
+$$('[data-filter]').forEach(a => { const f = a.dataset.filter; if (f === 'all' || D.works.some(w => w.cat === f)) return; const li = a.closest('.tree li'); if (li) li.remove(); else a.dataset.filter = 'all'; });
 $('#wGrid').innerHTML = D.works.map(w => `<a class="wc rv" href="#project-${w.id}" data-cat="${w.cat}">${wImg(w)}<div><h3>${w.name}</h3><p class="ln">${esc(w.line)}</p><p>${D.meta(w)}</p></div></a>`).join('');
 function applyWork(anim) {
   $$('#wTabs .tab').forEach(t => t.setAttribute('aria-selected', String(t.dataset.f === workFilter)));
@@ -415,7 +417,7 @@ function renderProject(id) {
     <p class="lead rv d1">${esc(w.line)}</p>
     <dl class="facts rv d2"><div><dt>Timeline</dt><dd>${dash(w.timeline || w.year)}</dd></div><div><dt>Team</dt><dd>${dash(w.team)}</dd></div><div><dt>My role</dt><dd>${dash(w.role)}</dd></div><div><dt>Tools</dt><dd>${dash(w.tools)}</dd></div></dl>
     <div class="did rv d2"><b>What I did</b><ul><li>Start each line with a verb — e.g. Ran and synthesized user interviews</li><li>e.g. Designed the key screens and flows</li><li>e.g. Shaped the presentation story and scenarios</li></ul></div>
-    <div class="acts rv d2"><button class="btn w" data-soon>Live site <span aria-hidden="true">↗</span></button><button class="btn d" data-soon>Prototype <span aria-hidden="true">↗</span></button></div>
+    <div class="acts rv d2">${(w.links || []).length ? w.links.map(([l, u]) => `<a class="btn w" href="${u}" target="_blank" rel="noopener noreferrer">${esc(l)} <span aria-hidden="true">↗</span></a>`).join('') : `<button class="btn w" data-soon>Live site <span aria-hidden="true">↗</span></button><button class="btn d" data-soon>Prototype <span aria-hidden="true">↗</span></button>`}</div>
   </div>
   <div class="wrap">
     <div class="rv">${ph(w, 'COVER — IMAGE OR VIDEO, 16:9', w.id, 'cover')}</div>
