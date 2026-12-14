@@ -486,7 +486,7 @@ $('#tlFull').addEventListener('click', e => {
 /* ================= NOTES ================= */
 const nf = D.notes[0];
 $('#nFeat').href = '#note-' + nf.id;
-$('#nFeat').innerHTML = `<canvas class="ht" data-ht="planet" aria-hidden="true"></canvas><div class="txt"><h3 class="t-h">${esc(nf.title)}</h3><p>${esc(nf.sum)}</p><span class="meta">${nf.type} · ${nf.topic} · ${nf.when} · ${nf.min} min read</span></div>${ph(nf, 'IMAGE (OPTIONAL)')}`;
+$('#nFeat').innerHTML = `<canvas class="ht" data-ht="planet" aria-hidden="true"></canvas><div class="txt"><h3 class="t-h">${esc(nf.title)}</h3><p>${esc(nf.sum)}</p><span class="meta">${nf.type} · ${nf.topic} · ${nf.when} · ${nf.min} min read</span></div>${ph(nf)}`;
 let nType = 'All', nTopicV = '';
 $('#nTabs').innerHTML = ['All', ...D.TYPES].map(t => `<button class="tab" role="tab" data-t="${t}" aria-selected="false">${t}${t === 'All' ? `<small>${D.notes.length}</small>` : ''}</button>`).join('');
 $('#nTopic').insertAdjacentHTML('beforeend', D.topics.map(t => `<option value="${t}">Topic: ${t}</option>`).join(''));
