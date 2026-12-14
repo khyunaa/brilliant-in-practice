@@ -511,3 +511,7 @@ body.writing .hd,body.writing .ft{display:none}
 .media img{display:block;width:100%;border-radius:var(--rc)}
 /* footer horizon: the smooth gradient's faint outer glow fades out before the band's top edge */
 .fband .ht{opacity:.5;-webkit-mask-image:linear-gradient(to bottom,transparent,#000 40%);mask-image:linear-gradient(to bottom,transparent,#000 40%)}
+/* 12.15: the footer glow spreads into the black instead of sitting on it as a band — the canvas overhangs the strip (so the blur has no
+   hard edges), is blurred, glows wider (data-glow) and fades in over most of the strip's height */
+.fband .ht{inset:-90px -90px -40px;width:calc(100% + 180px);height:calc(100% + 130px);filter:blur(30px);
+  -webkit-mask-image:linear-gradient(to bottom,transparent 18%,#000 80%);mask-image:linear-gradient(to bottom,transparent 18%,#000 80%)}
