@@ -10,9 +10,9 @@ window.BIP = (() => {
   const works = [
     { name: 'BOLT', cat: 'product', line: 'An autonomous mobile veterinary robot system for large-animal care', tags: ['Robotics', 'Team'], year: '', selected: true },
     { name: 'AXIIS', cat: 'product', line: 'A remote collaboration robot with a VR control interface', tags: ['Robotics'], year: '', selected: true },
-    { name: 'toky', cat: 'uxui', line: 'A match-prediction service for the annual Korea–Yonsei games', tags: ['Team'], year: '2023–2025', selected: true },
+    { name: 'toky', cat: 'uxui', line: 'A match-prediction service for the annual Korea–Yonsei games', tags: ['Team'], year: '2023–2025', selected: true, thumb: 'toky.jpg' },
     { name: 'Bisaek', cat: 'uxui', line: 'A web exhibition on the beauty of Goryeo celadon', tags: ['Web', 'Solo'], year: '', selected: true },
-    { name: 'flAsk', cat: 'uxui', line: 'A community app for SKY university students', tags: [], year: '' },
+    { name: 'flAsk', cat: 'uxui', line: 'A community app for SKY university students', tags: [], year: '', thumb: 'flask.jpg' },
     { name: 'Gangnam Unni price display', cat: 'research', line: 'Price display analysis and UI fixes for a cosmetic-procedure platform', tags: [], year: '' }
   ].map((w, i) => ({ ...w, id: pad(i + 1), timeline: '', team: '', role: '', tools: '',
     x: [22, 70, 34, 80, 18, 60][i] + '%', y: [86, 20, 70, 90, 30, 78][i] + '%' }));
