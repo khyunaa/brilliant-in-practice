@@ -83,8 +83,7 @@ window.BIP_CASES = {
             ['axiis/s-alert.jpg', '1 — A hazard alert in the hangar, with the zone and the robot that found it.'],
             ['axiis/s-match.jpg', '2 — Asking for an expert; AI recommends one and shares what has been found so far.'],
             ['axiis/s-vr.jpg', '3 — The VR interface: switch between View, Sync and Work to look, talk and act in one place.'],
-            ['axiis/s-dash.jpg', '4 — The dashboard keeps the record, risk summary and follow-ups after the job.']] },
-          { t: 'ins', k: 'POINT', q: 'A remote job isn’t one connection — it’s a flow from spotting the problem to handing over the record.' }
+            ['axiis/s-dash.jpg', '4 — The dashboard keeps the record, risk summary and follow-ups after the job.']] }
         ] }
     ]
   },
