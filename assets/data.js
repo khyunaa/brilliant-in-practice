@@ -14,7 +14,7 @@ window.BIP = (() => {
     { name: 'TOKY', cat: 'uxui', line: 'A match-prediction service for the annual Korea–Yonsei games', tags: ['Team'], year: '2023–2025', selected: true, thumb: 'toky.jpg',
       links: [['Instagram', 'https://www.instagram.com/official.toky/']] },
     { name: 'flAsk', cat: 'uxui', line: 'A community app for SKY university students', tags: [], year: '', thumb: 'flask.jpg' },
-    { name: 'Repicka', cat: 'uxui', line: 'A second-hand marketplace for buying and renting Korea University replica jerseys', tags: ['Team'], year: '2025' },
+    { name: 'Repicka', cat: 'uxui', line: 'A second-hand marketplace for buying and renting Korea University replica jerseys', tags: ['Team'], year: '2025', thumb: 'repicka.jpg' },
     /* 12.15 — Prometheus AI club team projects, kept at the end of the list. mini → a MINI PROJECT chip on the thumbnail.
        band: false keeps Nikeypoint and Foodragon out of the Home band; Seongjae’s Sushi is in it. */
     { name: 'Nikeypoint', cat: 'uxui', line: 'A running-form analysis service built on ground-truth data', tags: ['AI', 'Team'], year: '2025', thumb: 'nikeypoint.jpg', mini: true, band: false },

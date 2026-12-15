@@ -252,6 +252,71 @@ window.BIP_CASES = {
     ]
   },
 
+  /* 12.15 — from the team's 'repicka' Figma file: final screens (the '목업용' mock-up frames, the latest
+     PICK · chat sections) and the launch posters, not the QA screenshots or reference captures. */
+  Repicka: {
+    about: 'Repicka is a marketplace where Korea University students rent or buy replica jerseys from each other — for the Ipselenti festival, the Korea–Yonsei games and every match in between. A listing can show a rental fee, a deposit and a sale price; a PICK in the chat settles the dates, the place and the price, and the app follows the deal through to a review.',
+    team: 'DevKor', role: 'Product Designer',
+    did: [
+      'Designed the core flows — listing, search, product pages, chat and PICK — for renting and selling replica jerseys.',
+      'Shaped PICK, a card in the chat that holds the dates, places and price, so a deal is agreed in one place.',
+      'Built the dark, orange-accented UI kit and made the launch posters and banners.'
+    ],
+    cover: 'repicka/cover.jpg', coverAlt: 'Repicka launch poster: the home feed and a jersey listing on two phones, with the line “From Ipselenti to the Korea–Yonsei games, rent your replica at Repicka”',
+    glance: {
+      problem: 'A replica jersey matters for a few big days a year, and there was no easy way to borrow one from another student.',
+      solution: 'A student marketplace to rent or buy replicas, with PICK to agree the dates, place and price inside the chat.',
+      outcome: 'An app with listing, search, chat, PICK, trade-day reminders, reviews and reports, launched in 2025.'
+    },
+    cs: [
+      { key: 'idea', label: 'Idea', title: 'A replica for the days that matter',
+        intro: 'At Korea University, replica jerseys come out for a few big days — the Ipselenti festival and the Korea–Yonsei games. Repicka lets students rent one for the day, or buy one, from each other.',
+        blocks: [
+          { t: 'cards', items: [
+            ['RENT', 'Rent it for the day', 'A listing can show a daily rental fee and a deposit.'],
+            ['SELL', 'Or sell it on', 'The same listing can carry a sale price too — rent, sell, or both.'],
+            ['TRUST', 'Students only', 'A school-verification badge shows who you are dealing with.']] }
+        ] },
+      { key: 'find', label: 'Find', title: 'Built around jerseys, not general goods',
+        intro: 'Home leads with curated banners and sports — football, baseball, basketball, rugby, ice hockey, vintage. Search filters follow what matters when choosing a jersey: rent or buy, sport, size, colour, price, condition and how to trade, plus the dates you need it.',
+        blocks: [
+          { t: 'img', fit: 'phone n3', imgs: [
+            ['repicka/home.webp', 'Home: a curated banner, sports and the newest listings.'],
+            ['repicka/search.webp', 'Search with filters, sorting and the dates you need it.'],
+            ['repicka/detail.webp', 'A listing: rental fee and deposit, then chat or pick the dates.']] }
+        ] },
+      { key: 'list', label: 'List', title: 'Listing a jersey, one choice at a time',
+        intro: 'Putting a jersey up is split into short steps, one decision per screen. Leaving halfway warns first that the progress won’t be saved.',
+        blocks: [
+          { t: 'steps', items: [
+            ['What and how', 'Rent, sell or both; then the kind of jersey — football, basketball, baseball, hockey, a varsity jacket or custom-made.'],
+            ['Tags and trade', 'Size and colour as tags; meet in person, send it by post, or offer both.'],
+            ['Photos and price', 'Up to six photos, a title and a description; a rental fee, deposit and sale price, each under ₩1,000,000.']] }
+        ] },
+      { key: 'pick', label: 'PICK', title: 'PICK: settling the deal inside the chat',
+        intro: 'Renting means agreeing on dates, places and money. Instead of scattering that across messages, a PICK gathers it into one card that lives in the chat.',
+        blocks: [
+          { t: 'steps', items: [
+            ['Create', 'From a listing, set the dates, where to hand it over and return it, or a shipping date — and suggest a price if haggling is allowed.'],
+            ['Send', 'The PICK arrives in the chat as a card both people can open.'],
+            ['Accept or edit', 'The other person checks the period, places and total, then accepts, declines or edits it.'],
+            ['Trade and review', 'On the day, the app reminds both people of the deal; afterwards, each can leave a review.']] },
+          { t: 'img', fit: 'phone n3', imgs: [
+            ['repicka/pick-create.webp', 'Creating a PICK: places, dates and a suggested price.'],
+            ['repicka/chat.webp', 'The PICK arrives in the chat as a card.'],
+            ['repicka/pick-accept.webp', 'Checking the request, then accepting or declining it.']] },
+          { t: 'cards', items: [
+            ['PRIVACY', 'No address in the form', 'For delivery, a PICK doesn’t ask for a name, phone number or address. Before a deal is confirmed, a note asks people to share them in the chat.'],
+            ['CARE', 'Leaving mid-rental', 'Leaving a chat while a rental is still running shows a warning first.']] }
+        ] },
+      { key: 'launch', label: 'Launch', title: '“From Ipselenti to the Korea–Yonsei games”',
+        intro: 'For the launch, the posters and banners carried one line: from Ipselenti to the Korea–Yonsei games, rent your replica at Repicka. The orange asterisk logo, soft 3D clothing objects and the app’s own screens set the dark, orange-accented look.',
+        blocks: [
+          { t: 'img', fit: 'narrow', imgs: [['repicka/poster.jpg', 'A launch poster.']] }
+        ] }
+    ]
+  },
+
   /* 12.15 — three Prometheus (intercollegiate AI club) projects, from each team's Figma file.
      Content follows the final demo-day panel (export page) and the final UI, not the references or early screens. */
   Nikeypoint: {
@@ -304,9 +369,7 @@ window.BIP_CASES = {
           { t: 'cards', items: [
             ['01', 'Against expert runs', 'Values are read against a normal range from expert videos — for example, 0.05 above the pro range for overstride.'],
             ['02', 'See the moment', 'An overlay shows the moments that were normal and the ones that weren’t, for each measure.'],
-            ['03', 'Advice in plain words', 'For overstride: land under your body, shorten your stride by 5–10%, raise your cadence a little, and try running on the spot.']] },
-          { t: 'img', fit: 'phone', imgs: [
-            ['nikeypoint/result.webp', 'The results: the clip, three measures against the normal range, and the feedback.']] }
+            ['03', 'Advice in plain words', 'For overstride: land under your body, shorten your stride by 5–10%, raise your cadence a little, and try running on the spot.']] }
         ] }
     ]
   },
