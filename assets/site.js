@@ -305,15 +305,16 @@ $('#prows').innerHTML = D.CAT_ORDER.map(c => { const n = D.works.filter(w => w.c
 
 /* selected work — every project as a row of cards that keeps looping (pauses on hover/focus) */
 const wTrack = $('#wtrack');
-const wImg = w => w.thumb ? `<div class="ph has" style="--x:${w.x};--y:${w.y}"><img src="assets/works/${w.thumb}?v=202612151750" alt="" width="688" height="480" loading="lazy" decoding="async"></div>` : ph(w);
+const wImg = w => w.thumb ? `<div class="ph has" style="--x:${w.x};--y:${w.y}"><img src="assets/works/${w.thumb}?v=202612151900" alt="" width="688" height="480" loading="lazy" decoding="async"></div>` : ph(w);
 const wCard = (w, dup) => `<a class="wc" href="#project-${w.id}"${dup ? ' aria-hidden="true" tabindex="-1"' : ''}>${wImg(w)}<div><h3>${w.name}</h3><p class="ln">${esc(w.line)}</p><p>${D.meta(w)}</p></div></a>`;
 let wReps = 0;
 function buildMarquee() {
   const step = Math.min(320, Math.max(240, innerWidth * .22)) + 24;
-  const reps = Math.max(1, Math.ceil((innerWidth + step) / (step * D.works.length)));
+  const band = D.works.filter(w => w.band !== false);  /* 12.15: band: false keeps a work on the Work page only */
+  const reps = Math.max(1, Math.ceil((innerWidth + step) / (step * band.length)));
   if (reps === wReps) return; wReps = reps;
-  const set = Array.from({ length: reps }, () => D.works).flat();
-  wTrack.innerHTML = set.map((w, i) => wCard(w, i >= D.works.length)).join('') + set.map(w => wCard(w, true)).join('');
+  const set = Array.from({ length: reps }, () => band).flat();
+  wTrack.innerHTML = set.map((w, i) => wCard(w, i >= band.length)).join('') + set.map(w => wCard(w, true)).join('');
   wTrack.style.setProperty('--dur', (set.length * 6) + 's');
 }
 buildMarquee();
@@ -400,14 +401,14 @@ function renderProject(id) {
   const facts = [['Timeline', w.timeline], ['Team', w.team], ['My role', w.role], ['Tools', w.tools]].filter(f => f[1]);
   const did = w.did || [], links = w.links || [], secs = (w.cs || []).filter(c => c.title);
   const gl = w.glance ? [['PROBLEM', w.glance.problem], ['SOLUTION', w.glance.solution], ['OUTCOME', w.glance.outcome]].filter(g => g[1]) : [];
-  const V = '?v=202612151750';
+  const V = '?v=202612151900';
   const img = (f, cap, alt) => `<figure><img src="assets/works/${f}${V}" alt="${esc(alt || cap || '')}" loading="lazy" decoding="async">${cap ? `<figcaption>${esc(cap)}</figcaption>` : ''}</figure>`;
   const head = b => b.head ? `<p class="bh">${esc(b.head)}</p>` : '';
   const arrow = '<span class="ar" aria-hidden="true">→</span>';
   const BL = {
     chain: b => `<ol class="chain">${b.items.map(([kk, t], i) => `<li${i === b.items.length - 1 ? ' class="on"' : ''}><b>${esc(kk)}</b><p>${esc(t)}</p></li>`).join('')}</ol>`,
     cards: b => `${head(b)}<div class="cards c${b.cols || 3}">${b.items.map(([kk, t, p]) => `<div>${kk ? `<i>${esc(kk)}</i>` : ''}<h3>${esc(t)}</h3>${p ? `<p>${esc(p)}</p>` : ''}</div>`).join('')}</div>`,
-    steps: b => `${head(b)}<ol class="steps${b.items.length === 3 ? ' three' : ''}">${b.items.map(([t, p, tag], i) => `<li><i>${pad(i + 1)}${tag ? `<em>${esc(tag)}</em>` : ''}</i><b>${esc(t)}</b><p>${esc(p)}</p></li>`).join('')}</ol>`,
+    steps: b => `${head(b)}<ol class="steps${b.items.length === 3 ? ' three' : b.items.length === 5 ? ' five' : ''}">${b.items.map(([t, p, tag], i) => `<li><i>${pad(i + 1)}${tag ? `<em>${esc(tag)}</em>` : ''}</i><b>${esc(t)}</b><p>${esc(p)}</p></li>`).join('')}</ol>`,
     ins: b => `<div class="ins"><b>${esc(b.k || 'KEY INSIGHT')}</b><blockquote>${esc(b.q)}</blockquote>${b.s ? `<small>${esc(b.s)}</small>` : ''}</div>`,
     stats: b => `${head(b)}<div class="stats">${b.items.map(([v, l]) => `<div><strong>${esc(v)}</strong><span>${esc(l)}</span></div>`).join('')}</div>`,
     compare: b => `${head(b)}<div class="cmp2">${b.items.map(c => `<div${c.on ? ' class="on"' : ''}><small>${esc(c.k)}</small><h3>${esc(c.title)}</h3>${c.flow ? `<p class="fl">${c.flow.map(x => `<span>${esc(x)}</span>`).join(arrow)}</p>` : ''}<ul>${c.pts.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>`).join(`<span class="ar big" aria-hidden="true">→</span>`)}</div>`,

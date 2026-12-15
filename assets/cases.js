@@ -10,7 +10,7 @@
    table   cls, head [...], rows [[...]], hi (row index)
    trade   nodes [[name, sub] ×3], links [[left→centre, back], [right→centre, back]]
    flow    items [...]
-   img     fit (phone | narrow | — ), cols, head, imgs [[file, caption]]
+   img     fit (phone | phone n3 | phone n4 | narrow | — ), cols, head, imgs [[file, caption]]
    track   head, items [[title, sub, done]]
    icons   rows [{ k, items: [[file, label]] }]
    qmenu   fixed, items [[file, label, note]]
@@ -248,6 +248,208 @@ window.BIP_CASES = {
           { t: 'cards', cols: 2, items: [
             ['01', 'Every behaviour is an event', 'From install to return, each step has an event name and a measure.'],
             ['02', 'The key action is a first post or comment', 'Writing in the main board says more about activation than views or likes.']] }
+        ] }
+    ]
+  },
+
+  /* 12.15 — three Prometheus (intercollegiate AI club) projects, from each team's Figma file.
+     Content follows the final demo-day panel (export page) and the final UI, not the references or early screens. */
+  Nikeypoint: {
+    about: 'Nikeypoint began with a familiar story: people start running to get healthier, then end up with sore knees because of how they run. You film a short clip of yourself running; the app reads your form, measures three things that describe a stride, compares them with ground truth built from expert runs, and tells you in plain words what to change.',
+    team: 'Prometheus AI club · five members', role: 'UX/UI Designer',
+    did: [
+      'Designed the app end to end — onboarding, video upload, analysis and results.',
+      'Turned the filming rules into a four-step guide before upload: 5–10 seconds, side view, one runner, running only, whole body.',
+      'Designed the results: each measure on a bar against the normal range, feedback in plain words, and a button back to that moment in the video.'
+    ],
+    cover: 'nikeypoint/cover.jpg', coverAlt: 'Five Nikeypoint screens: a filming guide, video upload, the start screen, results and a measure check',
+    glance: {
+      problem: 'People start running to get healthy, then hurt their knees through poor form — and nothing tells them what is wrong.',
+      solution: 'Upload a short side-view clip; the app measures three running metrics and gives feedback grounded in expert runs.',
+      outcome: 'One flow from video to feedback: pose analysis, three measures with overlays, and advice in plain words.'
+    },
+    cs: [
+      { key: 'service', label: 'Service', title: 'From a short clip to feedback',
+        intro: 'Nikeypoint came from a real experience: starting to run to get healthier, then feeling your knees ache because of how you run. The aim was to give runners feedback on their form, so running stays fun and lasts. The service works in four steps.',
+        blocks: [
+          { t: 'steps', items: [
+            ['Read the video', 'You film yourself running and upload the clip. Mediapipe reads your running form from it.', 'Mediapipe'],
+            ['Calculate three measures', 'From the key points Mediapipe finds, set formulas calculate overstride, vertical bounce and trunk lean.', 'Formulas'],
+            ['Compare with ground truth', 'Your values are compared with ground truth built from expert videos, and an LLM gives feedback on your form.', 'LLM'],
+            ['Show it on the video', 'For overstride and vertical bounce, the feedback is drawn on the video so you can see it.', 'Overlay']] }
+        ] },
+      { key: 'measures', label: 'Measures', title: 'Three numbers that describe a stride',
+        intro: 'Each measure stands for a habit that costs runners: landing too far ahead, bouncing up and down, and leaning the wrong amount. The app judges each one against the normal range of expert runners.',
+        blocks: [
+          { t: 'cards', items: [
+            ['OVERSTRIDE', 'Landing ahead of the body', 'How far the foot lands in front of the body’s centre of mass. The bigger it is, the harder the impact — and the higher the cost in efficiency and injury risk.'],
+            ['VERTICAL BOUNCE', 'Moving up and down', 'How much the centre of mass, taken from the shoulders and hips, moves up and down. A wide bounce counts as inefficient form.'],
+            ['TRUNK LEAN', 'The angle of the upper body', 'How far the upper body leans forward. A bent trunk, or a lean that is too large or too small, counts as inefficient.']] },
+          { t: 'table', cls: 'tw', head: ['Measure', 'How it is calculated', 'Detail'], rows: [
+            ['Overstride', 'The landing foot’s toe position minus the midpoint of the hips, divided by height.', 'Recorded only on frames where the foot lands. Dividing by height corrects for body size.'],
+            ['Vertical bounce', 'The height of the point where the diagonals of the shoulder–hip quadrilateral cross.', 'If the diagonals are close to parallel, the average of the four points is used instead.'],
+            ['Trunk lean', 'arctan2(Δy, |Δx|) between the shoulder and hip midpoints, in degrees.', 'Using |Δx| ignores which way the runner faces; arctan2 stays stable in every quadrant.']] },
+          { t: 'img', fit: 'phone n3', imgs: [
+            ['nikeypoint/m-overstride.webp', 'Overstride — the mascot reaching ahead.'],
+            ['nikeypoint/m-bounce.webp', 'Vertical bounce — the mascot moving up and down.'],
+            ['nikeypoint/m-lean.webp', 'Trunk lean — the mascot tilting forward.']] }
+        ] },
+      { key: 'guide', label: 'Guide', title: 'Getting one good clip',
+        intro: 'The analysis is only as good as the video, and there is no sign-up or login to slow people down. Before upload, a four-step guide sets the filming rules. The app then asks for a name and height — height scales overstride to the runner’s body.',
+        blocks: [
+          { t: 'img', fit: 'phone n4', imgs: [
+            ['nikeypoint/guide-1.webp', '5 to 10 seconds works best.'],
+            ['nikeypoint/guide-2.webp', 'Film from the side, one person at a time.'],
+            ['nikeypoint/guide-3.webp', 'Keep only the running part.'],
+            ['nikeypoint/guide-4.webp', 'Show the whole body.']] },
+          { t: 'img', fit: 'phone n3', imgs: [
+            ['nikeypoint/info.webp', 'Name and height, for the analysis.'],
+            ['nikeypoint/upload.webp', 'See a good example, then film or pick a clip from the gallery or Google Drive.'],
+            ['nikeypoint/loading.webp', 'Analysing the video.']] }
+        ] },
+      { key: 'results', label: 'Results', title: 'Feedback you can act on',
+        intro: 'Results open on the video, with the three measures underneath. Each sits on a bar against the normal range — a point for a single value, a longer bar for a range — with a button to see that moment in the video. Below, the feedback says what the number means and what to try next.',
+        blocks: [
+          { t: 'cards', items: [
+            ['01', 'Against expert runs', 'Values are read against a normal range from expert videos — for example, 0.05 above the pro range for overstride.'],
+            ['02', 'See the moment', 'An overlay shows the moments that were normal and the ones that weren’t, for each measure.'],
+            ['03', 'Advice in plain words', 'For overstride: land under your body, shorten your stride by 5–10%, raise your cadence a little, and try running on the spot.']] },
+          { t: 'img', fit: 'phone', imgs: [
+            ['nikeypoint/result.webp', 'The results: the clip, three measures against the normal range, and the feedback.']] }
+        ] }
+    ]
+  },
+
+  'Seongjae’s Sushi': {
+    about: 'Seongjae’s Sushi is a 3D turn-based strategy game where you face an AI bot trained with reinforcement learning. It keeps the rules of Buckshot Roulette, retold as a sushi bar, and runs in Unity. The agent learned with D3QN, then sharpened its play against itself. I designed the game’s 3D look.',
+    team: 'Prometheus AI club · five members', role: '3D Designer',
+    did: [
+      'Designed the 3D world of the game: a sushi bar where you sit across from the AI.',
+      'Modelled and rendered the sushi set — shrimp, salmon, tuna, egg, a roll and salmon roe.'
+    ],
+    cover: 'sushi/cover.jpg', coverAlt: 'Six 3D sushi pieces — salmon roe in the middle, with shrimp, salmon, tuna, egg and a roll around it',
+    glance: {
+      problem: 'Buckshot Roulette runs on chance and bluffing — an AI can learn to collect points without learning to win.',
+      solution: 'A D3QN agent, pre-trained on rule-based play and sharpened through self-play against a league of opponents.',
+      outcome: 'Over about 10,000 test games, it beat the rule-based AI about 70% of the time.'
+    },
+    cs: [
+      { key: 'game', label: 'Game', title: 'Buckshot Roulette, retold as a sushi bar',
+        intro: 'The team set out to train an agent with reinforcement learning and put it in a game people could play against. We kept the rules of Buckshot Roulette, rebuilt them as a sushi bar, and made it a 3D turn-based strategy game in Unity.',
+        blocks: [
+          { t: 'flow', head: 'One turn for the agent', items: ['Observe the state', 'Read the situation', 'Act', 'Get a reward'] },
+          { t: 'cards', items: [
+            ['STATE', 'What the agent sees', 'Both sides’ HP, how many live and blank rounds are left and in what ratio, and the items each side holds.'],
+            ['ACTION', 'What it can do', 'Shoot the opponent or itself, and decide whether to use an item.'],
+            ['REWARD', 'What it is scored on', 'Winning or losing (+/−), hitting the opponent (+), getting hit (−), and using items well.']] }
+        ] },
+      { key: 'design', label: '3D design', title: 'Designing the sushi bar',
+        intro: 'My part was the game’s look: a bright sushi bar in place of the original’s gloom, and a set of sushi modelled to belong together — soft forms, clear colours, each piece easy to tell apart at a glance.',
+        blocks: [
+          { t: 'img', imgs: [['sushi/set.jpg', 'The sushi set — shrimp, salmon, tuna, egg, a roll and salmon roe.']] },
+          { t: 'img', imgs: [['sushi/scene.jpg', 'The sushi bar scene, as it appears on the demo-day panel.']] }
+        ] },
+      { key: 'agent', label: 'Agent', title: 'D3QN: two fixes to plain DQN',
+        intro: 'The agent uses D3QN, which adds two ideas to the basic DQN algorithm. Together they help it find the best move in a game where luck plays a large part — and tell a wrong choice from plain bad luck.',
+        blocks: [
+          { t: 'cards', cols: 2, items: [
+            ['01', 'Double DQN — cross-checking', 'Plain DQN uses one network. Double DQN uses two that check each other, which stops it overestimating moves and makes it more precise.'],
+            ['02', 'Dueling network — situation and action apart', 'It judges two things separately: how good the situation is (value), and how much better one action is than the others (advantage).']] }
+        ] },
+      { key: 'training', label: 'Training', title: 'Training it to win, not to farm points',
+        intro: 'Rewards went up while the real win rate didn’t: the agent settled for using items to collect points. Two methods and a self-play set-up pushed it back toward winning.',
+        blocks: [
+          { t: 'table', cls: 'tw', head: ['Method', 'Problem', 'What we did', 'Effect'], rows: [
+            ['Behavioural cloning pre-training', 'Rewards rose and levelled off, but the win rate didn’t climb.', 'Before training, the agent learned from a rule-based AI’s moves, so its Q-function started from expert patterns.', 'Less time wasted exploring at the start, and steadier convergence toward winning play.'],
+            ['Trend-based dynamic exploration', 'It chased rewards instead of wins — reward hacking and local optima.', 'The win rate was checked at checkpoints during training; when it trended down, exploration was raised for a while.', 'It broke out of stalled, inefficient strategies.']] },
+          { t: 'cards', cols: 2, head: 'Self-play — learning by playing itself', items: [
+            ['PROBLEM', '“Who am I?”', 'Early on, the agent couldn’t tell whether it moved first or second and shot itself. One model, but the red and blue sides saw the game differently.'],
+            ['FIX', 'Always the protagonist', 'A shared viewpoint: whichever side it plays, the agent sees itself as the protagonist.']] },
+          { t: 'stats', head: 'League training — who it plays against', items: [
+            ['80%', 'Its current self — to learn the newest strategy'],
+            ['10%', 'Its past selves — to stay ready for old mistakes and odd moves'],
+            ['10%', 'The veteran, a rule-based AI — to keep the basics']] }
+        ] },
+      { key: 'result', label: 'Result', title: 'About 70% against the rule-based AI',
+        intro: 'Over 10,000 training games, the average score rose about five times, from 20–30 to 140–150. Exploration started at 20% random moves and fell to 4%, so the agent leaned more and more on what it had learned. In about 10,000 test games, it beat the rule-based AI about 70% of the time.',
+        blocks: [
+          { t: 'stats', items: [
+            ['~70%', 'Win rate against the rule-based AI, over about 10,000 test games'],
+            ['5×', 'Average score over 10,000 training games, from about 20–30 to 140–150'],
+            ['0.20 → 0.04', 'Exploration rate (ε), lowered as it learned']] },
+          { t: 'img', cols: 2, imgs: [
+            ['sushi/score.png', 'Training score — each game, and the 100-game moving average.'],
+            ['sushi/epsilon.png', 'Exploration rate (ε) over 10,000 games.']] }
+        ] }
+    ]
+  },
+
+  Foodragon: {
+    about: 'Foodragon starts from a simple idea: you can’t undo the meal you just had, but you can balance the next one. Take a photo of what you’re eating; it recognises the food, recommends what to eat next in the category you choose, and explains how the two work together — what you gain, and what you might still be missing.',
+    team: 'Prometheus AI club · five members', role: 'UX/UI Designer',
+    did: [
+      'Designed the service flow in five steps — history, photo, preferred category, recommendations, pairing grade.',
+      'Set the UI concept, fresh and trustworthy: dark screens with a green accent, and an icon for each food category.',
+      'Designed the screens from the camera to the final grade, including the nutrient comparison charts.'
+    ],
+    cover: 'foodragon/cover.jpg', coverAlt: 'Five Foodragon screens: the camera, the recognised dish, the pairing grade, food details and category choice',
+    glance: {
+      problem: 'Most health services focus on long-term tracking, so they don’t say what to eat right now — after a meal you can’t take back.',
+      solution: 'Photograph your meal; YOLOv8 recognises it, an LLM recommends the next dish, and GraphRAG explains what the pairing does.',
+      outcome: 'Food detection reached 0.993 mAP after tuning, on a dataset grown about nine times by automatic labelling.'
+    },
+    cs: [
+      { key: 'problem', label: 'Problem', title: '“I already ate it. Now what?”',
+        intro: 'Foodragon began with the thought that the last meal is done, so at least the next one can be more balanced. Instead of regretting what you ate, it points your next choice in a better direction.',
+        blocks: [
+          { t: 'cards', cols: 2, items: [
+            ['RIGHT NOW', 'A fix you can act on today', 'Most health services focus on long-term care and don’t say what to eat next. Foodragon suggests what to eat now to make up for it.'],
+            ['PERSONAL', 'Explained by nutrient', 'Nutrient units are hard to read. Foodragon fits them to you and explains the meal in detail.']] }
+        ] },
+      { key: 'flow', label: 'Flow', title: 'One touch to a nutrient analysis',
+        intro: 'The goal was to cut the steps between a meal and its analysis, so looking after your diet takes almost no effort.',
+        blocks: [
+          { t: 'steps', items: [
+            ['History', 'See your earlier meals.'],
+            ['Photo', 'Take or upload a photo of the meal.'],
+            ['Category', 'Choose the category you want next.'],
+            ['Recommendations', 'Check the nutrients of the foods it suggests.'],
+            ['Pairing grade', 'See how well your meal and the chosen food go together.']] },
+          { t: 'img', fit: 'phone n3', imgs: [
+            ['foodragon/camera.webp', 'Photograph the dish you want to analyse.'],
+            ['foodragon/loading.webp', 'A loading screen shows the analysis in progress.'],
+            ['foodragon/confirm.webp', 'The dish is recognised and named — step 1 of 5.']] },
+          { t: 'img', fit: 'phone n4', imgs: [
+            ['foodragon/category.webp', 'Pick a category: rice, soup, Western, noodles, side dishes or dessert.'],
+            ['foodragon/recs.webp', 'Foods recommended in that category.'],
+            ['foodragon/detail.webp', 'Carbohydrate, protein and fat before and after the pairing, and what it makes up for.'],
+            ['foodragon/grade.webp', 'The pairing grade, on a scale from −15 to 40.']] }
+        ] },
+      { key: 'concept', label: 'UI concept', title: 'Fresh, and worth trusting',
+        intro: 'A modern style meant to feel both fresh and trustworthy: green as the accent for a friendly, healthy image, on a dark, polished base for the confidence of an AI service.',
+        blocks: [
+          { t: 'cards', cols: 2, items: [
+            ['COLOUR', 'Green on dark', 'One bright green for actions, progress and charts; greys for everything else, so the numbers stand out.'],
+            ['ICONS', 'One per category', 'Rice, soup, Western, noodles, side dishes and dessert each have a small icon, used in the choice chips and the lists.']] }
+        ] },
+      { key: 'system', label: 'System', title: 'Three models behind one photo',
+        intro: 'Behind the screens, a photo goes through three stages: recognising the food, recommending what to eat next, and diagnosing the pair.',
+        blocks: [
+          { t: 'steps', items: [
+            ['Recognise the food', 'When you photograph a meal, the YOLOv8 object detector works out what the food is.', 'YOLOv8'],
+            ['Recommend the next dish', 'It looks up carbohydrate, protein, fat and serving size in the nutrient database, adds your preferences to the prompt, and the LLM picks the best next food.', 'LLM'],
+            ['Diagnose the pair', 'For both foods, GraphRAG lets the LLM explain their effects, what eating too much can cause, and what a shortfall might lead to.', 'GraphRAG']] },
+          { t: 'cards', cols: 2, items: [
+            ['RICH OR LACKING', 'By daily value', 'Each nutrient is measured as a share of the daily value: 20% or more counts as rich, 5% or less as lacking.'],
+            ['GRAPH DB', 'Three kinds of links', 'Each nutrient links to its benefits (good_effect), the downsides of too much (side_effect) and the effects of too little (lack_effect).']] }
+        ] },
+      { key: 'data', label: 'Data', title: 'From 10,000 labelled photos to about 100,000',
+        intro: 'The nutrient database holds standard names and nutrients for Korean dishes and processed foods, per 100 g and per serving. From 10,000 labelled images, the team built an automatic labelling pipeline on YOLOv8 that labelled 90,000 more — about nine times the data, without manual work.',
+        blocks: [
+          { t: 'stats', items: [
+            ['0.993', 'mAP for food detection, after tuning YOLOv8’s hyperparameters'],
+            ['~9×', 'Dataset growth from automatic labelling — 10,000 labelled images, 90,000 more'],
+            ['67.3%', 'Accuracy of the best classifier tried; very similar Korean dishes are still hard to tell apart']] }
         ] }
     ]
   }

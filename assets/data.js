@@ -14,9 +14,13 @@ window.BIP = (() => {
     { name: 'TOKY', cat: 'uxui', line: 'A match-prediction service for the annual Korea–Yonsei games', tags: ['Team'], year: '2023–2025', selected: true, thumb: 'toky.jpg',
       links: [['Instagram', 'https://www.instagram.com/official.toky/']] },
     { name: 'flAsk', cat: 'uxui', line: 'A community app for SKY university students', tags: [], year: '', thumb: 'flask.jpg' },
-    { name: 'Repicka', cat: 'uxui', line: 'A second-hand marketplace for buying and renting Korea University replica jerseys', tags: ['Team'], year: '2025' }
+    { name: 'Repicka', cat: 'uxui', line: 'A second-hand marketplace for buying and renting Korea University replica jerseys', tags: ['Team'], year: '2025' },
+    /* 12.15 — Prometheus AI club team projects, kept at the end of the list and out of the Home band (band: false) */
+    { name: 'Nikeypoint', cat: 'uxui', line: 'A running-form analysis service built on ground-truth data', tags: ['AI', 'Team'], year: '2026', thumb: 'nikeypoint.jpg', band: false },
+    { name: 'Seongjae’s Sushi', cat: 'product', line: 'A 3D turn-based game against a reinforcement-learning agent', tags: ['AI', '3D', 'Team'], year: '2026', thumb: 'sushi.jpg', band: false },
+    { name: 'Foodragon', cat: 'uxui', line: 'A food-pairing service that balances your next meal', tags: ['AI', 'Team'], year: '2025', thumb: 'foodragon.jpg', band: false }
   ].map((w, i) => ({ timeline: '', team: '', role: '', tools: '', ...w, ...((window.BIP_CASES || {})[w.name] || {}), id: pad(i + 1),
-    x: [22, 70, 34, 80, 18, 60][i] + '%', y: [86, 20, 70, 90, 30, 78][i] + '%' }));  /* 12.15: detail content comes from cases.js by name */
+    x: [22, 70, 34, 80, 18, 60, 44, 26][i] + '%', y: [86, 20, 70, 90, 30, 78, 40, 62][i] + '%' }));  /* 12.15: detail content comes from cases.js by name */
   const meta = w => [CAT[w.cat], w.year, ...w.tags].filter(Boolean).join(' · ');
 
   /* notes — placeholders until real notes exist (body language: decision ⑪) */

@@ -254,7 +254,7 @@
 .back:hover{color:var(--ink)}
 .dt-hd .lead{color:rgba(255,255,255,.8);font-size:18px;max-width:52ch}
 .facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-top:20px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-.facts div{padding:18px 0;display:grid;gap:4px}
+.facts div{padding:18px 20px 18px 0;display:grid;gap:4px;align-content:start}
 .facts dt{font-size:14px;color:var(--muted)}.facts dd{margin:0;font-weight:700}
 @media(max-width:640px){.facts{grid-template-columns:1fr 1fr}}
 .dt-hd .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
@@ -305,6 +305,7 @@
 .cards p{font-size:15px;color:var(--muted)}
 .steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 .steps.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.steps.five{grid-template-columns:repeat(5,minmax(0,1fr))}.steps.five li{padding:20px}
 .steps li{padding:24px;border-radius:var(--rc);background:var(--surface);display:grid;gap:6px;align-content:start;border-top:2px solid var(--accent)}
 .steps i{font-style:normal;font-size:14px;font-weight:800;display:flex;align-items:center;gap:8px}
 .steps em{font-style:normal;font-size:12px;font-weight:700;color:var(--muted);border:1px solid var(--line2);border-radius:999px;padding:1px 8px}
@@ -330,6 +331,7 @@
 .tbl tr:last-child th,.tbl tr:last-child td{border-bottom:0}
 .tbl thead th{font-size:13px;font-weight:700;color:var(--muted);padding-block:14px}
 .tbl tbody th{font-weight:700;white-space:nowrap}
+.tbl.tw tbody th{white-space:normal;width:22%}
 .tbl td{color:rgba(255,255,255,.8)}
 .tbl tr.on{background:var(--ink)}.tbl tr.on th,.tbl tr.on td{color:var(--inv)}
 .tbl.rules tbody th{width:30%}
@@ -371,10 +373,12 @@
 .media.phone{grid-template-columns:none;display:flex;justify-content:center;gap:clamp(24px,5vw,72px);padding:clamp(28px,4.5vw,64px) clamp(20px,3vw,40px);border-radius:var(--rc);background:var(--surface)}
 .media.phone figure{width:min(320px,44%);align-content:start}
 .media.phone img{border-radius:24px;border:1px solid var(--line)}
+.media.phone.n3,.media.phone.n4{gap:clamp(12px,2.2vw,32px)}
+.media.phone.n3 figure,.media.phone.n4 figure{width:auto;flex:1 1 0;max-width:260px}
 .media.narrow{padding:clamp(24px,4vw,56px);border-radius:var(--rc);background:var(--surface)}
 .media.narrow figure{width:min(100%,713px);margin-inline:auto}
 @media(max-width:900px){
-  .chain,.cards.c4,.steps{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .chain,.cards.c4,.steps,.steps.five{grid-template-columns:repeat(2,minmax(0,1fr))}
   .chain li:nth-child(2n)::after{content:none}
   .cards.c3{grid-template-columns:1fr}
   .trade{grid-template-columns:1fr;gap:10px}
@@ -388,7 +392,7 @@
   .qmenu .lg{display:none}
 }
 @media(max-width:640px){
-  .chain,.cards.c2,.cards.c4,.steps,.steps.three{grid-template-columns:1fr}
+  .chain,.cards.c2,.cards.c4,.steps,.steps.three,.steps.five{grid-template-columns:1fr}
   .chain{gap:24px}.chain li:not(:last-child)::after{content:"↓";right:auto;left:24px;top:auto;bottom:-24px;translate:none}
   .cmp2{grid-template-columns:1fr}.cmp2 .ar.big{justify-self:center;rotate:90deg}
   .stats{grid-template-columns:1fr}
@@ -401,6 +405,8 @@
   .media.phone{gap:16px;padding-inline:16px}
   .media.phone figure{width:50%}
   .media.phone img{border-radius:14px}
+  .media.phone.n3,.media.phone.n4{flex-wrap:wrap;row-gap:24px}
+  .media.phone.n3 figure,.media.phone.n4 figure{flex:0 0 calc(50% - 8px)}
 }
 .learn{margin-top:12px;padding:28px;border-radius:6px;border:1px solid var(--line2);display:grid;gap:8px}
 .learn p{color:rgba(255,255,255,.8)}
