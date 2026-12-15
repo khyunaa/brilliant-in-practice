@@ -23,17 +23,11 @@ if (NOTES_OPEN) $$('[data-notes]').forEach(e => { e.hidden = false; });
 
 /* ---------- symbol ---------- */
 const DEG = Math.PI / 180, TAU = Math.PI * 2;
-const PET = [[.024, -.5], [.085, -.147], [.085, .147], [.024, .5], [-.024, .5], [-.085, .147], [-.085, -.147], [-.024, -.5]];
-const starPolys = (cx, cy, s) => [0, 60, 120].map(a => {
-  const c = Math.cos(a * DEG), si = Math.sin(a * DEG);
-  return PET.map(([x, y]) => (cx + (x * c - y * si) * s).toFixed(4) + ',' + (cy + (x * si + y * c) * s).toFixed(4)).join(' ');
-});
-const SYM = (() => {
-  const p = a => [Math.cos(a * DEG).toFixed(4), Math.sin(a * DEG).toFixed(4)];
-  const [sx, sy] = p(-15), [ex, ey] = p(285), k = Math.cos(45 * DEG);
-  return `<svg viewBox="-1.1 -1.1 2.2 2.2" aria-hidden="true"><path d="M${sx} ${sy}A1 1 0 1 1 ${ex} ${ey}" fill="none" stroke="currentColor" stroke-width=".15224"/>${starPolys(k, -k, .628).map(q => `<polygon points="${q}" fill="currentColor"/>`).join('')}</svg>`;
-})();
-const STAR = `<svg viewBox="-.52 -.52 1.04 1.04" aria-hidden="true">${starPolys(0, 0, 1).map(q => `<polygon points="${q}" fill="currentColor"/>`).join('')}</svg>`;
+/* the default symbol (12.15) — one source: the hero SVG's orbit and star paths (Figma Symbol Stage=Final, 100 box).
+   Header / footer wordmark, About marks and the What I do star tiles all use it */
+const SYM_O = $('#slot .srv-o').getAttribute('d'), SYM_S = $('#slot .srv-s path').getAttribute('d');
+const SYM = `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="${SYM_O}" fill="currentColor"/><path d="${SYM_S}" fill="currentColor"/></svg>`;
+const STAR = `<svg viewBox="48.525 7.535 37.75 37.75" aria-hidden="true"><path d="${SYM_S}" fill="currentColor"/></svg>`;  /* Stage=Star: the star alone, long side 90% */
 $$('[data-sym]').forEach(el => { el.innerHTML = SYM; });
 
 /* ---------- shared bits ---------- */
@@ -311,7 +305,7 @@ $('#prows').innerHTML = D.CAT_ORDER.map(c => { const n = D.works.filter(w => w.c
 
 /* selected work — every project as a row of cards that keeps looping (pauses on hover/focus) */
 const wTrack = $('#wtrack');
-const wImg = w => w.thumb ? `<div class="ph has" style="--x:${w.x};--y:${w.y}"><img src="assets/works/${w.thumb}?v=202612150955" alt="" width="688" height="480" loading="lazy" decoding="async"></div>` : ph(w);
+const wImg = w => w.thumb ? `<div class="ph has" style="--x:${w.x};--y:${w.y}"><img src="assets/works/${w.thumb}?v=202612151010" alt="" width="688" height="480" loading="lazy" decoding="async"></div>` : ph(w);
 const wCard = (w, dup) => `<a class="wc" href="#project-${w.id}"${dup ? ' aria-hidden="true" tabindex="-1"' : ''}>${wImg(w)}<div><h3>${w.name}</h3><p class="ln">${esc(w.line)}</p><p>${D.meta(w)}</p></div></a>`;
 let wReps = 0;
 function buildMarquee() {
@@ -407,7 +401,7 @@ function renderProject(id) {
   const facts = [['Timeline', w.timeline], ['Team', w.team], ['My role', w.role], ['Tools', w.tools]].filter(f => f[1]);
   const did = w.did || [], links = w.links || [], secs = (w.cs || []).filter(c => c.title);
   const gl = w.glance ? [['PROBLEM', w.glance.problem], ['SOLUTION', w.glance.solution], ['OUTCOME', w.glance.outcome]].filter(g => g[1]) : [];
-  const img = (f, cap) => `<figure><img src="assets/works/${f}?v=202612150955" alt="${esc(cap || '')}" loading="lazy" decoding="async">${cap ? `<figcaption>${esc(cap)}</figcaption>` : ''}</figure>`;
+  const img = (f, cap) => `<figure><img src="assets/works/${f}?v=202612151010" alt="${esc(cap || '')}" loading="lazy" decoding="async">${cap ? `<figcaption>${esc(cap)}</figcaption>` : ''}</figure>`;
   const el = $('#pDetail');
   el.innerHTML = `
   <div class="wrap dt-hd">
@@ -486,7 +480,7 @@ $('#tlFull').addEventListener('click', e => {
 /* ================= NOTES ================= */
 const nf = D.notes[0];
 $('#nFeat').href = '#note-' + nf.id;
-$('#nFeat').innerHTML = `<canvas class="ht" data-ht="planet" aria-hidden="true"></canvas><div class="txt"><h3 class="t-h">${esc(nf.title)}</h3><p>${esc(nf.sum)}</p><span class="meta">${nf.type} · ${nf.topic} · ${nf.when} · ${nf.min} min read</span></div>${ph(nf)}`;
+$('#nFeat').innerHTML = `<canvas class="ht" data-ht="planet" data-glow="2.4" aria-hidden="true"></canvas><div class="txt"><h3 class="t-h">${esc(nf.title)}</h3><p>${esc(nf.sum)}</p><span class="meta">${nf.type} · ${nf.topic} · ${nf.when} · ${nf.min} min read</span></div>${ph(nf)}`;
 let nType = 'All', nTopicV = '';
 $('#nTabs').innerHTML = ['All', ...D.TYPES].map(t => `<button class="tab" role="tab" data-t="${t}" aria-selected="false">${t}${t === 'All' ? `<small>${D.notes.length}</small>` : ''}</button>`).join('');
 $('#nTopic').insertAdjacentHTML('beforeend', D.topics.map(t => `<option value="${t}">Topic: ${t}</option>`).join(''));

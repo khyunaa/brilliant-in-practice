@@ -496,9 +496,9 @@ body.writing .hd,body.writing .ft{display:none}
 .symwrap .ht-halo{width:280%;aspect-ratio:1;left:50%;top:50%;translate:-50% -50%}
 .ivc,.ivp,.ctc{position:relative;overflow:hidden;isolation:isolate}
 .no-gl .ht{display:none}
-.no-gl .fband{background:radial-gradient(120% 140% at 50% 140%,rgb(31 83 193 / .28),rgb(240 226 213 / .15) 45%,rgb(216 97 49 / .15) 58%,transparent 72%)}
+.no-gl .fband{background:radial-gradient(120% 140% at 50% 140%,rgb(31 83 193 / .2),rgb(240 226 213 / .1) 45%,rgb(216 97 49 / .1) 58%,transparent 72%)}
 
-.no-gl .ahero .fx{background:radial-gradient(120% 60% at 50% 115%,rgb(31 83 193 / .55),rgb(240 226 213 / .35) 45%,rgb(216 97 49 / .3) 58%,transparent 72%)}
+.no-gl .ahero .fx{background:radial-gradient(120% 60% at 50% 115%,rgb(31 83 193 / .2),rgb(240 226 213 / .12) 45%,rgb(216 97 49 / .1) 58%,transparent 72%)}
 .no-gl .hero .fx{background:radial-gradient(circle at 50% 52%,transparent 0 46%,rgb(13 31 84 / .7) 52%,rgb(33 84 204 / .9) 57%,rgb(69 163 230 / .9) 60%,rgb(247 230 214 / .9) 63%,rgb(237 92 51 / .85) 65%,transparent 69%)}
 
 /* notes — not open yet (12.15): the menu keeps Notes, the page says it isn't open */
@@ -510,8 +510,16 @@ body.writing .hd,body.writing .ft{display:none}
 .dt-cover img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:var(--rc)}
 .media img{display:block;width:100%;border-radius:var(--rc)}
 /* footer horizon: the smooth gradient's faint outer glow fades out before the band's top edge */
-.fband .ht{opacity:.5;-webkit-mask-image:linear-gradient(to bottom,transparent,#000 40%);mask-image:linear-gradient(to bottom,transparent,#000 40%)}
+.fband .ht{opacity:.35;-webkit-mask-image:linear-gradient(to bottom,transparent,#000 40%);mask-image:linear-gradient(to bottom,transparent,#000 40%)}
 /* 12.15: the footer glow spreads into the black instead of sitting on it as a band — the canvas overhangs the strip (so the blur has no
    hard edges), is blurred, glows wider (data-glow) and fades in over most of the strip's height */
 .fband .ht{inset:-90px -90px -40px;width:calc(100% + 180px);height:calc(100% + 130px);filter:blur(30px);
   -webkit-mask-image:linear-gradient(to bottom,transparent 18%,#000 80%);mask-image:linear-gradient(to bottom,transparent 18%,#000 80%)}
+
+/* 12.15: every gradient except the hero is the same quiet glow as the footer — blurred, wide (data-glow 2.4), 35% —
+   so it spreads into the background instead of sitting on it */
+.ht:not([data-ht=portal]){filter:blur(30px);opacity:.35}
+.ahero .ht-fill{inset:-90px -90px -40px;width:calc(100% + 180px);height:calc(100% + 130px);
+  -webkit-mask-image:linear-gradient(to bottom,transparent 18%,#000 80%);mask-image:linear-gradient(to bottom,transparent 18%,#000 80%)}
+/* round glows (halo · planet) fade out inside their own canvas, so the wider glow never shows the canvas's box */
+.ht-halo,.nf .ht,.ins .ht{-webkit-mask-image:radial-gradient(closest-side,#000 55%,transparent);mask-image:radial-gradient(closest-side,#000 55%,transparent)}
