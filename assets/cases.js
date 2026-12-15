@@ -297,15 +297,10 @@ window.BIP_CASES = {
       { key: 'guide', label: 'Guide', title: 'Getting one good clip',
         intro: 'The analysis is only as good as the video, and there is no sign-up or login to slow people down. Before upload, a four-step guide sets the filming rules. The app then asks for a name and height — height scales overstride to the runner’s body.',
         blocks: [
-          { t: 'img', fit: 'phone n4', imgs: [
-            ['nikeypoint/guide-1.webp', '5 to 10 seconds works best.'],
-            ['nikeypoint/guide-2.webp', 'Film from the side, one person at a time.'],
-            ['nikeypoint/guide-3.webp', 'Keep only the running part.'],
-            ['nikeypoint/guide-4.webp', 'Show the whole body.']] },
           { t: 'img', fit: 'phone n3', imgs: [
-            ['nikeypoint/info.webp', 'Name and height, for the analysis.'],
-            ['nikeypoint/upload.webp', 'See a good example, then film or pick a clip from the gallery or Google Drive.'],
-            ['nikeypoint/loading.webp', 'Analysing the video.']] }
+            ['nikeypoint/guide-2.webp', 'Film from the side, one person at a time.'],
+            ['nikeypoint/guide-4.webp', 'Show the whole body.'],
+            ['nikeypoint/upload.webp', 'See a good example, then film or pick a clip from the gallery or Google Drive.']] }
         ] },
       { key: 'results', label: 'Results', title: 'Feedback you can act on',
         intro: 'Results open on the video, with the three measures underneath. Each sits on a bar against the normal range — a point for a single value, a longer bar for a range — with a button to see that moment in the video. Below, the feedback says what the number means and what to try next.',
@@ -415,13 +410,9 @@ window.BIP_CASES = {
             ['Category', 'Choose the category you want next.'],
             ['Recommendations', 'Check the nutrients of the foods it suggests.'],
             ['Pairing grade', 'See how well your meal and the chosen food go together.']] },
-          { t: 'img', fit: 'phone n3', imgs: [
-            ['foodragon/camera.webp', 'Photograph the dish you want to analyse.'],
-            ['foodragon/loading.webp', 'A loading screen shows the analysis in progress.'],
-            ['foodragon/confirm.webp', 'The dish is recognised and named — step 1 of 5.']] },
           { t: 'img', fit: 'phone n4', imgs: [
+            ['foodragon/confirm.webp', 'The dish is recognised and named — step 1 of 5.'],
             ['foodragon/category.webp', 'Pick a category: rice, soup, Western, noodles, side dishes or dessert.'],
-            ['foodragon/recs.webp', 'Foods recommended in that category.'],
             ['foodragon/detail.webp', 'Carbohydrate, protein and fat before and after the pairing, and what it makes up for.'],
             ['foodragon/grade.webp', 'The pairing grade, on a scale from −15 to 40.']] }
         ] },
