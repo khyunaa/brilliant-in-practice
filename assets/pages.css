@@ -261,7 +261,7 @@
 .dt-hd .kick{font-weight:700;letter-spacing:.04em}
 .did{display:grid;gap:10px;margin-top:8px}
 .did ul{margin:0;padding-left:18px;display:grid;gap:6px;color:var(--muted);font-size:15px}
-.glance{margin-top:48px}
+.dt-cover+.sum{margin-top:32px} /* 12.15: no "At a glance" heading — the three cards sit right under the cover */
 .cover{margin-top:40px;aspect-ratio:16/9;border-radius:var(--rc)}
 .sum{margin-top:16px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .sum>div{padding:28px;border-radius:6px;background:var(--surface);display:grid;gap:8px;align-content:start}
@@ -630,3 +630,4 @@ body.writing .hd,body.writing .ft{display:none}
 /* round glows (halo · planet) fade out inside their own canvas, so the wider glow never shows the canvas's box */
 .ht-halo,.nf .ht,.ins .ht{-webkit-mask-image:radial-gradient(closest-side,#000 55%,transparent);mask-image:radial-gradient(closest-side,#000 55%,transparent)}
 .blk .ins{margin-top:0}
+.dt-cover{margin-top:clamp(40px,5vw,72px)} /* 12.15: room between the header links and the cover (Figma Title bottom 72) */

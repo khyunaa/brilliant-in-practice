@@ -305,7 +305,7 @@ $('#prows').innerHTML = D.CAT_ORDER.map(c => { const n = D.works.filter(w => w.c
 
 /* selected work — every project as a row of cards that keeps looping (pauses on hover/focus) */
 const wTrack = $('#wtrack');
-const wImg = w => w.thumb ? `<div class="ph has" style="--x:${w.x};--y:${w.y}"><img src="assets/works/${w.thumb}?v=202612151600" alt="" width="688" height="480" loading="lazy" decoding="async"></div>` : ph(w);
+const wImg = w => w.thumb ? `<div class="ph has" style="--x:${w.x};--y:${w.y}"><img src="assets/works/${w.thumb}?v=202612151640" alt="" width="688" height="480" loading="lazy" decoding="async"></div>` : ph(w);
 const wCard = (w, dup) => `<a class="wc" href="#project-${w.id}"${dup ? ' aria-hidden="true" tabindex="-1"' : ''}>${wImg(w)}<div><h3>${w.name}</h3><p class="ln">${esc(w.line)}</p><p>${D.meta(w)}</p></div></a>`;
 let wReps = 0;
 function buildMarquee() {
@@ -400,7 +400,7 @@ function renderProject(id) {
   const facts = [['Timeline', w.timeline], ['Team', w.team], ['My role', w.role], ['Tools', w.tools]].filter(f => f[1]);
   const did = w.did || [], links = w.links || [], secs = (w.cs || []).filter(c => c.title);
   const gl = w.glance ? [['PROBLEM', w.glance.problem], ['SOLUTION', w.glance.solution], ['OUTCOME', w.glance.outcome]].filter(g => g[1]) : [];
-  const V = '?v=202612151600';
+  const V = '?v=202612151640';
   const img = (f, cap, alt) => `<figure><img src="assets/works/${f}${V}" alt="${esc(alt || cap || '')}" loading="lazy" decoding="async">${cap ? `<figcaption>${esc(cap)}</figcaption>` : ''}</figure>`;
   const head = b => b.head ? `<p class="bh">${esc(b.head)}</p>` : '';
   const arrow = '<span class="ar" aria-hidden="true">→</span>';
@@ -439,7 +439,7 @@ function renderProject(id) {
     ${did.length ? `<div class="did rv d2"><b>What I did</b><ul>${did.map(d => `<li>${esc(d)}</li>`).join('')}</ul></div>` : ''}
     ${links.length ? `<div class="acts rv d2">${links.map(([l, u]) => `<a class="btn w" href="${u}" target="_blank" rel="noopener noreferrer">${esc(l)} <span aria-hidden="true">↗</span></a>`).join('')}</div>` : ''}
   </div>
-  ${w.cover || gl.length ? `<div class="wrap">${w.cover ? `<div class="dt-cover rv">${img(w.cover, '', w.coverAlt)}</div>` : ''}${gl.length ? `<h2 class="t-h2 glance rv">At a glance</h2><div class="sum rv">${gl.map(([t, v]) => `<div><b>${t}</b><p>${esc(v)}</p></div>`).join('')}</div>` : ''}</div>` : ''}
+  ${w.cover || gl.length ? `<div class="wrap">${w.cover ? `<div class="dt-cover rv">${img(w.cover, '', w.coverAlt)}</div>` : ''}${gl.length ? `<div class="sum rv" aria-label="Problem, solution and outcome">${gl.map(([t, v]) => `<div><b>${t}</b><p>${esc(v)}</p></div>`).join('')}</div>` : ''}</div>` : ''}
   ${secs.length > 1 ? `<nav class="stabs" aria-label="Sections"><div class="wrap">${secs.map(c => `<button data-sec="${c.key}">${esc(c.label)}</button>`).join('')}</div></nav>` : ''}
   ${secs.length ? `<div class="wrap">${secs.map((c, i) => `<section class="cs" id="cs-${c.key}"><span class="no rv">${pad(i + 1)} · ${esc(c.label).toUpperCase()}</span><h2 class="t-h rv">${esc(c.title)}</h2>${c.intro ? `<p class="intro rv">${esc(c.intro)}</p>` : ''}${(c.blocks || []).map(block).join('')}${legacy(c)}</section>`).join('')}</div>` : ''}
   <div class="wrap pn"><a href="#project-${prev.id}"><small>‹ Previous</small><b>${prev.name}</b></a><a href="#project-${next.id}"><small>Next ›</small><b>${next.name}</b></a></div>
