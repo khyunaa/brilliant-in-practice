@@ -241,6 +241,8 @@
 .wc{display:grid;align-content:start;gap:14px;transition:opacity .4s,transform .4s var(--ease)}
 .wc .ph{height:240px;border-radius:6px;transition:transform .5s var(--ease)}
 .wc:hover .ph{transform:translateY(-6px)}
+/* 12.15: MINI PROJECT chip on a thumbnail — same look as the label chip (Figma T / Work Card 'Mini project') */
+.wc .ph .mini{position:absolute;left:12px;top:12px;z-index:1;padding:3px 8px;border-radius:2px;background:var(--accent-soft);color:var(--ink);font-size:13px;font-weight:500;letter-spacing:.03em;line-height:1.5;text-transform:uppercase}
 .wc>div{display:grid;gap:6px}
 .wc h3{font-size:16px;font-weight:500;letter-spacing:-.003em;line-height:1.5}
 .wc p{font-size:15px;line-height:1.6;color:var(--muted)}

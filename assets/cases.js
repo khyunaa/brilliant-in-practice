@@ -288,11 +288,7 @@ window.BIP_CASES = {
           { t: 'table', cls: 'tw', head: ['Measure', 'How it is calculated', 'Detail'], rows: [
             ['Overstride', 'The landing foot’s toe position minus the midpoint of the hips, divided by height.', 'Recorded only on frames where the foot lands. Dividing by height corrects for body size.'],
             ['Vertical bounce', 'The height of the point where the diagonals of the shoulder–hip quadrilateral cross.', 'If the diagonals are close to parallel, the average of the four points is used instead.'],
-            ['Trunk lean', 'arctan2(Δy, |Δx|) between the shoulder and hip midpoints, in degrees.', 'Using |Δx| ignores which way the runner faces; arctan2 stays stable in every quadrant.']] },
-          { t: 'img', fit: 'phone n3', imgs: [
-            ['nikeypoint/m-overstride.webp', 'Overstride — the mascot reaching ahead.'],
-            ['nikeypoint/m-bounce.webp', 'Vertical bounce — the mascot moving up and down.'],
-            ['nikeypoint/m-lean.webp', 'Trunk lean — the mascot tilting forward.']] }
+            ['Trunk lean', 'arctan2(Δy, |Δx|) between the shoulder and hip midpoints, in degrees.', 'Using |Δx| ignores which way the runner faces; arctan2 stays stable in every quadrant.']] }
         ] },
       { key: 'guide', label: 'Guide', title: 'Getting one good clip',
         intro: 'The analysis is only as good as the video, and there is no sign-up or login to slow people down. Before upload, a four-step guide sets the filming rules. The app then asks for a name and height — height scales overstride to the runner’s body.',
