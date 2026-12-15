@@ -10,7 +10,7 @@ window.BIP = (() => {
      The detail page draws only what is filled in (site.js renderProject): timeline · team · role · tools, did, links, cover, glance, cs. */
   const works = [
     { name: 'BOLT', cat: 'product', line: 'An autonomous mobile veterinary robot system for large-animal care', tags: ['Robotics', 'Team'], year: '', selected: true },
-    { name: 'AXIIS', cat: 'product', line: 'A remote collaboration robot with a VR control interface', tags: ['Robotics'], year: '', selected: true },
+    { name: 'AXIIS', cat: 'product', line: 'A remote collaboration robot with a VR control interface', tags: ['Robotics'], year: '', selected: true, thumb: 'axiis.jpg' },
     { name: 'TOKY', cat: 'uxui', line: 'A match-prediction service for the annual Korea–Yonsei games', tags: ['Team'], year: '2023–2025', selected: true, thumb: 'toky.jpg',
       links: [['Instagram', 'https://www.instagram.com/official.toky/']] },
     { name: 'flAsk', cat: 'uxui', line: 'A community app for SKY university students', tags: [], year: '', thumb: 'flask.jpg' },

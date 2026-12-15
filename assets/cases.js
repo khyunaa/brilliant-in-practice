@@ -16,6 +16,79 @@
    qmenu   fixed, items [[file, label, note]]
    list    head, items [...] */
 window.BIP_CASES = {
+  AXIIS: {
+    about: 'AXIIS is a remote collaboration platform that brings a distant expert’s eyes and hands to the site. A video call carries words and screens; AXIIS carries action. Through VR and controllers, the expert connects to a robot on site to look around, reach the object and step in — so the expert doesn’t have to travel for the work to arrive.',
+    team: 'Team of four', tools: 'Rhino · Midjourney · Figma',
+    did: [
+      'Researched teleoperation systems and haptic gloves, and built the aviation-maintenance scenario from field research.',
+      'Explored controller forms — capsule, pistol grip, exoskeleton glove — and planned the Rhino surfacing.',
+      'Built a tool that turns field-work videos into a data matrix, and wrote the story and scripts for the final presentation.'
+    ],
+    cover: 'axiis/cover.jpg', coverAlt: 'The AXIIS robot raising its hand in front of a blue gradient and the AXIIS wordmark',
+    glance: {
+      problem: 'Experts can join from anywhere, but their hands can’t. A fault on site waits until someone travels in.',
+      solution: 'A robot on site that becomes the remote expert’s eyes and hands — with swappable tools, VR controls and an AI service around the job.',
+      outcome: 'A modular system of robot, end-effectors, controllers and service, shown through an aviation-maintenance scenario.'
+    },
+    cs: [
+      { key: 'problem', label: 'Problem', title: 'Some problems can only be fixed on site',
+        intro: 'Before a flight, a fault turns up in an engine’s wiring. The technicians can see it, but fixing it needs an expert who knows the aircraft — and that expert is on another continent. Until they arrive, the plane stays on the ground and every later schedule slips.',
+        blocks: [
+          { t: 'img', imgs: [['axiis/tasks.jpg', 'Work that still needs someone on site — diagnosing an engine, inspecting landing gear, handling a sample, guiding a technician.']] },
+          { t: 'cards', cols: 2, items: [
+            ['01', 'Calls carry words, not hands', 'Video calls and messengers share knowledge and judgement, but can’t look closely, touch or act on site.'],
+            ['02', 'So someone has to move', 'Either the expert travels in, or the worker on site carries out instructions from afar — slow, and limited to what can be explained.']] },
+          { t: 'ins', k: 'OPPORTUNITY', q: 'Move the action, not the person — bring the expert’s eyes and hands to the site.', s: 'Remote collaboration already shares knowledge. AXIIS sets out to share the work itself.' }
+        ] },
+      { key: 'concept', label: 'Concept', title: 'Working together without sharing a room',
+        intro: 'The moment a remote expert connects, the robot on site becomes their eyes and hands. They look through VR, move the robot with controllers and join the work — sharing the situation with the team on site, deciding together and solving the problem with real actions.',
+        blocks: [
+          { t: 'img', imgs: [['axiis/keyvisual.jpg', 'Key message — Anywhere you are, work beyond distance.']] },
+          { t: 'cards', cols: 3, head: 'One axis between people and sites — three values behind the brand', items: [
+            ['PRESENCE', 'Feel present on site', 'The remote expert is seen and felt by the people working next to the robot.'],
+            ['CONTINUITY', 'Keep the context unbroken', 'What happened before, during and after the job stays connected.'],
+            ['ACTION', 'Turn talk into action', 'Communication goes on into physical work, not just advice.']] },
+          { t: 'img', imgs: [['axiis/wordmark.jpg', 'The wordmark — separate people and sites joined on one axis.']] }
+        ] },
+      { key: 'system', label: 'System', title: 'One modular language: robot, end-effector, controller, service',
+        intro: 'AXIIS is made of four parts that work as one modular system. People set up the robot and tools for their site, and choose how to control it by how hard the task is and how closely they need to step in.',
+        blocks: [
+          { t: 'cards', cols: 4, items: [
+            ['01', 'Robot', 'Does the physical work on site.'],
+            ['02', 'End-effector', 'Swapped to fit each task.'],
+            ['03', 'Controller', 'Carries the expert’s movements, matched to the level of intervention.'],
+            ['04', 'Service', 'Connects the job, from spotting a problem to sharing the result.']] },
+          { t: 'img', imgs: [['axiis/hangar.jpg', 'On site — the robot working alongside technicians in a hangar.']] }
+        ] },
+      { key: 'robot', label: 'Robot', title: 'The expert’s hands, arriving on site',
+        intro: 'AXIIS Robot lets a remote expert sense the space, check objects and step in physically, as if they were there. A head camera, two precise hands and an autonomous mobile base move as one body.',
+        blocks: [
+          { t: 'img', imgs: [['axiis/robot.jpg', 'AXIIS Robot — the physical operator.']] },
+          { t: 'img', cols: 2, imgs: [
+            ['axiis/hands.jpg', 'Hands — a dedicated controller tracks each finger and maps the movement 1:1 to the robot hand.'],
+            ['axiis/head.jpg', 'Head display — shows who has connected, and whether the robot is waiting, connected or charging.'],
+            ['axiis/arms.jpg', 'Arms — joints from shoulder to wrist allow a wide range of working poses.'],
+            ['axiis/base.jpg', 'Mobility base — LiDAR on four corners, status lights and suspension for steady driving.']] },
+          { t: 'img', imgs: [['axiis/effectors.jpg', 'Modular end-effectors — a precise hand, a gripper for cylindrical tools, a three-point gripper and an ultra-fine gripper.']] }
+        ] },
+      { key: 'service', label: 'Service', title: 'From before the connection to after the job, the context carries on',
+        intro: 'Remote work doesn’t start when someone connects to the robot. It starts when a problem is found and the right expert is sought, and it goes on until the result is shared. AXIIS Service ties people, robots and tasks into that one flow — here, in an aviation-maintenance scenario.',
+        blocks: [
+          { t: 'steps', items: [
+            ['Spot the anomaly', 'Signals from the site reach the app and dashboard in real time, with where it happened and what changed.', 'App'],
+            ['Bring in the expert', 'AI gathers photos, location, robot data and the conversation, recommends an expert and translates in real time.', 'AI'],
+            ['Work through the robot', 'The camera follows the head and the arms follow the hands; haptic feedback lets the expert feel resistance.', 'VR'],
+            ['Keep the record', 'Before-and-after views and measurements stay on the dashboard, and AI sums up decisions for the next person.', 'Dashboard']] },
+          { t: 'img', cols: 2, imgs: [
+            ['axiis/s-alert.jpg', '1 — A hazard alert in the hangar, with the zone and the robot that found it.'],
+            ['axiis/s-match.jpg', '2 — Asking for an expert; AI recommends one and shares what has been found so far.'],
+            ['axiis/s-vr.jpg', '3 — The VR interface: switch between View, Sync and Work to look, talk and act in one place.'],
+            ['axiis/s-dash.jpg', '4 — The dashboard keeps the record, risk summary and follow-ups after the job.']] },
+          { t: 'ins', k: 'POINT', q: 'A remote job isn’t one connection — it’s a flow from spotting the problem to handing over the record.' }
+        ] }
+    ]
+  },
+
   TOKY: {
     about: 'TOKY is a match-prediction service for the annual Korea–Yonsei games, used by more than a thousand people every year for three years. It had no data to build content on, so I set up a way to source it and turned it into player content and an admin the designer runs.',
     timeline: '2023–2025 · three seasons', team: 'DevKor', role: 'PM · Product Designer', tools: 'Figma · Amplitude · Excel',

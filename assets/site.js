@@ -305,7 +305,7 @@ $('#prows').innerHTML = D.CAT_ORDER.map(c => { const n = D.works.filter(w => w.c
 
 /* selected work — every project as a row of cards that keeps looping (pauses on hover/focus) */
 const wTrack = $('#wtrack');
-const wImg = w => w.thumb ? `<div class="ph has" style="--x:${w.x};--y:${w.y}"><img src="assets/works/${w.thumb}?v=202612151640" alt="" width="688" height="480" loading="lazy" decoding="async"></div>` : ph(w);
+const wImg = w => w.thumb ? `<div class="ph has" style="--x:${w.x};--y:${w.y}"><img src="assets/works/${w.thumb}?v=202612151720" alt="" width="688" height="480" loading="lazy" decoding="async"></div>` : ph(w);
 const wCard = (w, dup) => `<a class="wc" href="#project-${w.id}"${dup ? ' aria-hidden="true" tabindex="-1"' : ''}>${wImg(w)}<div><h3>${w.name}</h3><p class="ln">${esc(w.line)}</p><p>${D.meta(w)}</p></div></a>`;
 let wReps = 0;
 function buildMarquee() {
@@ -400,7 +400,7 @@ function renderProject(id) {
   const facts = [['Timeline', w.timeline], ['Team', w.team], ['My role', w.role], ['Tools', w.tools]].filter(f => f[1]);
   const did = w.did || [], links = w.links || [], secs = (w.cs || []).filter(c => c.title);
   const gl = w.glance ? [['PROBLEM', w.glance.problem], ['SOLUTION', w.glance.solution], ['OUTCOME', w.glance.outcome]].filter(g => g[1]) : [];
-  const V = '?v=202612151640';
+  const V = '?v=202612151720';
   const img = (f, cap, alt) => `<figure><img src="assets/works/${f}${V}" alt="${esc(alt || cap || '')}" loading="lazy" decoding="async">${cap ? `<figcaption>${esc(cap)}</figcaption>` : ''}</figure>`;
   const head = b => b.head ? `<p class="bh">${esc(b.head)}</p>` : '';
   const arrow = '<span class="ar" aria-hidden="true">→</span>';
@@ -419,7 +419,7 @@ function renderProject(id) {
       return `<div class="trade">${node(l)}${lane(a1[0], a1[1], 'r')}${node(c, true)}${lane(a2[0], a2[1], 'l')}${node(r)}</div>`;
     },
     flow: b => `${head(b)}<p class="flow">${b.items.map((x, i) => `<span${i === b.items.length - 1 ? ' class="on"' : ''}>${esc(x)}</span>`).join(arrow)}</p>`,
-    img: b => `${head(b)}<div class="media${b.fit ? ' ' + b.fit : b.imgs.length === 2 ? ' h' : b.imgs.length > 2 ? ' t' : ''}">${b.imgs.map(([f, cap, alt]) => img(f, cap, alt)).join('')}</div>`,
+    img: b => `${head(b)}<div class="media${b.fit ? ' ' + b.fit : (b.cols || b.imgs.length) === 2 ? ' h' : (b.cols || b.imgs.length) > 2 ? ' t' : ''}">${b.imgs.map(([f, cap, alt]) => img(f, cap, alt)).join('')}</div>`,
     track: b => `${head(b)}<ol class="track">${b.items.map(([t, sub, done]) => `<li${done ? ' class="done"' : ''}><i aria-hidden="true"></i><b>${esc(t)}</b><span>${esc(sub)}</span><small>${done ? 'Done' : 'Planned'}</small></li>`).join('')}</ol>`,
     icons: b => `<div class="icons">${b.rows.map(r => `<div><p class="bh">${esc(r.k)}</p><ul>${r.items.map(([f, l]) => `<li><img src="assets/works/flask/ic-${f}.png${V}" alt="" width="80" height="80" loading="lazy"><span>${esc(l)}</span></li>`).join('')}</ul></div>`).join('')}</div>`,
     qmenu: b => `<div class="qmenu"><ul>${b.items.map(([f, l, note], i) => `<li${i >= b.fixed ? ' class="tr"' : ''}>${i >= b.fixed ? '<em>HOT</em>' : ''}<img src="assets/works/flask/ic-${f}.png${V}" alt="" width="72" height="72" loading="lazy"><span>${esc(l)}</span>${note ? `<small>${esc(note)}</small>` : ''}</li>`).join('')}</ul><p class="lg"><span>Fixed — never moves</span><span>Trend — changes once a day</span></p></div>`,
