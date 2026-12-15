@@ -313,7 +313,7 @@
 .aintro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,264px);gap:clamp(40px,6vw,80px);align-items:end}
 .atext{display:grid;gap:24px;justify-items:start}
 .atext p{color:var(--muted);max-width:62ch}
-.aphoto{aspect-ratio:344/420}  /* 12.15: smaller (264) and cut out — the person sits straight on the page, the bottom fades into it */
+.aphoto{aspect-ratio:344/420;margin-bottom:calc(-1 * clamp(120px,14vw,200px))}  /* 12.15: halftone cut-out (face kept soft), 264 wide, its bottom on the section edge (cancels .ahero bottom padding) */
 .aphoto img{display:block;width:100%;height:100%;object-fit:contain}
 .aphoto .lb{font-size:13px}
 .aname{margin-top:56px;display:flex;align-items:center;justify-content:space-between;gap:48px;padding:36px 40px;border-radius:6px;background:var(--surface);border:1px solid var(--line)}
