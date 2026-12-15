@@ -312,7 +312,7 @@ window.BIP_CASES = {
       { key: 'launch', label: 'Launch', title: '“From Ipselenti to the Korea–Yonsei games”',
         intro: 'For the launch, the posters and banners carried one line: from Ipselenti to the Korea–Yonsei games, rent your replica at Repicka. The orange asterisk logo, soft 3D clothing objects and the app’s own screens set the dark, orange-accented look.',
         blocks: [
-          { t: 'img', fit: 'narrow', imgs: [['repicka/poster.jpg', 'A launch poster.']] }
+          { t: 'img', imgs: [['repicka/poster.jpg', 'A launch poster.']] }
         ] }
     ]
   },
