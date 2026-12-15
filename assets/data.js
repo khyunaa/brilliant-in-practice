@@ -9,7 +9,7 @@ window.BIP = (() => {
   /* projects — candidates from the planning page (decision ②). year/role/team stay empty until confirmed.
      The detail page draws only what is filled in (site.js renderProject): timeline · team · role · tools, did, links, cover, glance, cs. */
   const works = [
-    { name: 'BOLT', cat: 'product', line: 'An autonomous mobile veterinary robot system for large-animal care', tags: ['Robotics', 'Team'], year: '', selected: true },
+    { name: 'BOLT', cat: 'product', line: 'A vehicle-mounted field-care system for large-animal vets', tags: ['Robotics', 'Team'], year: '2026', thumb: 'bolt.jpg', selected: true },
     { name: 'AXIIS', cat: 'product', line: 'A remote collaboration robot with a VR control interface', tags: ['Robotics'], year: '', selected: true, thumb: 'axiis.jpg' },
     { name: 'TOKY', cat: 'uxui', line: 'A match-prediction service for the annual Korea–Yonsei games', tags: ['Team'], year: '2023–2025', selected: true, thumb: 'toky.jpg',
       links: [['Instagram', 'https://www.instagram.com/official.toky/']] },

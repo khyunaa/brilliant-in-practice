@@ -1,4 +1,4 @@
-/* Work detail content (12.15 — TOKY · flAsk from the 2026 portfolio PDF and the '인턴지원 포폴' Figma). English, first person.
+/* Work detail content (12.16 — BOLT from the 'bolt' Figma board; 12.15 — TOKY · flAsk from the 2026 portfolio PDF and the '인턴지원 포폴' Figma). English, first person.
    data.js merges this into works by name. The detail page draws only what is here (site.js renderProject).
    Sections: { key, label, title, intro, blocks: [...] } — block types:
    chain   items [[kicker, text]]                       cause → cause, the last one highlighted
@@ -16,6 +16,83 @@
    qmenu   fixed, items [[file, label, note]]
    list    head, items [...] */
 window.BIP_CASES = {
+  BOLT: {
+    about: 'BOLT (Boundless Operational Livestock Technology) is a vehicle-mounted field-care system for large-animal vets who visit Hanwoo cattle farms. The car brings out the care modules a case needs, and an autonomous mobility base that doubles as a work surface carries them to the animal’s side. Around the hardware, two apps connect the vet and the farmer from before the visit to the follow-up care.',
+    timeline: 'Capstone design · 2026', team: 'Team of two', tools: 'Rhino · Figma',
+    did: [
+      'Ran field research on Hanwoo farms with vets, farmers and inseminators, and synthesised it into 14 pain points.',
+      'Researched cold-chain equipment, drug requirements and restraint hardware, and checked that the system fits in a large car’s boot.',
+      'Drew the AI system architecture, and wrote the story and scripts for the final presentation.'
+    ],
+    cover: 'bolt/cover.jpg', coverAlt: 'The BOLT mobility base carrying two care modules across a cattle farm at sunset',
+    glance: {
+      problem: 'Large-animal vets diagnose and treat alone in the barn, carrying the equipment, the decisions and the physical load themselves.',
+      solution: 'A system built into the vet’s car that prepares the right modules before arrival, brings them to the animal and closes the care loop afterwards.',
+      outcome: 'An autonomous mobility base, 14 care modules, an automated central deck, and apps for the farmer and the vet.'
+    },
+    cs: [
+      { key: 'context', label: 'Context', title: 'Doctors who work outside the hospital',
+        intro: 'Large-animal vets treat cattle, horses, pigs and sheep, and look after the health, productivity and disease control of whole farms, not just single animals. They work in barns and fields rather than clinics, making quick calls with limited equipment in conditions no one controls.',
+        blocks: [
+          { t: 'stats', items: [['3', 'regions of Hanwoo farms visited: Gyeongbuk, Jeonnam and Gangwon'], ['14', 'pain points from the research synthesis'], ['67%', 'of large-animal vets have been injured at work']] },
+          { t: 'steps', head: 'Research process', items: [
+            ['Desk research', 'Literature, digital ethnography and technology benchmarking, to map care by species and the shortage of vets.'],
+            ['Hypotheses', 'Emergency calls and routine visits split into stages, with a pain-point hypothesis for each, to design the field study.'],
+            ['Field research', 'In-depth interviews and shadowing on farms with vets, an industrial-animal clinical professor, farmers and inseminators.'],
+            ['Synthesis', 'Utterance coding, sentiment analysis and co-occurrence maps, clustered in an affinity diagram into 14 pain points.']] }
+        ] },
+      { key: 'problem', label: 'Problem', title: 'Care that rests on one person’s memory and strength',
+        intro: 'Today, deciding what to bring, carrying it and finding it on site all depend on the vet’s memory and stamina. The most precise medical calls are made in the most basic conditions, and one missing item means stopping the treatment and walking back to the car.',
+        blocks: [
+          { t: 'cards', cols: 3, head: 'Three challenges in the AS-IS workflow', items: [
+            ['01', 'Information lost in phone calls', 'Requests and handovers travel by word of mouth, so details about the animal and the case go missing before the vet arrives.'],
+            ['02', 'No assistant, all the physical load', 'With no one to help, the vet carries the kit and handles the animal alone. Better tools alone don’t fix that.'],
+            ['03', 'Non-standard sites, wasted trips', 'Every barn is laid out differently, so the vet goes back and forth between the car and the animal.']] }
+        ] },
+      { key: 'solution', label: 'Solution', title: 'A field-care system that rides in the car',
+        intro: 'BOLT is built into the vet’s car. It prepares the care before arrival, brings what is needed within the vet’s reach, and turns what was used into records for the follow-up.',
+        blocks: [
+          { t: 'cards', cols: 3, items: [
+            ['01', 'Prepare before arrival', 'Preparation starts before the visit, from what the farmer has shared.'],
+            ['02', 'Reduce field friction', 'The supplies come to the vet, not the other way round.'],
+            ['03', 'Close the care loop', 'What was used carries on into the follow-up care.']] },
+          { t: 'img', imgs: [['bolt/system.jpg', 'The system: care modules racked in the boot, a central deck and ramp, and the mobility base that carries modules to the animal.']] }
+        ] },
+      { key: 'mobility', label: 'Mobility', title: 'Mobility base: a work surface that drives itself',
+        intro: 'The mobility base takes the modules coming down from the central deck and drives them to the treatment spot. It reads each module’s size, and the omni-wheels in its top line the module up and lock it in place, so it can carry several at once. At the animal’s side it raises its top to working height, and if something runs out mid-surgery, it can fetch the right module on its own.',
+        blocks: [
+          { t: 'img', imgs: [['bolt/base-top.jpg', 'Each module is placed by its size; the omni-wheel top moves it into position.']] },
+          { t: 'img', imgs: [['bolt/modes.jpg', 'Mobility mode keeps the top low for driving; workstation mode lifts it to working height.']] }
+        ] },
+      { key: 'modules', label: 'Modules', title: '14 care modules and a deck that hands them out',
+        intro: 'Care modules are made for large-animal work and picked by procedure: five common modules (C1–C5) and nine procedure modules (P1–P9), such as obstetrics. Translucent panels show what is inside without opening them, and the bottom tray doubles as the carrying base, so nothing has to be repacked.',
+        blocks: [
+          { t: 'cards', cols: 3, items: [
+            ['C1–C5', 'Common modules', 'The basic supplies every visit needs.'],
+            ['P1–P9', 'Procedure modules', 'Kits for specific procedures, such as P1 Obstetrics.'],
+            ['VOICE', 'Hands-free records', 'When both hands are busy, a voice interface looks up the animal’s record and saves spoken notes.']] },
+          { t: 'img', imgs: [['bolt/deck.jpg', 'The central deck: modules in three-tier racks on either side of a central lane.']] },
+          { t: 'steps', head: 'Only approved modules leave the car', items: [
+            ['Approve', 'The vet approves the module in the app.'],
+            ['Retrieve', 'The deck rises to that rack, and a belt in the cell floor pushes the module onto it.'],
+            ['Align', 'The omni-wheel deck turns the module toward the ramp.'],
+            ['Release', 'The deck lowers and the ramp sends the module out, with no lifting by hand.']] }
+        ] },
+      { key: 'service', label: 'Service', title: 'One loop between the farmer and the vet',
+        intro: 'BOLT ties the farmer’s request, the vet’s preparation, the equipment on site and the follow-up into one flow. The vet prepares from the symptoms and treatments the farmer has shared, calls up the modules with the right drugs and tools on site, and afterwards both share the care schedule and how the animal is doing.',
+        blocks: [
+          { t: 'steps', items: [
+            ['Before: a case-based checklist', 'From the animal and the farm, the vet checks which modules and supplies the case needs.'],
+            ['During: store, carry and use', 'Supplies stay organised in the car, and only the modules the case needs come out.'],
+            ['After: return and restock', 'Used supplies are returned and refilled, and the record links to the follow-up and the next visit.']] },
+          { t: 'img', fit: 'narrow', imgs: [['bolt/loop.jpg', 'BOLT between the farmer app and the vet dashboard.']] },
+          { t: 'img', cols: 2, imgs: [
+            ['bolt/farmer-app.jpg', 'Farmer app: request a visit with the symptoms and any first aid given, then share photos and notes during the follow-up.'],
+            ['bolt/vet-dashboard.jpg', 'Vet dashboard: schedules, follow-ups and requests by farm, with each case kept as a timeline by barn and pen.']] }
+        ] }
+    ]
+  },
+
   AXIIS: {
     about: 'AXIIS is a remote collaboration platform that brings a distant expert’s eyes and hands to the site. A video call carries words and screens; AXIIS carries action. Through VR and controllers, the expert connects to a robot on site to look around, reach the object and step in — so the expert doesn’t have to travel for the work to arrive.',
     team: 'Team of four', tools: 'Rhino · Midjourney · Figma',
