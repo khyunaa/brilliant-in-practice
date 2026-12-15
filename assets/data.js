@@ -15,8 +15,8 @@ window.BIP = (() => {
       links: [['Instagram', 'https://www.instagram.com/official.toky/']] },
     { name: 'flAsk', cat: 'uxui', line: 'A community app for SKY university students', tags: [], year: '', thumb: 'flask.jpg' },
     { name: 'Repicka', cat: 'uxui', line: 'A second-hand marketplace for buying and renting Korea University replica jerseys', tags: ['Team'], year: '2025' }
-  ].map((w, i) => ({ ...w, id: pad(i + 1), timeline: '', team: '', role: '', tools: '',
-    x: [22, 70, 34, 80, 18, 60][i] + '%', y: [86, 20, 70, 90, 30, 78][i] + '%' }));
+  ].map((w, i) => ({ timeline: '', team: '', role: '', tools: '', ...w, ...((window.BIP_CASES || {})[w.name] || {}), id: pad(i + 1),
+    x: [22, 70, 34, 80, 18, 60][i] + '%', y: [86, 20, 70, 90, 30, 78][i] + '%' }));  /* 12.15: detail content comes from cases.js by name */
   const meta = w => [CAT[w.cat], w.year, ...w.tags].filter(Boolean).join(' · ');
 
   /* notes — placeholders until real notes exist (body language: decision ⑪) */

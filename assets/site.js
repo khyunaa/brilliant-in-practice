@@ -305,7 +305,7 @@ $('#prows').innerHTML = D.CAT_ORDER.map(c => { const n = D.works.filter(w => w.c
 
 /* selected work — every project as a row of cards that keeps looping (pauses on hover/focus) */
 const wTrack = $('#wtrack');
-const wImg = w => w.thumb ? `<div class="ph has" style="--x:${w.x};--y:${w.y}"><img src="assets/works/${w.thumb}?v=202612151350" alt="" width="688" height="480" loading="lazy" decoding="async"></div>` : ph(w);
+const wImg = w => w.thumb ? `<div class="ph has" style="--x:${w.x};--y:${w.y}"><img src="assets/works/${w.thumb}?v=202612151600" alt="" width="688" height="480" loading="lazy" decoding="async"></div>` : ph(w);
 const wCard = (w, dup) => `<a class="wc" href="#project-${w.id}"${dup ? ' aria-hidden="true" tabindex="-1"' : ''}>${wImg(w)}<div><h3>${w.name}</h3><p class="ln">${esc(w.line)}</p><p>${D.meta(w)}</p></div></a>`;
 let wReps = 0;
 function buildMarquee() {
@@ -395,13 +395,38 @@ $('#wTabs').addEventListener('click', e => { const b = e.target.closest('.tab');
 let spy = null;
 function renderProject(id) {
   const N = D.works.length, k = Math.max(0, D.works.findIndex(w => w.id === id)), w = D.works[k], prev = D.works[(k + N - 1) % N], next = D.works[(k + 1) % N];
-  /* 12.15: only blocks with real content are drawn — no placeholder text or IMAGE boxes. Each block appears once its data is in
-     data.js: timeline / team / role / tools, did [lines], links, cover (file in assets/works), glance { problem, solution, outcome },
-     cs [{ key, label, title, intro, imgs: [[file, caption], …] }] (section tabs appear from two sections) */
+  /* 12.15: only blocks with real content are drawn — no placeholder text or IMAGE boxes. Content per project lives in cases.js
+     (timeline / team / role / tools, about, did, links, cover, glance, cs sections with blocks — see the list at the top of cases.js) */
   const facts = [['Timeline', w.timeline], ['Team', w.team], ['My role', w.role], ['Tools', w.tools]].filter(f => f[1]);
   const did = w.did || [], links = w.links || [], secs = (w.cs || []).filter(c => c.title);
   const gl = w.glance ? [['PROBLEM', w.glance.problem], ['SOLUTION', w.glance.solution], ['OUTCOME', w.glance.outcome]].filter(g => g[1]) : [];
-  const img = (f, cap) => `<figure><img src="assets/works/${f}?v=202612151350" alt="${esc(cap || '')}" loading="lazy" decoding="async">${cap ? `<figcaption>${esc(cap)}</figcaption>` : ''}</figure>`;
+  const V = '?v=202612151600';
+  const img = (f, cap, alt) => `<figure><img src="assets/works/${f}${V}" alt="${esc(alt || cap || '')}" loading="lazy" decoding="async">${cap ? `<figcaption>${esc(cap)}</figcaption>` : ''}</figure>`;
+  const head = b => b.head ? `<p class="bh">${esc(b.head)}</p>` : '';
+  const arrow = '<span class="ar" aria-hidden="true">→</span>';
+  const BL = {
+    chain: b => `<ol class="chain">${b.items.map(([kk, t], i) => `<li${i === b.items.length - 1 ? ' class="on"' : ''}><b>${esc(kk)}</b><p>${esc(t)}</p></li>`).join('')}</ol>`,
+    cards: b => `${head(b)}<div class="cards c${b.cols || 3}">${b.items.map(([kk, t, p]) => `<div>${kk ? `<i>${esc(kk)}</i>` : ''}<h3>${esc(t)}</h3>${p ? `<p>${esc(p)}</p>` : ''}</div>`).join('')}</div>`,
+    steps: b => `${head(b)}<ol class="steps${b.items.length === 3 ? ' three' : ''}">${b.items.map(([t, p, tag], i) => `<li><i>${pad(i + 1)}${tag ? `<em>${esc(tag)}</em>` : ''}</i><b>${esc(t)}</b><p>${esc(p)}</p></li>`).join('')}</ol>`,
+    ins: b => `<div class="ins"><b>${esc(b.k || 'KEY INSIGHT')}</b><blockquote>${esc(b.q)}</blockquote>${b.s ? `<small>${esc(b.s)}</small>` : ''}</div>`,
+    stats: b => `${head(b)}<div class="stats">${b.items.map(([v, l]) => `<div><strong>${esc(v)}</strong><span>${esc(l)}</span></div>`).join('')}</div>`,
+    compare: b => `${head(b)}<div class="cmp2">${b.items.map(c => `<div${c.on ? ' class="on"' : ''}><small>${esc(c.k)}</small><h3>${esc(c.title)}</h3>${c.flow ? `<p class="fl">${c.flow.map(x => `<span>${esc(x)}</span>`).join(arrow)}</p>` : ''}<ul>${c.pts.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>`).join(`<span class="ar big" aria-hidden="true">→</span>`)}</div>`,
+    table: b => `<div class="tbl ${b.cls || ''}"><table><thead><tr>${b.head.map(h => `<th scope="col">${esc(h)}</th>`).join('')}</tr></thead><tbody>${b.rows.map((r, i) => `<tr${i === b.hi ? ' class="on"' : ''}>${r.map((c, j) => j === 0 ? `<th scope="row">${esc(c)}</th>` : `<td data-l="${esc(b.head[j])}">${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`,
+    trade: b => {
+      const [l, c, r] = b.nodes, [a1, a2] = b.links;
+      const node = (n, on) => `<div class="nd${on ? ' on' : ''}"><b>${esc(n[0])}</b>${n[1] ? `<small>${esc(n[1])}</small>` : ''}</div>`;
+      const lane = (to, back, dir) => `<div class="ln ${dir}"><span class="give">${esc(to)}</span><span class="bk">${esc(back)}</span></div>`;
+      return `<div class="trade">${node(l)}${lane(a1[0], a1[1], 'r')}${node(c, true)}${lane(a2[0], a2[1], 'l')}${node(r)}</div>`;
+    },
+    flow: b => `${head(b)}<p class="flow">${b.items.map((x, i) => `<span${i === b.items.length - 1 ? ' class="on"' : ''}>${esc(x)}</span>`).join(arrow)}</p>`,
+    img: b => `${head(b)}<div class="media${b.fit ? ' ' + b.fit : b.imgs.length === 2 ? ' h' : b.imgs.length > 2 ? ' t' : ''}">${b.imgs.map(([f, cap, alt]) => img(f, cap, alt)).join('')}</div>`,
+    track: b => `${head(b)}<ol class="track">${b.items.map(([t, sub, done]) => `<li${done ? ' class="done"' : ''}><i aria-hidden="true"></i><b>${esc(t)}</b><span>${esc(sub)}</span><small>${done ? 'Done' : 'Planned'}</small></li>`).join('')}</ol>`,
+    icons: b => `<div class="icons">${b.rows.map(r => `<div><p class="bh">${esc(r.k)}</p><ul>${r.items.map(([f, l]) => `<li><img src="assets/works/flask/ic-${f}.png${V}" alt="" width="80" height="80" loading="lazy"><span>${esc(l)}</span></li>`).join('')}</ul></div>`).join('')}</div>`,
+    qmenu: b => `<div class="qmenu"><ul>${b.items.map(([f, l, note], i) => `<li${i >= b.fixed ? ' class="tr"' : ''}>${i >= b.fixed ? '<em>HOT</em>' : ''}<img src="assets/works/flask/ic-${f}.png${V}" alt="" width="72" height="72" loading="lazy"><span>${esc(l)}</span>${note ? `<small>${esc(note)}</small>` : ''}</li>`).join('')}</ul><p class="lg"><span>Fixed — never moves</span><span>Trend — changes once a day</span></p></div>`,
+    list: b => `${head(b)}<ul class="blist">${b.items.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`
+  };
+  const block = b => BL[b.t] ? `<div class="blk rv">${BL[b.t](b)}</div>` : '';
+  const legacy = c => (c.imgs || []).length ? `<div class="media${c.imgs.length === 2 ? ' h' : c.imgs.length > 2 ? ' t' : ''} rv">${c.imgs.map(([f, cap]) => img(f, cap)).join('')}</div>` : '';
   const el = $('#pDetail');
   el.innerHTML = `
   <div class="wrap dt-hd">
@@ -409,13 +434,14 @@ function renderProject(id) {
     <p class="t-c rv kick">${D.CAT[w.cat].toUpperCase()}${w.year ? ' · ' + w.year : ''}</p>
     <h1 class="t-t rv d1">${w.name}</h1>
     <p class="lead rv d1">${esc(w.line)}</p>
+    ${w.about ? `<p class="about rv d1">${esc(w.about)}</p>` : ''}
     ${facts.length ? `<dl class="facts rv d2">${facts.map(([t, v]) => `<div><dt>${t}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : ''}
     ${did.length ? `<div class="did rv d2"><b>What I did</b><ul>${did.map(d => `<li>${esc(d)}</li>`).join('')}</ul></div>` : ''}
     ${links.length ? `<div class="acts rv d2">${links.map(([l, u]) => `<a class="btn w" href="${u}" target="_blank" rel="noopener noreferrer">${esc(l)} <span aria-hidden="true">↗</span></a>`).join('')}</div>` : ''}
   </div>
-  ${w.cover || gl.length ? `<div class="wrap">${w.cover ? `<div class="dt-cover rv">${img(w.cover)}</div>` : ''}${gl.length ? `<h2 class="t-h2 glance rv">At a glance</h2><div class="sum rv">${gl.map(([t, v]) => `<div><b>${t}</b><p>${esc(v)}</p></div>`).join('')}</div>` : ''}</div>` : ''}
+  ${w.cover || gl.length ? `<div class="wrap">${w.cover ? `<div class="dt-cover rv">${img(w.cover, '', w.coverAlt)}</div>` : ''}${gl.length ? `<h2 class="t-h2 glance rv">At a glance</h2><div class="sum rv">${gl.map(([t, v]) => `<div><b>${t}</b><p>${esc(v)}</p></div>`).join('')}</div>` : ''}</div>` : ''}
   ${secs.length > 1 ? `<nav class="stabs" aria-label="Sections"><div class="wrap">${secs.map(c => `<button data-sec="${c.key}">${esc(c.label)}</button>`).join('')}</div></nav>` : ''}
-  ${secs.length ? `<div class="wrap">${secs.map((c, i) => `<section class="cs" id="cs-${c.key}"><span class="no rv">${pad(i + 1)} · ${esc(c.label).toUpperCase()}</span><h2 class="t-h rv">${esc(c.title)}</h2>${c.intro ? `<p class="intro rv">${esc(c.intro)}</p>` : ''}${(c.imgs || []).length ? `<div class="media${c.imgs.length === 2 ? ' h' : c.imgs.length > 2 ? ' t' : ''} rv">${c.imgs.map(([f, cap]) => img(f, cap)).join('')}</div>` : ''}</section>`).join('')}</div>` : ''}
+  ${secs.length ? `<div class="wrap">${secs.map((c, i) => `<section class="cs" id="cs-${c.key}"><span class="no rv">${pad(i + 1)} · ${esc(c.label).toUpperCase()}</span><h2 class="t-h rv">${esc(c.title)}</h2>${c.intro ? `<p class="intro rv">${esc(c.intro)}</p>` : ''}${(c.blocks || []).map(block).join('')}${legacy(c)}</section>`).join('')}</div>` : ''}
   <div class="wrap pn"><a href="#project-${prev.id}"><small>‹ Previous</small><b>${prev.name}</b></a><a href="#project-${next.id}"><small>Next ›</small><b>${next.name}</b></a></div>
   <div class="wrap c"><a class="btn d" href="#work">View all work →</a></div>`;
   if (spy) { spy.disconnect(); spy = null; }

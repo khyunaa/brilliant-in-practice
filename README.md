@@ -9,13 +9,14 @@ index.html          화면 7개의 뼈대 (Home · Work · Work Detail · About 
 favicon.svg         심볼 파비콘
 assets/site.css     공통 토큰(색·글자 크기·버튼·탭·헤더·푸터)
 assets/pages.css    화면별 스타일
+assets/cases.js     작업 상세 페이지 내용 — 작업 이름별(TOKY · flAsk), 블록 종류는 파일 맨 위 설명
 assets/data.js      콘텐츠 — 작업, 노트, 인터뷰, 활동 이력
 assets/site.js      동작 — 화면 이동, 심볼 인트로, 캐러셀, 인터뷰 캡슐, 글쓰기 에디터
 ```
 
 ## 콘텐츠 바꾸기
 
-- 작업·노트·인터뷰·활동 이력은 `assets/data.js`만 고치면 됩니다.
+- 작업·노트·인터뷰·활동 이력은 `assets/data.js`만 고치면 됩니다. 작업 상세(케이스 스터디)는 `assets/cases.js`, 이미지는 `assets/works/<작업>/`.
 - 작업 12개와 노트 18개는 아직 자리 표시 내용입니다.
 - 화면 주소: `#home` `#work` `#about` `#notes` `#write` `#project-01`~`12` `#note-01`~`18`, `#contact`(Home 하단 연락 카드로 이동)
 - Home 구성(2026.12.13 밤): 하프톤 포털 히어로 → Experience 타임라인 축약판 → Selected work(작업 카드가 한 줄로 계속 흐름, 마우스·포커스에서 멈춤) → What I do → A few sides of me(가챠) → Notes(3편 이상일 때) → Let’s talk → 푸터
