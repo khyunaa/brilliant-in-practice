@@ -378,6 +378,14 @@
 /* 12.17 clips (BOLT prototypes): same frame as images; the poster holds the size before it loads */
 .media video{display:block;width:100%;height:auto;border-radius:var(--rc);background:var(--surface)}
 .media.phone video{border-radius:24px;border:1px solid var(--line)}
+.media figure .fr{display:contents}
+/* 12.17 'duo': two cells side by side, one clip each (BOLT farmer app · vet dashboard). Both frames are the same height;
+   each clip keeps its own shape inside, centred on the surface panel */
+.media.duo{grid-template-columns:1fr 1fr}
+.media.duo figure{display:grid;align-content:start;gap:10px}
+.media.duo .fr{display:flex;align-items:center;justify-content:center;height:clamp(420px,44vw,600px);padding:clamp(20px,2.6vw,36px);background:var(--surface);border-radius:var(--rc)}
+.media.duo .fr video{width:auto;height:auto;max-width:100%;max-height:100%;border-radius:14px;border:1px solid var(--line);background:none}
+@media(max-width:640px){.media.duo{grid-template-columns:1fr;gap:28px}.media.duo .fr{height:auto}.media.duo .fr video{max-height:min(520px,110vw)}}
 .media.phone.n3,.media.phone.n4{gap:clamp(12px,2.2vw,32px)}
 .media.phone.n3 figure,.media.phone.n4 figure{width:auto;flex:1 1 0;max-width:260px}
 .media.narrow{padding:clamp(24px,4vw,56px);border-radius:var(--rc);background:var(--surface)}
