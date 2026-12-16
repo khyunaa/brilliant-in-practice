@@ -394,6 +394,75 @@ window.BIP_CASES = {
     ]
   },
 
+  /* 12.16 — VERi, from the '베리 서비스' Figma (LZr8SVemwmky1vZ7zYogI9). Screens only from its 'Page 11' page (1206:2627);
+     story from its onboarding, splash, feature-plan and to-do pages. Year, team and role to confirm. */
+  VERi: {
+    about: 'VERi is a reading app for keeping the sentences you want to remember. The books you are reading and the ones you have finished sit on one shelf. Photograph a page and the app reads the text for you, so a sentence becomes a reading card: filed under its book, kept to yourself or shared with other readers. Its line: “Harvest your own sentences.”',
+    role: 'UI Design · Planning', tools: 'Figma',
+    did: [
+      'Planned the service and designed the app, from onboarding and home to the shelf, reading cards and community.',
+      'Put the reading card at the centre of onboarding, as the feature that sets VERi apart.',
+      'Worked out how privacy works between a book and its cards, and designed the flow from a photo to a shared card.'
+    ],
+    cover: 'veri/cover.jpg', coverAlt: 'Five VERi screens: the shelf, home, a finished reading card, the reading-card list and a card shared to an Instagram story',
+    glance: {
+      problem: 'Keeping a sentence from a book means typing it out, and the note ends up apart from the book it came from.',
+      solution: 'Photograph the page; text recognition turns the sentence into a reading card that lives with its book and can be shared.',
+      outcome: 'An app with a shelf, reading cards made from photos, privacy by book and by card, and sharing to the community and Instagram.'
+    },
+    cs: [
+      { key: 'concept', label: 'Concept', title: 'Read. Record. Share.',
+        intro: 'VERi is built around one habit: keeping the sentences that stay with you. Onboarding makes three promises, and the rest of the app follows them.',
+        blocks: [
+          { t: 'cards', cols: 3, items: [
+            ['READ', 'Every book in one place', 'The books you are reading and the ones you have finished, on one shelf.'],
+            ['RECORD', 'Just take a photo', 'Photograph the sentence you want to keep, and text recognition types it for you.'],
+            ['SHARE', 'Meet other readers’ sentences', 'Share your sentences, and find the ones other people kept.']] }
+        ] },
+      { key: 'shelf', label: 'Shelf', title: 'A shelf that picks up where you left off',
+        intro: 'Home opens on the book you are reading, with a link to carry on, then your latest reading cards and today’s most-read books. The shelf shows every book as a list or as covers, filtered by reading status, sorted and searchable.',
+        blocks: [
+          { t: 'img', fit: 'phone n3', imgs: [
+            ['veri/home.webp', 'Home: the book you are reading, your reading cards and today’s picks.'],
+            ['veri/shelf-list.webp', 'The shelf as a list, with rating, status and the date added.'],
+            ['veri/shelf-grid.webp', 'The same shelf as covers, filtered to books in progress.']] }
+        ] },
+      { key: 'card', label: 'Reading card', title: 'From a photo to a reading card',
+        intro: 'The camera sits in the middle of the tab bar. Take a photo of the page, check the text the app found, and the sentence becomes a card with the photo, a title and the book it came from.',
+        blocks: [
+          { t: 'steps', items: [
+            ['Photograph', 'Take a photo of the page with the sentence on it.'],
+            ['Check the text', 'The app reads it; tap the text box to fix anything, or retake the photo.'],
+            ['Make the card', 'The sentence sits on the photo with a title and the book, ready to save or share to Instagram.'],
+            ['Choose who sees it', 'Keep the card to yourself, or open it to the community.']] },
+          { t: 'img', fit: 'phone n4', imgs: [
+            ['veri/loading.webp', 'Reading the text from the photo.'],
+            ['veri/ocr.webp', 'The recognised text, editable before moving on.'],
+            ['veri/done.webp', 'The finished reading card.'],
+            ['veri/public.webp', 'Keep it to yourself, or show it to the community.']] }
+        ] },
+      { key: 'cards', label: 'Cards', title: 'Cards that stay with their book',
+        intro: 'Every reading card belongs to a book. The cards tab lists them with their sentence, book and date, and a card can go straight to an Instagram story. Privacy follows the same link between a book and its cards.',
+        blocks: [
+          { t: 'img', fit: 'phone', imgs: [
+            ['veri/cards-list.webp', 'Reading cards: the sentence, the book and the date.'],
+            ['veri/story.webp', 'A reading card shared to an Instagram story.']] },
+          { t: 'cards', cols: 3, head: 'Privacy, book by book', items: [
+            ['LOCK A BOOK', 'Its cards lock too', 'Making a book private hides every reading card from it at once.'],
+            ['OPEN IT AGAIN', 'Cards stay as they were', 'Opening the book again leaves its cards private; each card is opened on its own.'],
+            ['OPEN ONE CARD', 'The book comes first', 'Opening a card from a private book asks to open the book as well.']] }
+        ] },
+      { key: 'community', label: 'Community', title: 'Following, not chatting',
+        intro: 'The community gathers public reading cards and posts about books. It is built on following other readers and sharing by link, not on messages.',
+        blocks: [
+          { t: 'cards', cols: 3, items: [
+            ['POSTS', 'Write about a book', 'Reviews, recommendations, new books, authors, questions and event write-ups, each tagged with a book.'],
+            ['FOLLOW', 'A feed of people you follow', 'Follow other readers, see only their posts, and share profiles and posts by link.'],
+            ['NO CHAT', 'Likes, not messages', 'Posts collect likes and comments; there is no chat or DM.']] }
+        ] }
+    ]
+  },
+
   /* 12.15 — three Prometheus (intercollegiate AI club) projects, from each team's Figma file.
      Content follows the final demo-day panel (export page) and the final UI, not the references or early screens. */
   Nikeypoint: {
