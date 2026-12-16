@@ -34,7 +34,6 @@ window.BIP_CASES = {
       { key: 'context', label: 'Context', title: 'Doctors who work outside the hospital',
         intro: 'Large-animal vets treat cattle, horses, pigs and sheep, and look after the health, productivity and disease control of whole farms, not just single animals. They work in barns and fields rather than clinics, making quick calls with limited equipment in conditions no one controls.',
         blocks: [
-          { t: 'stats', items: [['3', 'regions of Hanwoo farms visited: Gyeongbuk, Jeonnam and Gangwon'], ['14', 'pain points from the research synthesis'], ['67%', 'of large-animal vets have been injured at work']] },
           { t: 'steps', head: 'Research process', items: [
             ['Desk research', 'Literature, digital ethnography and technology benchmarking, to map care by species and the shortage of vets.'],
             ['Hypotheses', 'Emergency calls and routine visits split into stages, with a pain-point hypothesis for each, to design the field study.'],
