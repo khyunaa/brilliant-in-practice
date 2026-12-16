@@ -404,7 +404,7 @@ window.BIP_CASES = {
       'Turned the filming rules into a four-step guide before upload: 5–10 seconds, side view, one runner, running only, whole body.',
       'Designed the results: each measure on a bar against the normal range, feedback in plain words, and a button back to that moment in the video.'
     ],
-    cover: 'nikeypoint/cover.jpg', coverAlt: 'Four Nikeypoint screens: a filming guide, video upload, the start screen and results',
+    cover: 'nikeypoint/cover.jpg', coverAlt: 'Five iPhones in an isometric group showing Nikeypoint: personal details, the side-view and whole-body filming guides, results and the analysis screen',
     glance: {
       problem: 'People start running to get healthy, then hurt their knees through poor form — and nothing tells them what is wrong.',
       solution: 'Upload a short side-view clip; the app measures three running metrics and gives feedback grounded in expert runs.',
