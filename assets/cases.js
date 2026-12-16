@@ -86,9 +86,8 @@ window.BIP_CASES = {
             ['During: store, carry and use', 'Supplies stay organised in the car, and only the modules the case needs come out.'],
             ['After: return and restock', 'Used supplies are returned and refilled, and the record links to the follow-up and the next visit.']] },
           { t: 'img', fit: 'narrow', imgs: [['bolt/loop.jpg', 'BOLT between the farmer app and the vet dashboard.']] },
-          { t: 'img', cols: 2, imgs: [
-            ['bolt/farmer-app.jpg', 'Farmer app: request a visit with the symptoms and any first aid given, then share photos and notes during the follow-up.'],
-            ['bolt/vet-dashboard.jpg', 'Vet dashboard: schedules, follow-ups and requests by farm, with each case kept as a timeline by barn and pen.']] }
+          { t: 'img', fit: 'phone', imgs: [['bolt/farmer-app.webm', 'Farmer app prototype: the farm’s pens at a glance, a visit request with the symptoms recorded by voice, and each case as it moves along.']] },
+          { t: 'img', imgs: [['bolt/vet-dashboard.webm', 'Vet dashboard prototype: a briefing before each farm visit with the recommended modules, and each animal’s case as a timeline of records and the modules used.']] }
         ] }
     ]
   },

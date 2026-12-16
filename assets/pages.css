@@ -375,6 +375,9 @@
 .media.phone{grid-template-columns:none;display:flex;justify-content:center;gap:clamp(24px,5vw,72px);padding:clamp(28px,4.5vw,64px) clamp(20px,3vw,40px);border-radius:var(--rc);background:var(--surface)}
 .media.phone figure{width:min(320px,44%);align-content:start}
 .media.phone img{border-radius:24px;border:1px solid var(--line)}
+/* 12.17 clips (BOLT prototypes): same frame as images; the poster holds the size before it loads */
+.media video{display:block;width:100%;height:auto;border-radius:var(--rc);background:var(--surface)}
+.media.phone video{border-radius:24px;border:1px solid var(--line)}
 .media.phone.n3,.media.phone.n4{gap:clamp(12px,2.2vw,32px)}
 .media.phone.n3 figure,.media.phone.n4 figure{width:auto;flex:1 1 0;max-width:260px}
 .media.narrow{padding:clamp(24px,4vw,56px);border-radius:var(--rc);background:var(--surface)}
@@ -406,7 +409,7 @@
   .tbl.rules tbody th{width:auto}
   .media.phone{gap:16px;padding-inline:16px}
   .media.phone figure{width:50%}
-  .media.phone img{border-radius:14px}
+  .media.phone img,.media.phone video{border-radius:14px}
   .media.phone.n3,.media.phone.n4{flex-wrap:wrap;row-gap:24px}
   .media.phone.n3 figure,.media.phone.n4 figure{flex:0 0 calc(50% - 8px)}
 }

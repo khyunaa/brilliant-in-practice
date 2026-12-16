@@ -305,7 +305,7 @@ $('#prows').innerHTML = D.CAT_ORDER.map(c => { const n = D.works.filter(w => w.c
 
 /* selected work — every project as a row of cards that keeps looping (pauses on hover/focus) */
 const wTrack = $('#wtrack');
-const wImg = w => w.thumb ? `<div class="ph has" style="--x:${w.x};--y:${w.y}"><img src="assets/works/${w.thumb}?v=202612161840" alt="" width="688" height="480" loading="lazy" decoding="async">${w.mini ? '<span class="mini">Mini project</span>' : ''}</div>` : ph(w);
+const wImg = w => w.thumb ? `<div class="ph has" style="--x:${w.x};--y:${w.y}"><img src="assets/works/${w.thumb}?v=202612170450" alt="" width="688" height="480" loading="lazy" decoding="async">${w.mini ? '<span class="mini">Mini project</span>' : ''}</div>` : ph(w);
 const wCard = (w, dup) => `<a class="wc" href="#project-${w.id}"${dup ? ' aria-hidden="true" tabindex="-1"' : ''}>${wImg(w)}<div><h3>${w.name}</h3><p class="ln">${esc(w.line)}</p><p>${D.meta(w)}</p></div></a>`;
 let wReps = 0;
 function buildMarquee() {
@@ -393,7 +393,7 @@ function applyWork(anim) {
 $('#wTabs').addEventListener('click', e => { const b = e.target.closest('.tab'); if (b) { workFilter = b.dataset.f; applyWork(true); } });
 
 /* ================= WORK DETAIL ================= */
-let spy = null;
+let spy = null, vidIO = null;
 function renderProject(id) {
   const N = D.works.length, k = Math.max(0, D.works.findIndex(w => w.id === id)), w = D.works[k], prev = D.works[(k + N - 1) % N], next = D.works[(k + 1) % N];
   /* 12.15: only blocks with real content are drawn — no placeholder text or IMAGE boxes. Content per project lives in cases.js
@@ -401,8 +401,11 @@ function renderProject(id) {
   const facts = [['Timeline', w.timeline], ['Team', w.team], ['My role', w.role], ['Tools', w.tools]].filter(f => f[1]);
   const did = w.did || [], links = w.links || [], secs = (w.cs || []).filter(c => c.title);
   const gl = w.glance ? [['PROBLEM', w.glance.problem], ['SOLUTION', w.glance.solution], ['OUTCOME', w.glance.outcome]].filter(g => g[1]) : [];
-  const V = '?v=202612161840';
-  const img = (f, cap, alt) => `<figure><img src="assets/works/${f}${V}" alt="${esc(alt || cap || '')}" loading="lazy" decoding="async">${cap ? `<figcaption>${esc(cap)}</figcaption>` : ''}</figure>`;
+  const V = '?v=202612170450';
+  /* 12.17: a .webm file is a muted looping clip — WebM (VP9) first, the .mp4 beside it for older Safari, the -poster.jpg until it plays.
+     Clips play only while on screen (vidIO below) and never autoplay when reduced motion is on — then they show controls instead. */
+  const vid = (f, cap, alt) => { const b = `assets/works/${f.replace(/\.webm$/, '')}`; return `<figure class="vid"><video ${RM ? 'controls' : 'muted loop playsinline data-auto'} preload="none" poster="${b}-poster.jpg${V}" aria-label="${esc(alt || cap || '')}"><source src="${b}.webm${V}" type="video/webm"><source src="${b}.mp4${V}" type="video/mp4"></video>${cap ? `<figcaption>${esc(cap)}</figcaption>` : ''}</figure>`; };
+  const img = (f, cap, alt) => /\.webm$/.test(f) ? vid(f, cap, alt) : `<figure><img src="assets/works/${f}${V}" alt="${esc(alt || cap || '')}" loading="lazy" decoding="async">${cap ? `<figcaption>${esc(cap)}</figcaption>` : ''}</figure>`;
   const head = b => b.head ? `<p class="bh">${esc(b.head)}</p>` : '';
   const arrow = '<span class="ar" aria-hidden="true">→</span>';
   const BL = {
@@ -457,6 +460,9 @@ function renderProject(id) {
     $$('.cs', el).forEach(c => spy.observe(c));
   }
   observe(el);
+  if (vidIO) vidIO.disconnect();
+  vidIO = new IntersectionObserver(es => es.forEach(e => { const v = e.target; if (e.isIntersecting) { const p = v.play(); if (p) p.catch(() => {}); } else v.pause(); }), { threshold: .25 });
+  $$('video[data-auto]', el).forEach(v => vidIO.observe(v));
   if (window.HTF) HTF.scan(el);
   document.title = `${w.name} — Hyuna Kim`;
 }
