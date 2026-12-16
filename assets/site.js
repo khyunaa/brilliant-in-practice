@@ -305,7 +305,7 @@ $('#prows').innerHTML = D.CAT_ORDER.map(c => { const n = D.works.filter(w => w.c
 
 /* selected work — every project as a row of cards that keeps looping (pauses on hover/focus) */
 const wTrack = $('#wtrack');
-const wImg = w => w.thumb ? `<div class="ph has" style="--x:${w.x};--y:${w.y}"><img src="assets/works/${w.thumb}?v=202612161215" alt="" width="688" height="480" loading="lazy" decoding="async">${w.mini ? '<span class="mini">Mini project</span>' : ''}</div>` : ph(w);
+const wImg = w => w.thumb ? `<div class="ph has" style="--x:${w.x};--y:${w.y}"><img src="assets/works/${w.thumb}?v=202612161225" alt="" width="688" height="480" loading="lazy" decoding="async">${w.mini ? '<span class="mini">Mini project</span>' : ''}</div>` : ph(w);
 const wCard = (w, dup) => `<a class="wc" href="#project-${w.id}"${dup ? ' aria-hidden="true" tabindex="-1"' : ''}>${wImg(w)}<div><h3>${w.name}</h3><p class="ln">${esc(w.line)}</p><p>${D.meta(w)}</p></div></a>`;
 let wReps = 0;
 function buildMarquee() {
@@ -334,7 +334,7 @@ const TL_KIND = { web: 'Website', news: 'Article', ig: 'Instagram', fb: 'Faceboo
 const tlLinks = t => (t.links || []).length ? `<div class="tlkw"><div class="tlk">${t.links.map(([k, u, ic, lb], j) => `<a href="${u}" target="_blank" rel="noopener noreferrer" style="--j:${j}" aria-label="${esc(t.org)} — ${lb || TL_KIND[k]} (opens in a new tab)"><img src="assets/icons/${ic || k}.png" alt="" width="16" height="16" loading="lazy" decoding="async"><span>${lb || TL_KIND[k]}</span></a>`).join('')}</div></div>` : '';
 const tlMo = d => d[0] * 12 + d[1] - 1;
 function tlRow(t, i, open) {
-  const L = tlPct(t.s), R = t.e ? tlPct(t.e) + 100 / TL_N : tlNowPct, more = open && t.desc;
+  const L = tlPct(t.s), R = t.e ? Math.min(tlPct(t.e) + 100 / TL_N, tlNowPct) : tlNowPct, /* an end month that hasn't finished yet stops at the NOW line */ more = open && t.desc;
   const label = `<b>${esc(t.org)}</b><span>${esc(t.role)}<span class="tpd"><i> · </i>${D.period(t)}</span></span>${tlLinks(t)}`;
   return `<div class="tlr${more ? ' xp' : ''}" data-cat="${t.cat}" data-s="${tlMo(t.s)}" data-e="${t.e ? tlMo(t.e) : TL_NOW}" style="--d:${i * 60}ms"><div class="tll">${label}${more ? `<button class="tlx" aria-expanded="false" aria-controls="tld${i}" aria-label="More about ${esc(t.org)}">+</button>` : ''}</div><div class="trk" aria-hidden="true"><i class="bar" style="left:${L}%;width:${Math.max(.8, R - L)}%;--l:${L};--w:${Math.max(.8, R - L)}"></i></div>${more ? `<div class="tld" id="tld${i}" hidden><p>${esc(t.desc)}</p>${t.rel ? `<p class="rel"><span>RELATED</span>${t.rel.map(([l, h]) => h ? `<a href="${h}">${l} →</a>` : `<span class="r">${l}</span>`).join('')}</p>` : ''}</div>` : ''}</div>`;
 }
@@ -401,7 +401,7 @@ function renderProject(id) {
   const facts = [['Timeline', w.timeline], ['Team', w.team], ['My role', w.role], ['Tools', w.tools]].filter(f => f[1]);
   const did = w.did || [], links = w.links || [], secs = (w.cs || []).filter(c => c.title);
   const gl = w.glance ? [['PROBLEM', w.glance.problem], ['SOLUTION', w.glance.solution], ['OUTCOME', w.glance.outcome]].filter(g => g[1]) : [];
-  const V = '?v=202612161215';
+  const V = '?v=202612161225';
   const img = (f, cap, alt) => `<figure><img src="assets/works/${f}${V}" alt="${esc(alt || cap || '')}" loading="lazy" decoding="async">${cap ? `<figcaption>${esc(cap)}</figcaption>` : ''}</figure>`;
   const head = b => b.head ? `<p class="bh">${esc(b.head)}</p>` : '';
   const arrow = '<span class="ar" aria-hidden="true">→</span>';

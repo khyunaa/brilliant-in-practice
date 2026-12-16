@@ -84,7 +84,7 @@ window.BIP = (() => {
       links: [['web', 'https://9oormthon.university/', 'goorm'], ['ig', 'https://www.instagram.com/9oormthonuniv.official/']] },
     { org: 'Korea Consumer Forum, Team White (28th)', role: 'Member', s: [2025, 3], e: [2025, 9], cat: 'prog',
       links: [['web', 'https://ateamwhite.kcforum.co.kr/', 'teamwhite'], ['ig', 'https://www.instagram.com/ateamwhite/']] },
-    { org: 'Prometheus · Intercollegiate AI Club', role: 'UX/UI & Content Designer (7th)', s: [2025, 4], e: null, cat: 'club', home: true,
+    { org: 'Prometheus · Intercollegiate AI Club', role: 'UX/UI & Content Designer (7th)', s: [2025, 4], e: [2026, 7], cat: 'club', home: true,
       links: [['web', 'https://prometheus-ai.net/', 'prometheus']] },
     { org: 'DAO SOLUTION', role: 'Product Designer', s: [2025, 9], e: [2026, 12], cat: 'work', home: true,
       links: [['web', 'https://daosolution.io/']] },
