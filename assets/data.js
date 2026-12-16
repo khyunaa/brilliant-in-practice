@@ -90,9 +90,9 @@ window.BIP = (() => {
       links: [['web', 'https://daosolution.io/']] },
     { org: 'Intelligent Blockchain Engineering Lab, KU', role: 'Undergraduate Researcher (Design)', s: [2025, 10], e: null, cat: 'work', home: true,
       links: [['web', 'https://ibel.korea.ac.kr/', 'ku']] },
-    { org: 'Graduation Exhibition Committee, KU', role: 'Chair (Design)', s: [2026, 3], e: [2026, 12], cat: 'gov', home: true,
+    { org: 'Graduation Exhibition Committee, KU', role: 'Chair (Design)', s: [2026, 3], e: [2026, 12], cat: 'gov',
       links: [['web', 'http://kiid.korea.ac.kr/', 'ku']] },
-    { org: 'Phi Institute of Design', role: 'Learner, One-year Program (1st)', s: [2026, 8], e: null, cat: 'prog', home: true,
+    { org: 'Phi Institute of Design', role: 'Learner (1st)', s: [2026, 8], e: null, cat: 'prog', home: true,
       links: [['web', 'https://phi.design/'], ['ig', 'https://www.instagram.com/phi.instituteofdesign/'], ['yt', 'https://www.youtube.com/channel/UCg977JsEXEGyA7WBtgFIbSA', 'youtube']] }
   ];
   /* oldest start first; same start → the one that ended first */
