@@ -523,7 +523,7 @@ window.BIP_CASES = {
       'Set the UI concept, fresh and trustworthy: dark screens with a green accent, and an icon for each food category.',
       'Designed the screens from the camera to the final grade, including the nutrient comparison charts.'
     ],
-    cover: 'foodragon/cover.jpg', coverAlt: 'Five Foodragon screens: the camera, the recognised dish, the pairing grade, food details and category choice',
+    cover: 'foodragon/cover.jpg', coverAlt: 'Five iPhones in an isometric group showing Foodragon: the camera, the pairing grade, the recognised dish, category choice and food details',
     glance: {
       problem: 'Most health services focus on long-term tracking, so they don’t say what to eat right now — after a meal you can’t take back.',
       solution: 'Photograph your meal; YOLOv8 recognises it, an LLM recommends the next dish, and GraphRAG explains what the pairing does.',

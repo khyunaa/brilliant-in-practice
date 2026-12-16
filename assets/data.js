@@ -17,9 +17,9 @@ window.BIP = (() => {
     { name: 'Repicka', cat: 'uxui', line: 'A second-hand marketplace for buying and renting Korea University replica jerseys', tags: ['Team'], year: '2025', thumb: 'repicka.jpg' },
     /* 12.15 — Prometheus AI club team projects, kept at the end of the list. mini → a MINI PROJECT chip on the thumbnail.
        band: false keeps Nikeypoint and Foodragon out of the Home band; Seongjae’s Sushi is in it. */
-    { name: 'Nikeypoint', cat: 'uxui', line: 'A running-form analysis service built on ground-truth data', tags: ['AI', 'Team'], year: '2025', thumb: 'nikeypoint.jpg', mini: true, band: false },
-    { name: 'Seongjae’s Sushi', cat: 'product', line: 'A 3D turn-based game against a reinforcement-learning agent', tags: ['AI', '3D', 'Team'], year: '2025', thumb: 'sushi.jpg', mini: true },
-    { name: 'Foodragon', cat: 'uxui', line: 'A food-pairing service that balances your next meal', tags: ['AI', 'Team'], year: '2025', thumb: 'foodragon.jpg', mini: true, band: false }
+    { name: 'Nikeypoint', cat: 'uxui', line: 'A running-form analysis service built on ground-truth data', tags: ['AI', 'Team'], year: '2024', thumb: 'nikeypoint.jpg', mini: true, band: false },
+    { name: 'Seongjae’s Sushi', cat: 'product', line: 'A 3D turn-based game against a reinforcement-learning agent', tags: ['AI', '3D', 'Team'], year: '2024', thumb: 'sushi.jpg', mini: true },
+    { name: 'Foodragon', cat: 'uxui', line: 'A food-pairing service that balances your next meal', tags: ['AI', 'Team'], year: '2024', thumb: 'foodragon.jpg', mini: true, band: false }
   ].map((w, i) => ({ timeline: '', team: '', role: '', tools: '', ...w, ...((window.BIP_CASES || {})[w.name] || {}), id: pad(i + 1),
     x: [22, 70, 34, 80, 18, 60, 44, 26][i] + '%', y: [86, 20, 70, 90, 30, 78, 40, 62][i] + '%' }));  /* 12.15: detail content comes from cases.js by name */
   const meta = w => [CAT[w.cat], w.year, ...w.tags].filter(Boolean).join(' · ');
