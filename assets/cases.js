@@ -396,7 +396,8 @@ window.BIP_CASES = {
 
   /* 12.16 — VERi, from the '베리 서비스' Figma (LZr8SVemwmky1vZ7zYogI9). Screens only from its 'Page 11' page (1206:2627);
      story from its onboarding, splash, feature-plan and to-do pages. Year, team and role to confirm.
-     12.16 41차: images in two sections only (Shelf · Reading card); cover from the '베리 마케팅 컨텐츠' post 186:3489. */
+     12.16 41차: images in two sections only (Shelf · Reading card); cover from the '베리 마케팅 컨텐츠' post 186:3489.
+     12.16 42차: four screens in each of the two (no loading screen, shelf as a list only). */
   VERi: {
     about: 'VERi is a reading app for keeping the sentences you want to remember. The books you are reading and the ones you have finished sit on one shelf. Photograph a page and the app reads the text for you, so a sentence becomes a reading card: filed under its book, kept to yourself or shared with other readers. Its line: “Harvest your own sentences.”',
     role: 'UI Design · Planning', tools: 'Figma',
@@ -421,11 +422,13 @@ window.BIP_CASES = {
             ['SHARE', 'Meet other readers’ sentences', 'Share your sentences, and find the ones other people kept.']] }
         ] },
       { key: 'shelf', label: 'Shelf', title: 'A shelf that picks up where you left off',
-        intro: 'Home opens on the book you are reading, with a link to carry on, then your latest reading cards and today’s most-read books. The shelf shows every book as a list or as covers, filtered by reading status, sorted and searchable.',
+        intro: 'Home opens on the book you are reading, with a link to carry on, then your latest reading cards and today’s most-read books. The shelf lists every book with its rating, reading status and date, filtered, sorted and searchable; the cards tab keeps every reading card with its sentence and book.',
         blocks: [
-          { t: 'img', fit: 'phone', imgs: [
+          { t: 'img', fit: 'phone n4', imgs: [
             ['veri/home.webp', 'Home: the book you are reading, your reading cards and today’s picks.'],
-            ['veri/shelf-list.webp', 'The shelf as a list, with rating, status and the date added.']] }
+            ['veri/shelf-list.webp', 'The shelf, with rating, status and the date added.'],
+            ['veri/cards-list.webp', 'Reading cards: the sentence, the book and the date.'],
+            ['veri/profile.webp', 'My profile, with the account settings.']] }
         ] },
       { key: 'card', label: 'Reading card', title: 'From a photo to a reading card',
         intro: 'The camera sits in the middle of the tab bar. Take a photo of the page, check the text the app found, and the sentence becomes a card with the photo, a title and the book it came from.',
@@ -435,10 +438,11 @@ window.BIP_CASES = {
             ['Check the text', 'The app reads it; tap the text box to fix anything, or retake the photo.'],
             ['Make the card', 'The sentence sits on the photo with a title and the book, ready to save or share to Instagram.'],
             ['Choose who sees it', 'Keep the card to yourself, or open it to the community.']] },
-          { t: 'img', fit: 'phone n3', imgs: [
+          { t: 'img', fit: 'phone n4', imgs: [
             ['veri/ocr.webp', 'The recognised text, editable before moving on.'],
             ['veri/done.webp', 'The finished reading card.'],
-            ['veri/public.webp', 'Keep it to yourself, or show it to the community.']] }
+            ['veri/public.webp', 'Keep it to yourself, or show it to the community.'],
+            ['veri/story.webp', 'A reading card shared to an Instagram story.']] }
         ] },
       { key: 'cards', label: 'Cards', title: 'Cards that stay with their book',
         intro: 'Every reading card belongs to a book. The cards tab lists them with their sentence, book and date, and a card can go straight to an Instagram story. Privacy follows the same link between a book and its cards.',
