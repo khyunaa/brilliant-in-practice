@@ -2,9 +2,7 @@
 window.BIP = (() => {
   const pad = n => String(n).padStart(2, '0');
   const CAT = { product: 'Product Design', uxui: 'UX/UI Design', research: 'Design Research' };
-  /* 12.18 50차: project content is Korean — card meta and the detail kicker use these; tabs, What I do and the footer keep CAT */
-  const CAT_KO = { product: '프로덕트 디자인', uxui: 'UX/UI 디자인', research: '디자인 리서치' };
-  const TAG_KO = { Robotics: '로보틱스', Team: '팀 프로젝트' };
+  /* 12.18 53차: field names and tags stay in English on cards and the detail kicker (user), though the project text is Korean */
   const CAT_ORDER = ['product', 'uxui', 'research'];
   const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const fmtDate = iso => { const [y, m, d] = iso.split('-').map(Number); return `${MON[m - 1]} ${d}, ${y}`; };
@@ -26,7 +24,7 @@ window.BIP = (() => {
     { name: 'Foodragon', cat: 'uxui', line: '다음 식사로 균형을 맞추는 음식 궁합 서비스', tags: ['AI', 'Team'], year: '2024', thumb: 'foodragon.jpg', mini: true, band: false }
   ].map((w, i) => ({ timeline: '', team: '', role: '', tools: '', ...w, ...((window.BIP_CASES || {})[w.name] || {}), id: pad(i + 1),
     x: [22, 70, 34, 80, 18, 52, 60, 44, 26][i] + '%', y: [86, 20, 70, 90, 30, 54, 78, 40, 62][i] + '%' }));  /* 12.15: detail content comes from cases.js by name */
-  const meta = w => [CAT_KO[w.cat], w.year, ...w.tags.map(t => TAG_KO[t] || t)].filter(Boolean).join(' · ');
+  const meta = w => [CAT[w.cat], w.year, ...w.tags].filter(Boolean).join(' · ');
 
   /* notes — placeholders until real notes exist (body language: decision ⑪) */
   const TYPES = ['Study note', 'Essay', 'Process'];
@@ -107,5 +105,5 @@ window.BIP = (() => {
     return t.s[0] === t.e[0] ? `${MON[t.s[1] - 1]} – ${MON[t.e[1] - 1]} ${t.e[0]}` : `${f(t.s)} – ${f(t.e)}`;
   };
 
-  return { pad, CAT, CAT_KO, CAT_ORDER, meta, works, notes, TYPES, topics, interviews, timeline, TL_CATS, period, fmtDate, ivDate: 'Sep 20, 2026' };
+  return { pad, CAT, CAT_ORDER, meta, works, notes, TYPES, topics, interviews, timeline, TL_CATS, period, fmtDate, ivDate: 'Sep 20, 2026' };
 })();
