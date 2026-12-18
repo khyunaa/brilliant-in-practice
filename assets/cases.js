@@ -1,4 +1,6 @@
-/* Work detail content (12.16 — BOLT from the 'bolt' Figma board; 12.15 — TOKY · flAsk from the 2026 portfolio PDF and the '인턴지원 포폴' Figma). English, first person.
+/* Work detail content — Korean (12.18 50차: the whole project content moved from English to Korean at the user's request;
+   the English version is kept in git history, commit before 50차). TOKY · flAsk follow the wording of the user's own 2026 portfolio PDF.
+   Tone: paragraphs (about, intro, glance) end in 평서체 '~다'; cards, steps, bullets and captions are short 개조식 lines, as in the PDF.
    data.js merges this into works by name. The detail page draws only what is here (site.js renderProject).
    Sections: { key, label, title, intro, blocks: [...] } — block types:
    chain   items [[kicker, text]]                       cause → cause, the last one highlighted
@@ -10,320 +12,320 @@
    table   cls, head [...], rows [[...]], hi (row index)
    trade   nodes [[name, sub] ×3], links [[left→centre, back], [right→centre, back]]
    flow    items [...]
-   img     fit (phone | phone n3 | phone n4 | narrow | — ), cols, head, imgs [[file, caption]]
+   img     fit (phone | phone n3 | phone n4 | narrow | duo | — ), cols, head, imgs [[file, caption, alt, width, height]]
    track   head, items [[title, sub, done]]
    icons   rows [{ k, items: [[file, label]] }]
    qmenu   fixed, items [[file, label, note]]
    list    head, items [...] */
 window.BIP_CASES = {
   BOLT: {
-    about: 'BOLT (Boundless Operational Livestock Technology) is a vehicle-mounted field-care system for large-animal vets who visit Hanwoo cattle farms. The car brings out the care modules a case needs, and an autonomous mobility base that doubles as a work surface carries them to the animal’s side. Around the hardware, two apps connect the vet and the farmer from before the visit to the follow-up care.',
-    timeline: 'Capstone design · 2026', team: 'Team of two', tools: 'Rhino · Figma',
+    about: 'BOLT(Boundless Operational Livestock Technology)는 한우 농가를 방문하는 대동물 수의사를 위한 차량 탑재형 현장 진료 시스템이다. 차량이 진료에 필요한 케어 모듈을 꺼내 주고, 작업대를 겸하는 자율주행 모빌리티 베이스가 모듈을 소 곁까지 옮긴다. 하드웨어를 중심으로 두 개의 앱이 방문 전부터 사후 관리까지 수의사와 농장주를 잇는다.',
+    timeline: '캡스톤 디자인 · 2026', team: '2인 팀', tools: 'Rhino · Figma',
     did: [
-      'Ran field research on Hanwoo farms with vets, farmers and inseminators, and synthesised it into 14 pain points.',
-      'Researched cold-chain equipment, drug requirements and restraint hardware, and checked that the system fits in a large car’s boot.',
-      'Drew the AI system architecture, and wrote the story and scripts for the final presentation.'
+      '수의사 · 농장주 · 인공수정사와 한우 농가 현장 리서치를 진행하고, 14개의 페인 포인트로 종합함.',
+      '콜드체인 장비, 약품 요건, 보정 장비를 조사하고, 시스템이 대형 차량 트렁크에 들어가는지 검증함.',
+      'AI 시스템 구조도를 그리고, 최종 발표의 스토리와 스크립트를 작성함.'
     ],
-    cover: 'bolt/cover.jpg', coverAlt: 'The BOLT mobility base carrying two care modules across a cattle farm at sunset',
+    cover: 'bolt/cover.jpg', coverAlt: '석양 무렵 소 농장을 가로질러 케어 모듈 두 개를 싣고 가는 BOLT 모빌리티 베이스',
     glance: {
-      problem: 'Large-animal vets diagnose and treat alone in the barn, carrying the equipment, the decisions and the physical load themselves.',
-      solution: 'A system built into the vet’s car that prepares the right modules before arrival, brings them to the animal and closes the care loop afterwards.',
-      outcome: 'An autonomous mobility base, 14 care modules, an automated central deck, and apps for the farmer and the vet.'
+      problem: '대동물 수의사는 축사에서 혼자 진단하고 치료하며, 장비와 판단, 체력 부담을 모두 혼자 짊어진다.',
+      solution: '수의사의 차량에 탑재되어, 도착 전에 필요한 모듈을 준비하고 소 곁까지 가져다주며 진료 후 관리까지 이어 주는 시스템.',
+      outcome: '자율주행 모빌리티 베이스, 14종 케어 모듈, 자동화된 센트럴 덱, 농장주 앱과 수의사 대시보드.'
     },
     cs: [
-      { key: 'context', label: 'Context', title: 'Doctors who work outside the hospital',
-        intro: 'Large-animal vets treat cattle, horses, pigs and sheep, and look after the health, productivity and disease control of whole farms, not just single animals. They work in barns and fields rather than clinics, making quick calls with limited equipment in conditions no one controls.',
+      { key: 'context', label: '배경', title: '병원 밖에서 일하는 의사들',
+        intro: '대동물 수의사는 소 · 말 · 돼지 · 양을 진료하며, 개체 하나가 아니라 농장 전체의 건강과 생산성, 방역을 관리한다. 진료실이 아닌 축사와 들판에서, 누구도 통제할 수 없는 환경 속 제한된 장비로 빠른 판단을 내린다.',
         blocks: [
-          { t: 'steps', head: 'Research process', items: [
-            ['Desk research', 'Literature, digital ethnography and technology benchmarking, to map care by species and the shortage of vets.'],
-            ['Hypotheses', 'Emergency calls and routine visits split into stages, with a pain-point hypothesis for each, to design the field study.'],
-            ['Field research', 'In-depth interviews and shadowing on farms with vets, an industrial-animal clinical professor, farmers and inseminators.'],
-            ['Synthesis', 'Utterance coding, sentiment analysis and co-occurrence maps, clustered in an affinity diagram into 14 pain points.']] }
+          { t: 'steps', head: '리서치 과정', items: [
+            ['데스크 리서치', '문헌 조사, 디지털 에스노그래피, 기술 벤치마킹으로 축종별 진료와 수의사 부족 현황을 파악함.'],
+            ['가설 수립', '응급 진료와 정기 방문을 단계로 나누고, 단계별 페인 포인트 가설을 세워 현장 조사를 설계함.'],
+            ['현장 리서치', '수의사, 산업동물 임상 교수, 농장주, 인공수정사를 대상으로 농가에서 심층 인터뷰와 섀도잉을 진행함.'],
+            ['종합', '발화 코딩, 감성 분석, 동시 출현 맵을 거쳐 어피니티 다이어그램으로 14개 페인 포인트를 도출함.']] }
         ] },
-      { key: 'problem', label: 'Problem', title: 'Care that rests on one person’s memory and strength',
-        intro: 'Today, deciding what to bring, carrying it and finding it on site all depend on the vet’s memory and stamina. The most precise medical calls are made in the most basic conditions, and one missing item means stopping the treatment and walking back to the car.',
+      { key: 'problem', label: '문제', title: '한 사람의 기억과 체력에 기대는 진료',
+        intro: '지금은 무엇을 챙길지, 어떻게 옮길지, 현장에서 어떻게 찾을지가 모두 수의사의 기억과 체력에 달려 있다. 가장 정밀한 의료 판단이 가장 열악한 환경에서 이루어지고, 물품 하나가 빠지면 진료를 멈추고 차까지 다시 다녀와야 한다.',
         blocks: [
-          { t: 'cards', cols: 3, head: 'Three challenges in the AS-IS workflow', items: [
-            ['01', 'Information lost in phone calls', 'Requests and handovers travel by word of mouth, so details about the animal and the case go missing before the vet arrives.'],
-            ['02', 'No assistant, all the physical load', 'With no one to help, the vet carries the kit and handles the animal alone. Better tools alone don’t fix that.'],
-            ['03', 'Non-standard sites, wasted trips', 'Every barn is laid out differently, so the vet goes back and forth between the car and the animal.']] }
+          { t: 'cards', cols: 3, head: 'AS-IS 진료 과정의 세 가지 문제', items: [
+            ['01', '전화로 사라지는 정보', '요청과 인수인계가 말로만 오가, 수의사가 도착하기 전에 개체와 증상에 대한 정보가 빠짐.'],
+            ['02', '보조 인력 없이 떠안는 체력 부담', '도와줄 사람 없이 장비를 나르고 소를 다루는 일을 혼자 맡음. 도구만 좋아져서는 해결되지 않음.'],
+            ['03', '제각각인 현장, 반복되는 왕복', '축사마다 구조가 달라 차량과 소 사이를 계속 오가게 됨.']] }
         ] },
-      { key: 'solution', label: 'Solution', title: 'A field-care system that rides in the car',
-        intro: 'BOLT is built into the vet’s car. It prepares the care before arrival, brings what is needed within the vet’s reach, and turns what was used into records for the follow-up.',
-        blocks: [
-          { t: 'cards', cols: 3, items: [
-            ['01', 'Prepare before arrival', 'Preparation starts before the visit, from what the farmer has shared.'],
-            ['02', 'Reduce field friction', 'The supplies come to the vet, not the other way round.'],
-            ['03', 'Close the care loop', 'What was used carries on into the follow-up care.']] },
-          { t: 'img', imgs: [['bolt/system.jpg', 'The system: care modules racked in the boot, a central deck and ramp, and the mobility base that carries modules to the animal.']] }
-        ] },
-      { key: 'mobility', label: 'Mobility', title: 'Mobility base: a work surface that drives itself',
-        intro: 'The mobility base takes the modules coming down from the central deck and drives them to the treatment spot. It reads each module’s size, and the omni-wheels in its top line the module up and lock it in place, so it can carry several at once. At the animal’s side it raises its top to working height, and if something runs out mid-surgery, it can fetch the right module on its own.',
-        blocks: [
-          { t: 'img', imgs: [['bolt/base-top.jpg', 'Each module is placed by its size; the omni-wheel top moves it into position.']] },
-          { t: 'img', imgs: [['bolt/modes.jpg', 'Mobility mode keeps the top low for driving; workstation mode lifts it to working height.']] }
-        ] },
-      { key: 'modules', label: 'Modules', title: '14 care modules and a deck that hands them out',
-        intro: 'Care modules are made for large-animal work and picked by procedure: five common modules (C1–C5) and nine procedure modules (P1–P9), such as obstetrics. Translucent panels show what is inside without opening them, and the bottom tray doubles as the carrying base, so nothing has to be repacked.',
+      { key: 'solution', label: '해결', title: '차에 싣고 다니는 현장 진료 시스템',
+        intro: 'BOLT는 수의사의 차량에 탑재된다. 도착 전에 진료를 준비하고, 필요한 것을 수의사의 손이 닿는 곳까지 가져오며, 사용한 내역을 사후 관리를 위한 기록으로 남긴다.',
         blocks: [
           { t: 'cards', cols: 3, items: [
-            ['C1–C5', 'Common modules', 'The basic supplies every visit needs.'],
-            ['P1–P9', 'Procedure modules', 'Kits for specific procedures, such as P1 Obstetrics.'],
-            ['VOICE', 'Hands-free records', 'When both hands are busy, a voice interface looks up the animal’s record and saves spoken notes.']] },
-          { t: 'img', imgs: [['bolt/deck.jpg', 'The central deck: modules in three-tier racks on either side of a central lane.']] },
-          { t: 'steps', head: 'Only approved modules leave the car', items: [
-            ['Approve', 'The vet approves the module in the app.'],
-            ['Retrieve', 'The deck rises to that rack, and a belt in the cell floor pushes the module onto it.'],
-            ['Align', 'The omni-wheel deck turns the module toward the ramp.'],
-            ['Release', 'The deck lowers and the ramp sends the module out, with no lifting by hand.']] }
+            ['01', '도착 전 준비', '농장주가 공유한 정보로 방문 전부터 준비를 시작함.'],
+            ['02', '현장 마찰 줄이기', '수의사가 물품을 찾아가는 대신, 물품이 수의사에게 옴.'],
+            ['03', '진료 루프 완성', '사용한 내역이 사후 관리로 이어짐.']] },
+          { t: 'img', imgs: [['bolt/system.jpg', 'BOLT 시스템: 트렁크에 적재된 케어 모듈, 센트럴 덱과 램프, 모듈을 소 곁까지 옮기는 모빌리티 베이스.']] }
         ] },
-      { key: 'service', label: 'Service', title: 'One loop between the farmer and the vet',
-        intro: 'BOLT ties the farmer’s request, the vet’s preparation, the equipment on site and the follow-up into one flow. The vet prepares from the symptoms and treatments the farmer has shared, calls up the modules with the right drugs and tools on site, and afterwards both share the care schedule and how the animal is doing.',
+      { key: 'mobility', label: '모빌리티', title: '모빌리티 베이스: 스스로 움직이는 작업대',
+        intro: '모빌리티 베이스는 센트럴 덱에서 내려온 모듈을 받아 진료 위치까지 이동한다. 모듈의 크기를 인식하고 상판의 옴니휠이 모듈을 정렬해 고정하므로, 여러 개를 한 번에 실을 수 있다. 소 곁에 도착하면 상판을 작업 높이로 올리고, 수술 중에 물품이 떨어지면 필요한 모듈을 스스로 가져온다.',
+        blocks: [
+          { t: 'img', imgs: [['bolt/base-top.jpg', '모듈은 크기에 따라 자리를 잡고, 옴니휠 상판이 모듈을 제자리로 옮김.']] },
+          { t: 'img', imgs: [['bolt/modes.jpg', '모빌리티 모드는 주행을 위해 상판을 낮추고, 워크스테이션 모드는 작업 높이로 올림.']] }
+        ] },
+      { key: 'modules', label: '모듈', title: '14종 케어 모듈과 모듈을 내어 주는 덱',
+        intro: '케어 모듈은 대동물 진료에 맞춰 시술별로 구성된다. 공통 모듈 5종(C1–C5)과 산과 등 시술 모듈 9종(P1–P9)이다. 반투명 패널로 열지 않고도 내용물을 확인할 수 있고, 하단 트레이가 운반 베이스를 겸해 물품을 다시 옮겨 담을 필요가 없다.',
+        blocks: [
+          { t: 'cards', cols: 3, items: [
+            ['C1–C5', '공통 모듈', '모든 방문에 필요한 기본 물품.'],
+            ['P1–P9', '시술 모듈', 'P1 산과처럼 특정 시술을 위한 키트.'],
+            ['음성', '핸즈프리 기록', '두 손이 바쁠 때 음성 인터페이스로 개체 기록을 찾고 구두 메모를 저장함.']] },
+          { t: 'img', imgs: [['bolt/deck.jpg', '센트럴 덱: 가운데 통로 양옆의 3단 랙에 놓인 모듈.']] },
+          { t: 'steps', head: '승인한 모듈만 차량 밖으로', items: [
+            ['승인', '수의사가 앱에서 모듈을 승인함.'],
+            ['인출', '덱이 해당 랙 높이로 올라가고, 셀 바닥의 벨트가 모듈을 덱 위로 밀어냄.'],
+            ['정렬', '옴니휠 덱이 모듈을 램프 방향으로 돌림.'],
+            ['배출', '덱이 내려가고 램프가 모듈을 내보냄. 손으로 들어 올릴 필요 없음.']] }
+        ] },
+      { key: 'service', label: '서비스', title: '농장주와 수의사를 잇는 하나의 루프',
+        intro: 'BOLT는 농장주의 요청, 수의사의 준비, 현장 장비, 사후 관리를 하나의 흐름으로 묶는다. 수의사는 농장주가 공유한 증상과 처치 내역으로 준비하고, 현장에서는 알맞은 약품과 도구가 담긴 모듈을 호출하며, 진료 후에는 두 사람이 진료 일정과 개체 상태를 함께 공유한다.',
         blocks: [
           { t: 'steps', items: [
-            ['Before: a case-based checklist', 'From the animal and the farm, the vet checks which modules and supplies the case needs.'],
-            ['During: store, carry and use', 'Supplies stay organised in the car, and only the modules the case needs come out.'],
-            ['After: return and restock', 'Used supplies are returned and refilled, and the record links to the follow-up and the next visit.']] },
-          { t: 'img', fit: 'narrow', imgs: [['bolt/loop.jpg', 'BOLT between the farmer app and the vet dashboard.']] },
+            ['진료 전: 케이스 기반 체크리스트', '개체와 농장 정보로 이번 진료에 필요한 모듈과 물품을 확인함.'],
+            ['진료 중: 보관, 운반, 사용', '물품은 차 안에 정리된 채로 두고, 필요한 모듈만 꺼냄.'],
+            ['진료 후: 반납과 보충', '사용한 물품을 반납하고 채워 넣으며, 기록은 사후 관리와 다음 방문으로 이어짐.']] },
+          { t: 'img', fit: 'narrow', imgs: [['bolt/loop.jpg', '농장주 앱과 수의사 대시보드 사이의 BOLT.']] },
           { t: 'img', fit: 'duo', imgs: [
-            ['bolt/farmer-app.webm', 'Farmer app prototype: the farm’s pens at a glance, a visit request with the symptoms recorded by voice, and each case as it moves along.', '', 640, 1386],
-            ['bolt/vet-dashboard.webm', 'Vet dashboard prototype: a briefing before each farm visit with the recommended modules, and each animal’s case as a timeline of records and the modules used.', '', 1600, 1080]] }
+            ['bolt/farmer-app.webm', '농장주 앱 프로토타입: 한눈에 보는 농장 현황, 음성으로 증상을 기록하는 왕진 요청, 단계별로 진행되는 진료 현황.', '', 640, 1386],
+            ['bolt/vet-dashboard.webm', '수의사 대시보드 프로토타입: 추천 모듈이 담긴 방문 전 브리핑, 진료 기록과 사용한 모듈을 타임라인으로 보는 개체별 진료 이력.', '', 1600, 1080]] }
         ] }
     ]
   },
 
   AXIIS: {
-    about: 'AXIIS is a remote collaboration platform that brings a distant expert’s eyes and hands to the site. A video call carries words and screens; AXIIS carries action. Through VR and controllers, the expert connects to a robot on site to look around, reach the object and step in — so the expert doesn’t have to travel for the work to arrive.',
-    team: 'Team of four', tools: 'Rhino · Midjourney · Figma',
+    about: 'AXIIS는 멀리 있는 전문가의 눈과 손을 현장으로 가져오는 원격 협업 플랫폼이다. 화상 통화는 말과 화면을 전하지만, AXIIS는 행동을 전한다. 전문가는 VR과 컨트롤러로 현장의 로봇에 접속해 주변을 살피고, 대상에 손을 뻗고, 작업에 직접 개입한다. 일이 이루어지기 위해 전문가가 이동할 필요가 없다.',
+    team: '4인 팀', tools: 'Rhino · Midjourney · Figma',
     did: [
-      'Researched teleoperation systems and haptic gloves, and built the aviation-maintenance scenario from field research.',
-      'Explored controller forms — capsule, pistol grip, exoskeleton glove — and planned the Rhino surfacing.',
-      'Built a tool that turns field-work videos into a data matrix, and wrote the story and scripts for the final presentation.'
+      '원격 조종 시스템과 햅틱 글러브를 조사하고, 현장 리서치를 바탕으로 항공 정비 시나리오를 구성함.',
+      '캡슐형 · 피스톨 그립형 · 외골격 글러브형 컨트롤러 형태를 탐색하고, Rhino 서피스 모델링을 계획함.',
+      '현장 작업 영상을 데이터 매트릭스로 바꾸는 도구를 만들고, 최종 발표의 스토리와 스크립트를 작성함.'
     ],
-    cover: 'axiis/cover.jpg', coverAlt: 'The AXIIS robot raising its hand in front of a blue gradient and the AXIIS wordmark',
+    cover: 'axiis/cover.jpg', coverAlt: '파란 그라디언트와 AXIIS 워드마크 앞에서 손을 든 AXIIS 로봇',
     glance: {
-      problem: 'Experts can join from anywhere, but their hands can’t. A fault on site waits until someone travels in.',
-      solution: 'A robot on site that becomes the remote expert’s eyes and hands — with swappable tools, VR controls and an AI service around the job.',
-      outcome: 'A modular system of robot, end-effectors, controllers and service, shown through an aviation-maintenance scenario.'
+      problem: '전문가는 어디서든 접속할 수 있지만, 손은 그럴 수 없다. 현장에 고장이 생기면 누군가 도착할 때까지 기다려야 한다.',
+      solution: '원격 전문가의 눈과 손이 되는 현장 로봇. 교체형 도구, VR 조작, 작업 전후를 잇는 AI 서비스로 구성.',
+      outcome: '로봇, 엔드 이펙터, 컨트롤러, 서비스로 이루어진 모듈형 시스템을 항공 정비 시나리오로 제시.'
     },
     cs: [
-      { key: 'problem', label: 'Problem', title: 'Some problems can only be fixed on site',
-        intro: 'Before a flight, a fault turns up in an engine’s wiring. The technicians can see it, but fixing it needs an expert who knows the aircraft — and that expert is on another continent. Until they arrive, the plane stays on the ground and every later schedule slips.',
+      { key: 'problem', label: '문제', title: '현장에서만 해결할 수 있는 문제가 있다',
+        intro: '비행 전, 엔진 배선에서 이상이 발견된다. 정비사들은 문제를 볼 수 있지만, 고치려면 해당 기체를 잘 아는 전문가가 필요하다. 그 전문가는 다른 대륙에 있다. 전문가가 도착할 때까지 비행기는 이륙하지 못하고, 이후 일정도 줄줄이 밀린다.',
         blocks: [
-          { t: 'img', imgs: [['axiis/tasks.jpg', 'Work that still needs someone on site — diagnosing an engine, inspecting landing gear, handling a sample, guiding a technician.']] },
+          { t: 'img', imgs: [['axiis/tasks.jpg', '여전히 현장에 사람이 필요한 일: 엔진 진단, 랜딩기어 점검, 시료 취급, 정비사 지도.']] },
           { t: 'cards', cols: 2, items: [
-            ['01', 'Calls carry words, not hands', 'Video calls and messengers share knowledge and judgement, but can’t look closely, touch or act on site.'],
-            ['02', 'So someone has to move', 'Either the expert travels in, or the worker on site carries out instructions from afar — slow, and limited to what can be explained.']] },
-          { t: 'ins', k: 'OPPORTUNITY', q: 'Move the action, not the person — bring the expert’s eyes and hands to the site.', s: 'Remote collaboration already shares knowledge. AXIIS sets out to share the work itself.' }
+            ['01', '통화는 말을 전할 뿐, 손은 전하지 못함', '화상 통화와 메신저로 지식과 판단은 나눌 수 있지만, 현장을 가까이 보거나 만지거나 직접 작업할 수는 없음.'],
+            ['02', '그래서 누군가는 이동해야 함', '전문가가 직접 오거나, 현장 작업자가 원격 지시를 따라야 함. 느리고, 말로 설명할 수 있는 만큼만 가능함.']] },
+          { t: 'ins', k: '기회', q: '사람이 아니라 행동을 옮긴다. 전문가의 눈과 손을 현장으로.', s: '원격 협업은 이미 지식을 나눈다. AXIIS는 작업 자체를 나누고자 했다.' }
         ] },
-      { key: 'concept', label: 'Concept', title: 'Working together without sharing a room',
-        intro: 'The moment a remote expert connects, the robot on site becomes their eyes and hands. They look through VR, move the robot with controllers and join the work — sharing the situation with the team on site, deciding together and solving the problem with real actions.',
+      { key: 'concept', label: '콘셉트', title: '같은 공간에 있지 않아도 함께 일하기',
+        intro: '원격 전문가가 접속하는 순간, 현장의 로봇은 그의 눈과 손이 된다. VR로 보고, 컨트롤러로 로봇을 움직이며 작업에 합류한다. 현장 팀과 상황을 공유하고, 함께 판단하고, 실제 행동으로 문제를 해결한다.',
         blocks: [
-          { t: 'img', imgs: [['axiis/keyvisual.jpg', 'Key message — Anywhere you are, work beyond distance.']] },
-          { t: 'cards', cols: 3, head: 'One axis between people and sites — three values behind the brand', items: [
-            ['PRESENCE', 'Feel present on site', 'The remote expert is seen and felt by the people working next to the robot.'],
-            ['CONTINUITY', 'Keep the context unbroken', 'What happened before, during and after the job stays connected.'],
-            ['ACTION', 'Turn talk into action', 'Communication goes on into physical work, not just advice.']] },
-          { t: 'img', imgs: [['axiis/wordmark.jpg', 'The wordmark — separate people and sites joined on one axis.']] }
+          { t: 'img', imgs: [['axiis/keyvisual.jpg', '키 메시지: “Anywhere you are, work beyond distance.”']] },
+          { t: 'cards', cols: 3, head: '사람과 현장을 잇는 하나의 축, 브랜드에 담은 세 가지 가치', items: [
+            ['존재감', '현장에 있는 것처럼', '로봇 옆에서 일하는 사람들이 원격 전문가를 보고 느낄 수 있음.'],
+            ['연속성', '끊기지 않는 맥락', '작업 전 · 중 · 후의 일이 하나로 이어짐.'],
+            ['행동', '말을 행동으로', '조언에서 끝나지 않고 물리적인 작업으로 이어지는 소통.']] },
+          { t: 'img', imgs: [['axiis/wordmark.jpg', '워드마크: 떨어져 있는 사람과 현장을 하나의 축으로 연결.']] }
         ] },
-      { key: 'system', label: 'System', title: 'One modular language: robot, end-effector, controller, service',
-        intro: 'AXIIS is made of four parts that work as one modular system. People set up the robot and tools for their site, and choose how to control it by how hard the task is and how closely they need to step in.',
+      { key: 'system', label: '시스템', title: '로봇, 엔드 이펙터, 컨트롤러, 서비스로 이루어진 하나의 모듈 언어',
+        intro: 'AXIIS는 하나의 모듈형 시스템으로 작동하는 네 부분으로 이루어진다. 사용자는 현장에 맞게 로봇과 도구를 구성하고, 작업 난이도와 개입 정도에 따라 조작 방식을 고른다.',
         blocks: [
           { t: 'cards', cols: 4, items: [
-            ['01', 'Robot', 'Does the physical work on site.'],
-            ['02', 'End-effector', 'Swapped to fit each task.'],
-            ['03', 'Controller', 'Carries the expert’s movements, matched to the level of intervention.'],
-            ['04', 'Service', 'Connects the job, from spotting a problem to sharing the result.']] },
-          { t: 'img', imgs: [['axiis/hangar.jpg', 'On site — the robot working alongside technicians in a hangar.']] }
+            ['01', '로봇', '현장에서 물리적인 작업을 수행함.'],
+            ['02', '엔드 이펙터', '작업에 맞게 교체함.'],
+            ['03', '컨트롤러', '개입 수준에 맞춰 전문가의 움직임을 전달함.'],
+            ['04', '서비스', '문제 발견부터 결과 공유까지 작업 전체를 연결함.']] },
+          { t: 'img', imgs: [['axiis/hangar.jpg', '현장: 격납고에서 정비사들과 함께 작업하는 로봇.']] }
         ] },
-      { key: 'robot', label: 'Robot', title: 'The expert’s hands, arriving on site',
-        intro: 'AXIIS Robot lets a remote expert sense the space, check objects and step in physically, as if they were there. A head camera, two precise hands and an autonomous mobile base move as one body.',
+      { key: 'robot', label: '로봇', title: '현장에 도착하는 전문가의 손',
+        intro: 'AXIIS Robot은 원격 전문가가 그 자리에 있는 것처럼 공간을 파악하고, 대상을 확인하고, 직접 개입할 수 있게 한다. 헤드 카메라, 정밀한 두 손, 자율주행 모바일 베이스가 하나의 몸처럼 움직인다.',
         blocks: [
-          { t: 'img', imgs: [['axiis/robot.jpg', 'AXIIS Robot — the physical operator.']] },
+          { t: 'img', imgs: [['axiis/robot.jpg', 'AXIIS Robot: 현장에서 물리적으로 작업하는 오퍼레이터.']] },
           { t: 'img', cols: 2, imgs: [
-            ['axiis/hands.jpg', 'Hands — a dedicated controller tracks each finger and maps the movement 1:1 to the robot hand.'],
-            ['axiis/head.jpg', 'Head display — shows who has connected, and whether the robot is waiting, connected or charging.'],
-            ['axiis/arms.jpg', 'Arms — joints from shoulder to wrist allow a wide range of working poses.'],
-            ['axiis/base.jpg', 'Mobility base — LiDAR on four corners, status lights and suspension for steady driving.']] },
-          { t: 'img', imgs: [['axiis/effectors.jpg', 'Modular end-effectors — a precise hand, a gripper for cylindrical tools, a three-point gripper and an ultra-fine gripper.']] }
+            ['axiis/hands.jpg', '핸드: 전용 컨트롤러가 손가락 하나하나를 추적해 로봇 손에 1:1로 옮김.'],
+            ['axiis/head.jpg', '헤드 디스플레이: 접속한 사람과 로봇의 대기 · 연결 · 충전 상태를 표시함.'],
+            ['axiis/arms.jpg', '암: 어깨부터 손목까지의 관절로 다양한 작업 자세를 취함.'],
+            ['axiis/base.jpg', '모빌리티 베이스: 네 모서리의 라이다, 상태 표시등, 안정적인 주행을 위한 서스펜션.']] },
+          { t: 'img', imgs: [['axiis/effectors.jpg', '모듈형 엔드 이펙터: 정밀 핸드, 원통형 공구용 그리퍼, 3점 그리퍼, 초정밀 그리퍼.']] }
         ] },
-      { key: 'service', label: 'Service', title: 'From before the connection to after the job, the context carries on',
-        intro: 'Remote work doesn’t start when someone connects to the robot. It starts when a problem is found and the right expert is sought, and it goes on until the result is shared. AXIIS Service ties people, robots and tasks into that one flow — here, in an aviation-maintenance scenario.',
+      { key: 'service', label: '서비스', title: '접속 전부터 작업 후까지 이어지는 맥락',
+        intro: '원격 작업은 누군가 로봇에 접속할 때 시작되지 않는다. 문제가 발견되고 알맞은 전문가를 찾을 때 시작해, 결과가 공유될 때까지 이어진다. AXIIS Service는 사람, 로봇, 작업을 그 하나의 흐름으로 묶는다. 여기서는 항공 정비 시나리오로 보여 준다.',
         blocks: [
           { t: 'steps', items: [
-            ['Spot the anomaly', 'Signals from the site reach the app and dashboard in real time, with where it happened and what changed.', 'App'],
-            ['Bring in the expert', 'AI gathers photos, location, robot data and the conversation, recommends an expert and translates in real time.', 'AI'],
-            ['Work through the robot', 'The camera follows the head and the arms follow the hands; haptic feedback lets the expert feel resistance.', 'VR'],
-            ['Keep the record', 'Before-and-after views and measurements stay on the dashboard, and AI sums up decisions for the next person.', 'Dashboard']] },
+            ['이상 감지', '현장의 신호가 발생 위치, 변화 내용과 함께 앱과 대시보드에 실시간으로 전달됨.', '앱'],
+            ['전문가 연결', 'AI가 사진, 위치, 로봇 데이터, 대화를 모아 전문가를 추천하고 실시간으로 통역함.', 'AI'],
+            ['로봇으로 작업', '카메라는 머리를, 팔은 손을 따라 움직이고, 햅틱 피드백으로 저항감을 느낄 수 있음.', 'VR'],
+            ['기록 남기기', '작업 전후 화면과 측정값이 대시보드에 남고, AI가 다음 담당자를 위해 결정 사항을 요약함.', '대시보드']] },
           { t: 'img', cols: 2, imgs: [
-            ['axiis/s-alert.jpg', '1 — A hazard alert in the hangar, with the zone and the robot that found it.'],
-            ['axiis/s-match.jpg', '2 — Asking for an expert; AI recommends one and shares what has been found so far.'],
-            ['axiis/s-vr.jpg', '3 — The VR interface: switch between View, Sync and Work to look, talk and act in one place.'],
-            ['axiis/s-dash.jpg', '4 — The dashboard keeps the record, risk summary and follow-ups after the job.']] }
+            ['axiis/s-alert.jpg', '1. 격납고의 위험 알림: 발생 구역과 이를 발견한 로봇.'],
+            ['axiis/s-match.jpg', '2. 전문가 요청: AI가 전문가를 추천하고 지금까지 파악한 내용을 공유함.'],
+            ['axiis/s-vr.jpg', '3. VR 인터페이스: View · Sync · Work를 오가며 한곳에서 보고, 말하고, 작업함.'],
+            ['axiis/s-dash.jpg', '4. 작업 후 대시보드에 남는 기록, 위험 요약, 후속 조치.']] }
         ] }
     ]
   },
 
   TOKY: {
-    about: 'TOKY is a match-prediction service for the annual Korea–Yonsei games, used by more than a thousand people every year for three years. It had no data to build content on, so I set up a way to source it and turned it into player content and an admin the designer runs.',
-    timeline: '2023–2025 · three seasons', team: 'DevKor', role: 'PM · Product Designer', tools: 'Figma · Amplitude · Excel',
+    about: 'TOKY는 3년 동안 매년 천 명이 넘는 사람이 이용한 고려대-연세대 정기전 승부예측 서비스다. 콘텐츠로 쓸 데이터가 없던 서비스에 데이터 수급 구조를 만들고, 이를 선수 콘텐츠와 디자이너가 운영하는 어드민으로 확장했다.',
+    timeline: '2023–2025 · 세 시즌', team: 'DevKor', role: 'PM · 프로덕트 디자이너', tools: 'Figma · Amplitude · Excel',
     did: [
-      'Sourced player data through partnerships with campus sports media and the KUBS broadcaster — promotion in exchange for data.',
-      'Planned and designed player content: likes, profiles, achievement badges and activity points.',
-      'Proposed an admin that lets the designer upload Excel data and update players without a developer.'
+      '교내 스포츠 방송국과 교육 방송국(KUBS)에 홍보 혜택을 제공하고 선수 데이터를 확보하는 제휴를 진행함.',
+      '선수 좋아요 · 상세 프로필 · 성과 배지 · 활동 점수 등 선수 콘텐츠를 기획하고 디자인함.',
+      '개발자 없이 디자이너가 엑셀 데이터를 올려 선수 정보를 갱신하는 어드민을 제안함.'
     ],
-    cover: 'toky/cover.jpg', coverAlt: 'Five TOKY screens: home, prediction, match analysis, players and a player profile',
+    cover: 'toky/cover.jpg', coverAlt: 'TOKY 화면 다섯 장: 홈, 승부예측, 전력분석, 선수, 선수 상세 프로필',
     glance: {
-      problem: 'People predicted the score and left. There was no player data to build anything else on.',
-      solution: 'A data partnership with campus media, player content built on it, and an admin the designer runs.',
-      outcome: 'In the 2025 games: 37,686 page views, and 62.4% of visitors kept browsing after their first page.'
+      problem: '유저는 승부만 예측하고 떠났다. 그 밖의 콘텐츠를 만들 선수 데이터도 없었다.',
+      solution: '교내 미디어와의 데이터 제휴, 이를 바탕으로 한 선수 콘텐츠, 디자이너가 운영하는 어드민.',
+      outcome: '2025 정기전 기간 페이지 조회수 37,686회, 첫 페이지 이후 다음 행동으로 이어진 비율 62.4%.'
     },
     cs: [
-      { key: 'problem', label: 'Problem', title: 'People predicted, then left — and there was no data to change that',
-        intro: 'We ran user interviews and usability tests every year and kept fixing the screens. The one-off pattern stayed: people made their predictions and left, without getting curious about the players or the games.',
+      { key: 'problem', label: '문제', title: '유저는 예측만 하고 떠나고, 이를 바꿀 데이터가 없는 구조',
+        intro: '매년 유저 인터뷰와 UT로 화면 디자인을 수정해 왔지만, 일회성이 강한 승부예측의 문제는 그대로였다. 유저는 승부만 예측하고 이탈했고, 선수와 경기에 대한 관심으로 이어지지 않았다.',
         blocks: [
-          { t: 'chain', items: [['Symptom', 'People leave as soon as they finish predicting'], ['Why', 'They don’t know who is playing, or who stands out'], ['Cause', 'The app has nothing that introduces the players'], ['Root cause', 'No player data to build on — only a few photos, gathered by hand each year']] },
-          { t: 'cards', cols: 2, head: 'Checking the old hypothesis: “the screens are inconvenient, so people predict and leave”', items: [
-            ['01', 'The screens weren’t it', 'We fixed the screens through usability tests every year, and drop-off after predicting stayed the same.'],
-            ['02', 'Prizes don’t bring people back', 'Most people came for the prize draw — once they had predicted, there was no reason to return.']] },
-          { t: 'ins', k: 'KEY INSIGHT', q: 'Not a flashier screen, but a steady supply of data to build content on.', s: 'Drop-off came from missing content, not from the UI.' }
+          { t: 'chain', items: [['현상', '예측을 마치면 바로 이탈'], ['이유', '누가 뛰는지, 어떤 선수가 활약하는지 모름'], ['원인', '선수를 알 수 있는 콘텐츠가 앱에 없음'], ['근본 원인', '콘텐츠로 쓸 선수 데이터가 없음. 매년 사진만 수작업으로 확보']] },
+          { t: 'cards', cols: 2, head: '기존 가설 검증: “화면이 불편해서 예측만 하고 떠난다”', items: [
+            ['01', '이탈 원인은 화면이 아니었음', '매년 UT로 화면을 고쳤지만, 예측 후 이탈은 그대로였음.'],
+            ['02', '경품은 재방문 이유가 되지 못함', '경품 응모로 모은 유저라, 예측이 끝나면 다시 올 이유가 없었음.']] },
+          { t: 'ins', k: '핵심 인사이트', q: '더 화려한 디자인이 아니라, 콘텐츠를 위한 데이터를 안정적으로 수급할 수 있는 구조가 필요했다.', s: '이탈 원인은 UI가 아닌 콘텐츠 부재.' }
         ] },
-      { key: 'data', label: 'Data', title: 'Trading promotion for player data',
-        intro: 'I looked for the groups that already held player data — the two schools’ sports media (Sports KU, SISBOOMBAH), the campus broadcaster KUBS and college sports clubs — and proposed a partnership: we promote them, they share player profiles.',
+      { key: 'data', label: '데이터', title: '홍보 혜택과 선수 데이터를 교환하는 제휴',
+        intro: '선수 데이터를 보유한 단체를 찾았다. 양교 스포츠 방송국(시스붐바 · 스포츠KU), 교육 방송국 KUBS, 대학 스포츠 단체에 홍보 혜택을 제공하고 선수 프로필을 확보하는 데이터 제휴를 제안했다.',
         blocks: [
-          { t: 'trade', nodes: [['Sports media', 'Sports KU · SISBOOMBAH'], ['TOKY', ''], ['Broadcaster', 'KUBS']], links: [['Player profiles', 'Promotion'], ['Live broadcast', 'Promotion']] },
-          { t: 'steps', head: 'What I ran myself — outreach, agreement and checks', items: [
-            ['Define the fields', 'Decided what the player screens needed and set it up as an Excel template.'],
-            ['Pitch', 'Proposed a data partnership to the sports media, with promotion built in.'],
-            ['Agree the handoff', 'Agreed with KUBS on the format for sending player data — Excel.'],
-            ['Check and fix', 'Fixed missing values and format errors before the data went into the service.']] },
-          { t: 'img', cols: 3, head: 'Where the partners show up — in the app and in promotion', imgs: [
-            ['toky/credit-tab.jpg', 'Player tab banner — a “data from” credit for the sports media'],
-            ['toky/credit-banners.jpg', 'App banners — each one links to the partner’s page'],
-            ['toky/credit-poster.jpg', 'Games poster — the credit line and the partners’ social accounts']] },
-          { t: 'ins', k: 'POINT', q: 'Instead of just asking for files, I designed what the partners would get back — and a few photos a year became a clean Excel dataset.' }
+          { t: 'trade', nodes: [['스포츠 방송국', '시스붐바 · 스포츠KU'], ['TOKY', ''], ['교육 방송국', 'KUBS']], links: [['선수 프로필', '홍보 혜택'], ['중계 방송', '홍보 혜택']] },
+          { t: 'steps', head: '섭외 · 협의 · 검수를 직접 진행', items: [
+            ['항목 · 양식 정의', '선수 화면에 필요한 항목을 정하고 엑셀 양식으로 정리함.'],
+            ['섭외 · 제안', '스포츠 방송국에 홍보 혜택을 포함한 데이터 제휴를 제안함.'],
+            ['전달 방식 협의', 'KUBS와 선수 데이터 전달 형식(엑셀)을 협의함.'],
+            ['검수 · 보정', '수급 데이터의 누락 값과 형식 오류를 보정해 서비스에 반영함.']] },
+          { t: 'img', cols: 3, head: '제휴 조건을 서비스 내부와 홍보물에 반영', imgs: [
+            ['toky/credit-tab.jpg', '선수 탭 배너: 스포츠 방송국 ‘자료제공’ 표기'],
+            ['toky/credit-banners.jpg', '앱 홍보 배너: 배너마다 제휴 단체 홈페이지로 연결'],
+            ['toky/credit-poster.jpg', '정기전 포스터: ‘자료제공’ 문구와 단체 SNS 로고']] },
+          { t: 'ins', k: '포인트', q: '단순 자료 요청 대신 상대 단체의 홍보 효과를 함께 설계해, 사진 몇 장 수준이던 자료를 정리된 엑셀 데이터로 확보했다.' }
         ] },
-      { key: 'content', label: 'Content', title: 'A reason to look up players after predicting',
-        intro: 'With the data in hand, I designed likes, detailed profiles, achievement badges and activity points — so that even people new to college sports could get to know the players and come back to cheer for them.',
+      { key: 'content', label: '콘텐츠', title: '예측 뒤에도 선수를 찾아보게 하는 흐름',
+        intro: '확보한 선수 데이터로 좋아요, 상세 프로필, 성과 배지, 활동 점수를 설계했다. 대학 스포츠를 잘 모르는 유저도 선수를 알아보고, 응원하기 위해 다시 찾아올 이유를 만들었다.',
         blocks: [
           { t: 'cards', cols: 4, items: [
-            ['01', 'Player likes', 'Photo, name and school — mark the players you cheer for.'],
-            ['02', 'Detailed profile', 'Position, height and weight, and career highlights to explore.'],
-            ['03', 'Achievement badges', 'Records such as top scorer, readable at a glance even without knowing college sports.'],
-            ['04', 'Activity points', 'Points for likes, profile views and predictions, so browsing becomes a habit.']] },
+            ['01', '선수 좋아요', '사진 · 이름 · 소속을 보고 응원하는 선수를 표시함.'],
+            ['02', '상세 프로필', '포지션 · 신체 정보 · 주요 경력으로 선수 정보를 탐색함.'],
+            ['03', '성과 배지', '최다 득점 같은 대회 기록. 대학 스포츠를 잘 몰라도 한눈에 확인 가능.'],
+            ['04', '활동 점수', '좋아요, 선수 정보 조회, 승부예측 참여에 점수를 주어 반복 탐색을 장려함.']] },
           { t: 'img', fit: 'phone', imgs: [
-            ['toky/players.webp', 'Players — the partner credit, national-team players, and every player with likes'],
-            ['toky/profile.webp', 'Player profile — career highlights, profile and recent records']] }
+            ['toky/players.webp', '선수: 제휴 단체 자료제공 표기, 국가대표 선수, 좋아요를 누를 수 있는 전체 선수'],
+            ['toky/profile.webp', '선수 상세: 주요 경력, 프로필, 최근 기록']] }
         ] },
-      { key: 'admin', label: 'Admin', title: 'Player updates without waiting for a developer',
-        intro: 'More content brought a new bottleneck. Results from college championships kept coming in until just before the games, and every badge or profile change had to go through a developer. I proposed an admin the designer could run directly, so the content could keep up and stay accurate.',
+      { key: 'admin', label: '어드민', title: '개발자를 기다리지 않는 선수 정보 갱신',
+        intro: '콘텐츠가 늘자 새 병목이 생겼다. 대학 선수권 등 정기전 직전까지 이어지는 경기 결과를 배지와 프로필에 바로 반영해야 했지만, 그때마다 개발자에게 요청해야 했다. 이를 디자이너가 직접 반영하는 어드민으로 바꾸자고 제안해, 콘텐츠의 실시간 대응력과 질을 함께 높였다.',
         blocks: [
           { t: 'compare', items: [
-            { k: 'Before · Admin v1', title: 'Working through a backend developer', flow: ['Designer', 'Request to a developer', 'Update'], pts: ['Every edit was a request to a developer', 'Players were typed in one by one'] },
-            { k: 'After · Admin v2', title: 'Proposed and adopted', flow: ['Designer', 'Admin', 'Live'], pts: ['The designer edits, and it goes live at once', 'KUBS’s Excel file uploads as is, in bulk'], on: true }] },
-          { t: 'img', fit: 'narrow', imgs: [['toky/admin.webp', 'The real admin, player management. It also handles scores, prediction questions, match records, likes, live URLs, prizes, chat and users.']] },
-          { t: 'flow', items: ['Excel data', 'Check and fix', 'Bulk upload in the admin', 'Live in the app'] },
-          { t: 'ins', k: 'RESULT', q: 'With no developer time, the designer kept player information current right up to the games.' }
+            { k: 'Before · 어드민 Ver 1', title: '백엔드 개발자와 협업', flow: ['디자이너', '개발자에게 요청', '반영'], pts: ['수정할 때마다 개발자에게 요청', '선수를 한 명씩 손으로 입력'] },
+            { k: 'After · 어드민 Ver 2', title: '직접 제안해 반영', flow: ['디자이너', '어드민', '바로 반영'], pts: ['디자이너가 직접 수정, 즉시 반영', '방송국(KUBS) 엑셀을 그대로 일괄 업로드'], on: true }] },
+          { t: 'img', fit: 'narrow', imgs: [['toky/admin.webp', '실제 어드민의 선수 관리 화면. 경기 점수, 베팅 문항, 경기 기록, 좋아요, 라이브 URL, 경품, 채팅, 사용자 관리도 다룸.']] },
+          { t: 'flow', items: ['엑셀 데이터', '검수 · 보정', '어드민 일괄 업로드', '실시간 반영'] },
+          { t: 'ins', k: '결과', q: '개발 리소스 없이, 디자이너가 정기전 직전까지 선수 정보를 직접 갱신하는 운영 구조를 확보했다.' }
         ] },
-      { key: 'result', label: 'Result', title: 'People came back for the players, not the prizes',
-        intro: 'During the 2025 games I followed visits in Amplitude. Page views reached 37,686, and 62.4% of visitors went on to another action after their first page.',
+      { key: 'result', label: '결과', title: '경품이 아니라 선수를 보러, 스스로 찾아오는 방문으로',
+        intro: '2025 정기전 기간 Amplitude 지표로 방문 흐름을 확인했다. 페이지 조회수는 37,686회로 늘었고, 첫 페이지 이후 다음 행동으로 이어진 비율은 62.4%였다.',
         blocks: [
-          { t: 'stats', items: [['62.4%', 'Went on after the first page'], ['7.98', 'Pages per session, on average'], ['37,686', 'Page views during the games']] },
-          { t: 'list', head: 'Why page views rose', items: ['Friends of players came to see likes and league rankings.', 'Marketing content — service guides and live prediction status — worked as promotion.'] },
-          { t: 'cards', cols: 3, head: 'What I learned', items: [
-            ['01', 'Buzz brings sign-ups; content keeps people', 'Pages per visit went up — a sign the content had improved.'],
-            ['02', 'People return for players they know', 'Even without a reward, people came back when there was a player to cheer for.'],
-            ['03', 'The edge is organised records', 'Player information gathered in one place worked better than broadcasts people can watch anywhere.']] }
+          { t: 'stats', items: [['62.4%', '첫 페이지 이후 계속 둘러봄'], ['7.98', '세션당 평균 페이지 수'], ['37,686', '정기전 기간 페이지 조회수']] },
+          { t: 'list', head: '페이지 조회가 오른 이유', items: ['선수 지인들이 좋아요와 리그 순위를 보러 방문함.', '서비스 설명, 예측 현황 같은 마케팅 콘텐츠가 홍보 효과를 냄.'] },
+          { t: 'cards', cols: 3, head: '인사이트', items: [
+            ['01', '가입은 화제성이, 참여는 콘텐츠가', '방문당 탐색 횟수가 늘며 콘텐츠 질의 향상을 확인함.'],
+            ['02', '재방문 동기는 경품보다 ‘아는 선수’', '보상이 없어도 응원할 선수가 있으면 다시 찾아오는 현상을 관찰함.'],
+            ['03', '차별점은 중계가 아닌 정리된 선수 기록', '어디서나 볼 수 있는 중계보다, 한곳에 모인 선수 정보가 더 효과적이었음.']] }
         ] }
     ]
   },
 
   flAsk: {
-    about: 'flAsk is an app for SKY students and alumni that builds on the existing posts of Gopass and of Yonsei’s and SNU’s communities. Working with Campus Friends, the team behind Gopass, I led the early planning and design: I proposed an AI topic system to fix what board-based communities get wrong, and designed the tests before launch.',
-    team: '2 developers · 3 designers', role: 'PM · Product Designer', tools: 'Figma · Claude',
+    about: 'flAsk는 고파스와 연세대 · 서울대 커뮤니티의 기존 게시글을 바탕으로 한 SKY 재학생 · 졸업생 커뮤니티 앱이다. 고파스를 운영하는 캠퍼스프렌즈와 함께 초기 기획과 디자인을 이끌었다. 게시판 중심 커뮤니티의 문제를 풀기 위해 AI 주제 분류 구조를 제안하고, 출시 전 검증 과정을 설계했다.',
+    team: '개발 2명 · 디자인 3명', role: 'PM · 프로덕트 디자이너', tools: 'Figma · Claude',
     did: [
-      'Designed the information architecture around topics instead of boards, with AI tagging and a way to correct it (proposed).',
-      'Set the rules for a trending quick menu, and built a prototype that draws its icons in the house style.',
-      'Planned the checks before launch and defined an eight-step activation funnel for the beta.'
+      '게시판 대신 주제 중심으로 정보 구조를 설계하고, AI 태깅과 이를 바로잡는 방법을 제안함.',
+      '트렌드 퀵메뉴의 운영 규칙을 정하고, 기존 스타일로 아이콘을 그리는 프로토타입을 만듦.',
+      '출시 전 검증 과정을 계획하고, 베타를 위한 8단계 활성화 퍼널을 정의함.'
     ],
-    links: [['Icon kit demo', 'https://khyunaa.github.io/flask-icon-kit/demo']],
-    cover: 'flask/cover.jpg', coverAlt: 'flAsk poster: the home and community screens on two phones',
+    links: [['아이콘 도구 데모', 'https://khyunaa.github.io/flask-icon-kit/demo']],
+    cover: 'flask/cover.jpg', coverAlt: 'flAsk 포스터: 두 대의 폰에 담긴 홈과 커뮤니티 화면',
     glance: {
-      problem: 'Boards keep multiplying, so people must pick one before they can write or search — and posts in the wrong board get buried or start arguments.',
-      solution: 'A topic-first structure: AI suggests topics and anyone can flag a wrong one, while a quick menu and an icon tool keep up with what’s trending.',
-      outcome: 'Design QA is done across 190 scenarios. The beta is designed around an eight-step activation funnel; it was delayed and hasn’t run yet.'
+      problem: '게시판이 계속 늘어 어디에 올릴지부터 고민해야 하고, 잘못된 게시판에 올린 글은 묻히거나 유저 간 다툼으로 번진다.',
+      solution: '주제 중심 구조. AI가 주제를 제안하고 누구나 틀린 주제를 알릴 수 있으며, 퀵메뉴와 아이콘 도구가 화제를 따라간다.',
+      outcome: '190개 시나리오의 디자인 QA 완료. 베타는 8단계 활성화 퍼널로 설계했지만, 일정 지연으로 아직 진행 전이다.'
     },
     cs: [
-      { key: 'problem', label: 'Problem', title: 'Gopass and Everytime both make you pick a board first',
-        intro: 'Boards only grow over time. The more there are, the harder it gets to decide where to post and where to look.',
+      { key: 'problem', label: '문제', title: '고파스와 에브리타임 모두, 게시판부터 골라야 하는 구조',
+        intro: '게시판은 시간이 지날수록 늘어나는 구조다. 게시판이 많아질수록 유저는 글을 어디에 써야 할지, 어디서 찾아야 할지 부담이 커진다.',
         blocks: [
-          { t: 'table', cls: 'cmp', head: ['', 'Who adds topics', 'Writing', 'Finding'], rows: [
-            ['Gopass today', 'Admins add boards', 'Pick a board → write', 'Board → list · search'],
-            ['Everytime today', 'Students open boards', 'Pick a board → write', 'Board → list · search'],
-            ['flAsk proposal', 'Topic tags, approved by admins', 'Write → AI suggests a topic', 'Topic menu on home → posts']], hi: 2 },
-          { t: 'cards', cols: 3, head: 'What picking a board costs', items: [
-            ['①', 'Unsure where to post', 'Choosing a board comes first, so writing starts late.'],
-            ['②', 'Posted in the wrong board', 'A post in the wrong place never reaches the people looking for it.'],
-            ['③', 'Arguments between users', 'Posts that don’t fit a board’s tone draw call-outs and fights.']] },
-          { t: 'ins', k: 'DIRECTION', q: 'Take the choice off the user — let AI sort posts by topic, and design a way to fix it when the AI is wrong.', s: 'One post can sit under several topics: write right away, find by topic.' }
+          { t: 'table', cls: 'cmp', head: ['', '주제 추가', '글쓰기', '글 찾기'], rows: [
+            ['현재 고파스', '운영진이 게시판 추가', '게시판 선택 → 작성', '게시판 → 목록 · 검색'],
+            ['현재 에브리타임', '학생이 게시판 개설', '게시판 선택 → 작성', '게시판 → 목록 · 검색'],
+            ['flAsk 제안', '주제 태그, 운영자가 승인', '작성 → AI 주제 제안', '홈 주제 메뉴 → 글 목록']], hi: 2 },
+          { t: 'cards', cols: 3, head: '게시판 선택이 만드는 문제', items: [
+            ['①', '어디에 쓸지 고민', '어디에 올릴지부터 고민하게 되고, 글쓰기 시작이 늦어짐.'],
+            ['②', '잘못된 게시판에 올림', '엉뚱한 게시판에 올린 글은 찾는 사람에게 닿지 않음.'],
+            ['③', '유저 간 다툼', '게시판 성격에 맞지 않는 글을 두고 지적과 다툼이 생김.']] },
+          { t: 'ins', k: '방향', q: '게시판 선택의 부담을 유저에게 지우기보다 AI가 주제를 분류하고, AI가 틀렸을 때 바로잡는 방법을 함께 설계한다.', s: '글 하나가 여러 주제에 연결됨. 쓸 때는 바로 쓰고, 찾을 때는 주제로 탐색.' }
         ] },
-      { key: 'tagging', label: 'AI tagging', title: 'Tag automatically only when the AI is sure',
-        intro: 'A wrong topic buries a post and quickly costs the AI people’s trust. So before anything else, I designed how people correct it. This part is a proposal and hasn’t been built yet.',
+      { key: 'tagging', label: 'AI 태깅', title: 'AI가 확신할 때만 주제를 자동으로 붙이기',
+        intro: 'AI가 주제를 잘못 붙이면 글이 엉뚱한 곳에 묻히고, 유저의 신뢰도가 급락할 가능성이 높았다. 그래서 AI가 오류를 범했을 때 유저가 직접 피드백할 수 있는 구조를 먼저 고민했다. 이 부분은 제안 단계로, 아직 구현되지 않았다.',
         blocks: [
-          { t: 'table', cls: 'rules', head: ['Case', 'What happens'], rows: [
-            ['High confidence', 'Tagged automatically and marked “AI”; the writer can change it'],
-            ['Low confidence', 'Not tagged; the writer picks from two or three suggestions'],
-            ['Several topics', 'Up to two are shown'],
-            ['No topic fits', 'Filed under “Other” for admins to review as a new topic'],
-            ['Wrong topic spotted', 'A “wrong topic” report goes to admins, and the rules are updated']] },
+          { t: 'table', cls: 'rules', head: ['경우', '처리'], rows: [
+            ['확신도 높음', '자동으로 붙이고 ‘AI’ 표시, 작성자가 수정 가능'],
+            ['확신도 낮음', '자동으로 붙이지 않고, 후보 2~3개 중 작성자가 선택'],
+            ['주제가 여러 개', '최대 2개 노출'],
+            ['맞는 주제 없음', '‘기타’로 두고, 운영자가 새 주제로 검토'],
+            ['읽다가 오류 발견', '‘주제가 달라요’ 신고 → 운영자 검토 → 기준에 반영']] },
           { t: 'img', fit: 'phone', imgs: [
-            ['flask/tag-upload.webp', 'Low confidence on upload — the sheet says why choosing helps (1), offers two or three AI suggestions (2) and lets you pick another (3)'],
-            ['flask/tag-feedback.webp', 'A wrong topic — AI topics are marked “AI” (4), and the note says your fix improves the next tagging (5)']] }
+            ['flask/tag-upload.webp', '업로드 시 확신도가 낮으면: 선택 시 장점을 먼저 안내(1), AI 추천 후보는 2~3개만(2), 없으면 직접 고르기(3)'],
+            ['flask/tag-feedback.webp', '주제가 틀렸으면: AI가 붙인 주제는 ‘AI’로 표시(4), 다음 분류에 반영된다고 안내(5)']] }
         ] },
-      { key: 'menu', label: 'Quick menu', title: 'Two of six quick-menu slots follow the buzz',
-        intro: 'To make the community feel alive, the home quick menu changes with what’s trending. But slots that keep moving make familiar menus hard to find, and sensitive topics could surface. So the first four stay fixed and only the last two change — once a day, to topics an admin has approved.',
+      { key: 'menu', label: '퀵메뉴', title: '홈 퀵메뉴 6칸 중 2칸만 화제에 따라',
+        intro: '동적인 커뮤니티의 이미지를 위해, 홈 퀵메뉴가 화제에 따라 바뀌는 기획을 진행했다. 다만 자리가 자주 바뀌면 늘 누르던 메뉴를 찾기 어렵고 민감한 주제가 그대로 뜰 수 있어, 앞 4칸은 고정하고 뒤 2칸만 하루 한 번, 운영자가 승인한 주제로 바뀌도록 했다.',
         blocks: [
-          { t: 'qmenu', fixed: 4, items: [['campus', 'Campus life'], ['career', 'Jobs & careers'], ['courses', 'Course registration'], ['calendar', 'Academic calendar'], ['hobby', 'Clubs', 'Existing icon'], ['exams', 'Past exams', 'New icon, approved']] },
+          { t: 'qmenu', fixed: 4, items: [['campus', '학교생활'], ['career', '취업-진로'], ['courses', '수강신청'], ['calendar', '학사일정'], ['hobby', '동아리', '기존 아이콘 사용'], ['exams', '족보', '새로 생성 후 승인']] },
           { t: 'cards', cols: 3, items: [
-            ['SLOTS', 'Only two change', 'The first four stay put; the last two follow trends.'],
-            ['CYCLE', 'Once a day', 'Swapped only at a set time.'],
-            ['CRITERIA', 'Approved topics only', 'No incidents, accidents, individuals or hate.']] },
-          { t: 'steps', head: 'How a trend slot changes', items: [
-            ['Collect candidates', 'Gather hot topics and keep only those that meet the rules.', 'Auto'],
-            ['Approve', 'Safety filter, then approval, then an icon is chosen.', 'Admin'],
-            ['Show in the menu', 'If there’s no candidate, the default menu stays.', 'Live']] }
+            ['칸 구성', '2칸만 바뀜', '앞 4칸은 그대로, 뒤 2칸만 트렌드.'],
+            ['변경 주기', '하루 한 번', '정해진 시각에만 교체.'],
+            ['노출 기준', '승인한 주제만', '사건 · 사고 · 특정인 · 혐오 주제는 제외.']] },
+          { t: 'steps', head: '트렌드 칸 변경 과정', items: [
+            ['후보 자동 수집', '화제 주제를 모으고, 조건에 맞는 후보만 남김.', '자동'],
+            ['운영자 승인', '안전 필터 → 승인 → 아이콘 결정.', '운영자'],
+            ['퀵메뉴 노출', '후보가 없으면 기본 메뉴를 표시함.', '노출']] }
         ] },
-      { key: 'icons', label: 'Icon tool', title: 'A tool that draws trend icons in the house style',
-        intro: 'Trend slots have to react as topics come up. If every icon were drawn by hand, design would fall behind operations — so I built a prototype that generates icons from style rules.',
+      { key: 'icons', label: '아이콘 도구', title: '트렌드 아이콘을 기존 스타일로 그리는 도구',
+        intro: '트렌드 칸은 이슈가 생길 때마다 실시간 대응이 중요하다. 그때마다 수작업으로 아이콘을 만들면 디자인 작업이 운영 속도를 따라가지 못하기 때문에, 스타일 규칙 기반 아이콘 생성 도구를 직접 만들었다.',
         blocks: [
           { t: 'compare', items: [
-            { k: 'As is', title: 'Drawn by hand', pts: ['A designer draws a new icon every time a trend changes', 'Meanwhile the trend slot shows a default icon'] },
-            { k: 'To be', title: 'Generated, checked, approved', pts: ['The designer manages only the reference icons and check rules', 'Generation and checks run on their own; the designer approves before release', 'Anything that breaks a rule is redrawn automatically'], on: true }] },
+            { k: 'AS-IS', title: '수작업으로 그림', pts: ['트렌드가 바뀔 때마다 디자이너가 새로 그림', '그리는 동안 트렌드 칸은 기본 아이콘으로 둠'] },
+            { k: 'TO-BE', title: '생성, 검사, 승인', pts: ['디자이너는 기준 아이콘과 검사 규칙만 관리', '생성과 검사는 자동, 디자이너는 노출 전 승인', '규칙을 어긴 결과는 자동으로 다시 생성'], on: true }] },
           { t: 'steps', items: [
-            ['Extract rules', 'Pull colour, size and accent rules from six existing icons.', 'Auto'],
-            ['Generate', 'Keyword, rules and reference icons go in; Claude draws an SVG.', 'Auto'],
-            ['Check', 'Code checks six items; if one fails, it draws again.', 'Auto'],
-            ['Approve', 'Check it in a quick-menu preview, then take the SVG into Figma.', 'Designer']] },
+            ['규칙 추출', '기존 아이콘 6종에서 색 · 크기 · 포인트 규칙을 뽑음.', '자동'],
+            ['생성', '키워드 + 규칙 + 기존 아이콘을 넣으면 Claude가 SVG로 그림.', '자동'],
+            ['자동 검사', '6개 항목을 코드로 확인하고, 어긋나면 한 번 더 그림.', '자동'],
+            ['승인', '퀵메뉴 미리보기로 확인한 뒤 SVG를 Figma로 가져감.', '디자이너']] },
           { t: 'icons', rows: [
-            { k: 'Reference icons — drawn by hand', items: [['campus', 'Campus life'], ['career', 'Jobs & careers'], ['courses', 'Course registration'], ['dating', 'Dating'], ['hobby', 'Hobbies'], ['calendar', 'Academic calendar']] },
-            { k: 'Generated from the rules', items: [['exams', 'Past exams'], ['clubs', 'Clubs'], ['cafeteria', 'Cafeteria'], ['finals', 'Finals'], ['ipselenti', 'Ipselenti festival'], ['shuttle', 'Shuttle bus']] }] }
+            { k: '기존 아이콘: 디자이너 수작업', items: [['campus', '학교생활'], ['career', '취업-진로'], ['courses', '수강신청'], ['dating', '연애'], ['hobby', '취미생활'], ['calendar', '학사일정']] },
+            { k: '규칙으로 생성한 트렌드 아이콘', items: [['exams', '족보'], ['clubs', '동아리'], ['cafeteria', '학식'], ['finals', '기말고사'], ['ipselenti', '입실렌티'], ['shuttle', '셔틀버스']] }] }
         ] },
-      { key: 'validation', label: 'Validation', title: 'Eight steps from install to return, with the first post as the key action',
-        intro: 'A new community comes alive only once posts pile up, so I defined the behaviours to watch in the beta as eight events. The schedule slipped, so the beta is still being designed and is planned to run.',
+      { key: 'validation', label: '검증', title: '설치부터 재방문까지 8단계, 핵심 액션은 첫 글 · 댓글',
+        intro: '새 커뮤니티는 글이 쌓여야 살아나므로, 베타에서 볼 행동을 8단계 이벤트로 정의했다. 일정 지연으로 베타 테스트는 아직 설계 단계이며, 진행할 예정이다.',
         blocks: [
-          { t: 'track', head: 'Checks before launch', items: [['Design QA', '190 scenarios', true], ['Usability test 1', '5 people · one-on-one'], ['Revisions', 'Apply what the test found'], ['Usability test 2', '5 people · one-on-one'], ['Closed beta', '100 people · 3 weeks']] },
-          { t: 'table', cls: 'funnel', head: ['Step', 'Event', 'What it tells us'], rows: [
-            ['1 · Install and open', 'app_install · app_open', 'Runs without crashing'],
-            ['2 · Log in with Gopass', 'login_success', 'Drop-off at sign-in'],
-            ['3 · Verify school', 'univ_verified', 'Rejection and retry rates'],
-            ['4 · Reach home', 'home_view', 'Onboarding completion'],
-            ['5 · Open a post', 'post_view', 'View conversion'],
-            ['6 · First like or save', 'post_react', 'Start of participation'],
-            ['7 · First post or comment', 'post_create', 'Activation rate — the key action'],
-            ['8 · Come back', 'D2 · D7 return', 'Retention']], hi: 6 },
+          { t: 'track', head: '출시까지의 검증 단계', items: [['디자인 QA', '190개 시나리오', true], ['UT 1차', '5명 · 1:1'], ['수정 기간', 'UT 결과 반영'], ['UT 2차', '5명 · 1:1'], ['클로즈드 베타', '100명 · 3주']] },
+          { t: 'table', cls: 'funnel', head: ['단계', '이벤트', '확인할 것'], rows: [
+            ['1 · 설치 · 실행', 'app_install · app_open', '크래시 없이 실행'],
+            ['2 · 고파스 연동 로그인', 'login_success', '인증 이탈률'],
+            ['3 · 소속 대학 인증', 'univ_verified', '반려율 · 재시도율'],
+            ['4 · 홈 도달', 'home_view', '온보딩 완주율'],
+            ['5 · 콘텐츠 열람', 'post_view', '열람 전환율'],
+            ['6 · 첫 반응', 'post_react', '참여 진입'],
+            ['7 · 첫 글 · 댓글', 'post_create', '활성화 전환율 (핵심 액션)'],
+            ['8 · 재방문', 'D2 · D7 return', '리텐션']], hi: 6 },
           { t: 'cards', cols: 2, items: [
-            ['01', 'Every behaviour is an event', 'From install to return, each step has an event name and a measure.'],
-            ['02', 'The key action is a first post or comment', 'Writing in the main board says more about activation than views or likes.']] }
+            ['01', '행동마다 이벤트로 정의', '설치부터 재방문까지 사용자 행동을 8단계로 나누고, 단계마다 이벤트 이름과 기준을 정의함.'],
+            ['02', '핵심 액션은 첫 글 · 댓글', '열람이나 추천보다, 대연회장에 직접 글 · 댓글을 쓰는지를 활성화의 최우선 신호로 둠.']] }
         ] }
     ]
   },
@@ -331,64 +333,64 @@ window.BIP_CASES = {
   /* 12.15 — from the team's 'repicka' Figma file: final screens (the '목업용' mock-up frames, the latest
      PICK · chat sections) and the launch posters, not the QA screenshots or reference captures. */
   Repicka: {
-    about: 'Repicka is a marketplace where Korea University students rent or buy replica jerseys from each other — for the Ipselenti festival, the Korea–Yonsei games and every match in between. A listing can show a rental fee, a deposit and a sale price; a PICK in the chat settles the dates, the place and the price, and the app follows the deal through to a review.',
-    team: 'DevKor', role: 'Product Designer',
+    about: 'Repicka는 고려대 학생들이 레플리카 유니폼을 서로 빌리거나 사고파는 마켓플레이스다. 입실렌티와 고연전, 그 사이의 모든 경기를 위한 서비스다. 매물에는 대여료, 보증금, 판매가를 함께 표시할 수 있고, 채팅 속 PICK으로 날짜 · 장소 · 가격을 정하면 앱이 후기까지 거래를 이어 준다.',
+    team: 'DevKor', role: '프로덕트 디자이너',
     did: [
-      'Designed the core flows — listing, search, product pages, chat and PICK — for renting and selling replica jerseys.',
-      'Shaped PICK, a card in the chat that holds the dates, places and price, so a deal is agreed in one place.',
-      'Built the dark, orange-accented UI kit and made the launch posters and banners.'
+      '레플리카 대여 · 판매를 위한 핵심 흐름(등록, 검색, 상품 상세, 채팅, PICK)을 디자인함.',
+      '날짜 · 장소 · 가격을 담아 한곳에서 거래를 합의하는 채팅 속 카드, PICK을 설계함.',
+      '오렌지 포인트의 다크 UI 키트를 만들고, 런칭 포스터와 배너를 제작함.'
     ],
-    cover: 'repicka/cover.jpg', coverAlt: 'Repicka launch poster: the home feed and a jersey listing on two phones, with the line “From Ipselenti to the Korea–Yonsei games, rent your replica at Repicka”',
+    cover: 'repicka/cover.jpg', coverAlt: 'Repicka 런칭 포스터: 두 대의 폰에 담긴 홈 피드와 유니폼 매물, “입실렌티부터 고연전까지, 레플리카 대여는 리피카에서” 문구',
     glance: {
-      problem: 'A replica jersey matters for a few big days a year, and there was no easy way to borrow one from another student.',
-      solution: 'A student marketplace to rent or buy replicas, with PICK to agree the dates, place and price inside the chat.',
-      outcome: 'An app with listing, search, chat, PICK, trade-day reminders, reviews and reports, launched in 2025.'
+      problem: '레플리카 유니폼은 1년에 며칠, 큰 행사 때만 필요한데 다른 학생에게 쉽게 빌릴 방법이 없었다.',
+      solution: '레플리카를 빌리거나 살 수 있는 학생 마켓플레이스. 날짜 · 장소 · 가격은 채팅 속 PICK으로 합의한다.',
+      outcome: '등록, 검색, 채팅, PICK, 거래일 알림, 후기, 신고를 갖춘 앱을 2025년에 출시.'
     },
     cs: [
-      { key: 'idea', label: 'Idea', title: 'A replica for the days that matter',
-        intro: 'At Korea University, replica jerseys come out for a few big days — the Ipselenti festival and the Korea–Yonsei games. Repicka lets students rent one for the day, or buy one, from each other.',
+      { key: 'idea', label: '아이디어', title: '중요한 날을 위한 레플리카',
+        intro: '고려대에서 레플리카 유니폼은 입실렌티와 고연전 같은 큰 행사 때 꺼내 입는다. Repicka에서는 그날 하루를 위해 다른 학생에게 빌리거나, 아예 살 수 있다.',
         blocks: [
           { t: 'cards', items: [
-            ['RENT', 'Rent it for the day', 'A listing can show a daily rental fee and a deposit.'],
-            ['SELL', 'Or sell it on', 'The same listing can carry a sale price too — rent, sell, or both.'],
-            ['TRUST', 'Students only', 'A school-verification badge shows who you are dealing with.']] }
+            ['대여', '하루만 빌리기', '매물에 일일 대여료와 보증금을 표시할 수 있음.'],
+            ['판매', '또는 팔기', '같은 매물에 판매가도 함께. 대여, 판매, 둘 다 가능.'],
+            ['신뢰', '학생끼리만', '학교 인증 배지로 거래 상대를 확인함.']] }
         ] },
-      { key: 'find', label: 'Find', title: 'Built around jerseys, not general goods',
-        intro: 'Home leads with curated banners and sports — football, baseball, basketball, rugby, ice hockey, vintage. Search filters follow what matters when choosing a jersey: rent or buy, sport, size, colour, price, condition and how to trade, plus the dates you need it.',
+      { key: 'find', label: '탐색', title: '일반 물품이 아니라 유니폼에 맞춘 구조',
+        intro: '홈은 큐레이션 배너와 종목(축구, 야구, 농구, 럭비, 아이스하키, 빈티지)으로 시작한다. 검색 필터는 유니폼을 고를 때 중요한 것을 따른다. 대여 · 구매, 종목, 사이즈, 색상, 가격, 상태, 거래 방식, 그리고 필요한 날짜.',
         blocks: [
           { t: 'img', fit: 'phone n3', imgs: [
-            ['repicka/home.webp', 'Home: a curated banner, sports and the newest listings.'],
-            ['repicka/search.webp', 'Search with filters, sorting and the dates you need it.'],
-            ['repicka/detail.webp', 'A listing: rental fee and deposit, then chat or pick the dates.']] }
+            ['repicka/home.webp', '홈: 큐레이션 배너, 종목, 최신 매물.'],
+            ['repicka/search.webp', '검색: 필터, 정렬, 필요한 날짜.'],
+            ['repicka/detail.webp', '매물 상세: 대여료와 보증금, 채팅 또는 날짜 선택.']] }
         ] },
-      { key: 'list', label: 'List', title: 'Listing a jersey, one choice at a time',
-        intro: 'Putting a jersey up is split into short steps, one decision per screen. Leaving halfway warns first that the progress won’t be saved.',
+      { key: 'list', label: '등록', title: '한 화면에 하나씩 고르는 매물 등록',
+        intro: '유니폼 등록을 짧은 단계로 나눠, 화면마다 하나만 정하게 했다. 중간에 나가면 작성 내용이 저장되지 않는다고 먼저 알려 준다.',
         blocks: [
           { t: 'steps', items: [
-            ['What and how', 'Rent, sell or both; then the kind of jersey — football, basketball, baseball, hockey, a varsity jacket or custom-made.'],
-            ['Tags and trade', 'Size and colour as tags; meet in person, send it by post, or offer both.'],
-            ['Photos and price', 'Up to six photos, a title and a description; a rental fee, deposit and sale price, each under ₩1,000,000.']] }
+            ['무엇을, 어떻게', '대여 · 판매 · 둘 다 중에서 고르고, 유니폼 종류(축구, 농구, 야구, 하키, 과잠, 커스텀)를 선택함.'],
+            ['태그와 거래 방식', '사이즈와 색상은 태그로, 거래는 직거래 · 택배 · 둘 다 중에서 선택함.'],
+            ['사진과 가격', '사진 최대 6장, 제목과 설명, 각 100만 원 미만의 대여료 · 보증금 · 판매가를 입력함.']] }
         ] },
-      { key: 'pick', label: 'PICK', title: 'PICK: settling the deal inside the chat',
-        intro: 'Renting means agreeing on dates, places and money. Instead of scattering that across messages, a PICK gathers it into one card that lives in the chat.',
+      { key: 'pick', label: 'PICK', title: 'PICK: 채팅 안에서 거래 조건 정하기',
+        intro: '대여에는 날짜, 장소, 금액 합의가 따른다. 이를 여러 메시지에 흩어 두는 대신, PICK이 채팅 안의 카드 한 장에 모은다.',
         blocks: [
           { t: 'steps', items: [
-            ['Create', 'From a listing, set the dates, where to hand it over and return it, or a shipping date — and suggest a price if haggling is allowed.'],
-            ['Send', 'The PICK arrives in the chat as a card both people can open.'],
-            ['Accept or edit', 'The other person checks the period, places and total, then accepts, declines or edits it.'],
-            ['Trade and review', 'On the day, the app reminds both people of the deal; afterwards, each can leave a review.']] },
+            ['생성', '매물에서 날짜, 전달 · 반납 장소 또는 발송일을 정하고, 가격 제안이 가능하면 금액을 제안함.'],
+            ['전송', 'PICK이 두 사람 모두 열어 볼 수 있는 카드로 채팅에 도착함.'],
+            ['수락 또는 수정', '상대가 기간, 장소, 총액을 확인하고 수락 · 거절하거나 수정함.'],
+            ['거래와 후기', '거래 당일 앱이 두 사람에게 거래를 알리고, 이후 서로 후기를 남길 수 있음.']] },
           { t: 'img', fit: 'phone n3', imgs: [
-            ['repicka/pick-create.webp', 'Creating a PICK: places, dates and a suggested price.'],
-            ['repicka/chat.webp', 'The PICK arrives in the chat as a card.'],
-            ['repicka/pick-accept.webp', 'Checking the request, then accepting or declining it.']] },
+            ['repicka/pick-create.webp', 'PICK 생성: 장소, 날짜, 제안 가격.'],
+            ['repicka/chat.webp', '채팅에 카드로 도착한 PICK.'],
+            ['repicka/pick-accept.webp', '요청을 확인하고 수락 또는 거절.']] },
           { t: 'cards', items: [
-            ['PRIVACY', 'No address in the form', 'For delivery, a PICK doesn’t ask for a name, phone number or address. Before a deal is confirmed, a note asks people to share them in the chat.'],
-            ['CARE', 'Leaving mid-rental', 'Leaving a chat while a rental is still running shows a warning first.']] }
+            ['개인정보', '양식에 주소를 받지 않음', '택배 거래 PICK은 이름, 전화번호, 주소를 묻지 않음. 거래 확정 전, 채팅에서 주고받도록 안내함.'],
+            ['배려', '대여 중 채팅방 나가기', '대여가 진행 중일 때 채팅방을 나가면 먼저 경고를 보여 줌.']] }
         ] },
-      { key: 'launch', label: 'Launch', title: '“From Ipselenti to the Korea–Yonsei games”',
-        intro: 'For the launch, the posters and banners carried one line: from Ipselenti to the Korea–Yonsei games, rent your replica at Repicka. The orange asterisk logo, soft 3D clothing objects and the app’s own screens set the dark, orange-accented look.',
+      { key: 'launch', label: '런칭', title: '“입실렌티부터 고연전까지”',
+        intro: '런칭 포스터와 배너에는 한 문장을 담았다. 입실렌티부터 고연전까지, 레플리카 대여는 리피카에서. 오렌지색 별표 로고, 부드러운 3D 의류 오브제, 앱 화면으로 오렌지 포인트의 다크한 룩을 만들었다.',
         blocks: [
-          { t: 'img', imgs: [['repicka/poster.jpg', 'A launch poster.']] }
+          { t: 'img', imgs: [['repicka/poster.jpg', '런칭 포스터.']] }
         ] }
     ]
   },
@@ -398,66 +400,66 @@ window.BIP_CASES = {
      12.16 41차: images in two sections only (Shelf · Reading card); cover from the '베리 마케팅 컨텐츠' post 186:3489.
      12.16 42차: four screens in each of the two (no loading screen, shelf as a list only). */
   VERi: {
-    about: 'VERi is a reading app for keeping the sentences you want to remember. The books you are reading and the ones you have finished sit on one shelf. Photograph a page and the app reads the text for you, so a sentence becomes a reading card: filed under its book, kept to yourself or shared with other readers. Its line: “Harvest your own sentences.”',
-    role: 'UI Design · Planning', tools: 'Figma',
+    about: 'VERi는 기억하고 싶은 문장을 모으는 독서 앱이다. 읽고 있는 책과 다 읽은 책이 한 책장에 모인다. 페이지를 찍으면 앱이 텍스트를 인식해 문장이 독서카드가 되고, 독서카드는 책별로 모여 나만 보거나 다른 독자와 나눌 수 있다. 슬로건은 “나만의 문장을 수확하다.”',
+    role: 'UI 디자인 · 기획', tools: 'Figma',
     did: [
-      'Planned the service and designed the app, from onboarding and home to the shelf, reading cards and community.',
-      'Put the reading card at the centre of onboarding, as the feature that sets VERi apart.',
-      'Worked out how privacy works between a book and its cards, and designed the flow from a photo to a shared card.'
+      '온보딩과 홈부터 책장, 독서카드, 커뮤니티까지 서비스를 기획하고 앱을 디자인함.',
+      'VERi만의 기능인 독서카드를 온보딩의 중심에 둠.',
+      '책과 독서카드 사이의 공개 범위 규칙을 정하고, 사진에서 공유 카드까지의 흐름을 디자인함.'
     ],
-    cover: 'veri/cover.jpg', coverAlt: 'A VERi marketing post: “See the sentences other people harvested”, above reading cards shared by other readers',
+    cover: 'veri/cover.jpg', coverAlt: 'VERi 마케팅 포스트: “다른 사람들이 수확한 문장을 구경해 볼 수 있어요”와 다른 독자들이 공유한 독서카드',
     glance: {
-      problem: 'Keeping a sentence from a book means typing it out, and the note ends up apart from the book it came from.',
-      solution: 'Photograph the page; text recognition turns the sentence into a reading card that lives with its book and can be shared.',
-      outcome: 'An app with a shelf, reading cards made from photos, privacy by book and by card, and sharing to the community and Instagram.'
+      problem: '책 속 문장을 남기려면 직접 타이핑해야 하고, 메모는 그 문장이 나온 책과 따로 남는다.',
+      solution: '페이지를 찍으면 텍스트 인식으로 문장이 독서카드가 되고, 카드는 책과 함께 남아 공유할 수 있다.',
+      outcome: '책장, 사진으로 만드는 독서카드, 책 · 카드 단위 공개 범위, 커뮤니티와 인스타그램 공유를 갖춘 앱.'
     },
     cs: [
-      { key: 'concept', label: 'Concept', title: 'Read. Record. Share.',
-        intro: 'VERi is built around one habit: keeping the sentences that stay with you. Onboarding makes three promises, and the rest of the app follows them.',
+      { key: 'concept', label: '콘셉트', title: 'Read. Record. Share.',
+        intro: 'VERi는 마음에 남는 문장을 모으는 습관 하나를 중심으로 만들었다. 온보딩은 세 가지를 약속하고, 앱의 나머지는 그 약속을 따른다.',
         blocks: [
           { t: 'cards', cols: 3, items: [
-            ['READ', 'Every book in one place', 'The books you are reading and the ones you have finished, on one shelf.'],
-            ['RECORD', 'Just take a photo', 'Photograph the sentence you want to keep, and text recognition types it for you.'],
-            ['SHARE', 'Meet other readers’ sentences', 'Share your sentences, and find the ones other people kept.']] }
+            ['읽기', '모든 책을 한곳에', '읽고 있는 책도, 다 읽은 책도 한 책장에.'],
+            ['기록', '찍기만 하면', '남기고 싶은 문장을 찍으면 텍스트 인식이 대신 입력함.'],
+            ['공유', '다른 사람의 문장을 만나기', '내 문장을 나누고, 다른 사람이 모은 문장을 발견함.']] }
         ] },
-      { key: 'shelf', label: 'Shelf', title: 'A shelf that picks up where you left off',
-        intro: 'Home opens on the book you are reading, with a link to carry on, then your latest reading cards and today’s most-read books. The shelf lists every book with its rating, reading status and date, filtered, sorted and searchable; the cards tab keeps every reading card with its sentence and book.',
+      { key: 'shelf', label: '책장', title: '읽던 곳에서 이어지는 책장',
+        intro: '홈은 읽고 있는 책과 이어 읽기 링크로 시작하고, 최근 독서카드와 오늘 많이 읽힌 책이 이어진다. 책장에는 모든 책이 평점, 독서 상태, 날짜와 함께 정리되며 필터, 정렬, 검색을 할 수 있다. 카드 탭에는 모든 독서카드가 문장과 책 정보와 함께 모인다.',
         blocks: [
           { t: 'img', fit: 'phone n4', imgs: [
-            ['veri/home.webp', 'Home: the book you are reading, your reading cards and today’s picks.'],
-            ['veri/shelf-list.webp', 'The shelf, with rating, status and the date added.'],
-            ['veri/cards-list.webp', 'Reading cards: the sentence, the book and the date.'],
-            ['veri/profile.webp', 'My profile, with the account settings.']] }
+            ['veri/home.webp', '홈: 읽고 있는 책, 독서카드, 오늘의 추천.'],
+            ['veri/shelf-list.webp', '책장: 평점, 독서 상태, 추가한 날짜.'],
+            ['veri/cards-list.webp', '독서카드: 문장, 책, 날짜.'],
+            ['veri/profile.webp', '마이페이지와 계정 설정.']] }
         ] },
-      { key: 'card', label: 'Reading card', title: 'From a photo to a reading card',
-        intro: 'The camera sits in the middle of the tab bar. Take a photo of the page, check the text the app found, and the sentence becomes a card with the photo, a title and the book it came from.',
+      { key: 'card', label: '독서카드', title: '사진 한 장에서 독서카드까지',
+        intro: '카메라는 탭 바 가운데에 있다. 페이지를 찍고 앱이 인식한 텍스트를 확인하면, 문장이 사진, 제목, 책 정보가 담긴 카드가 된다.',
         blocks: [
           { t: 'steps', items: [
-            ['Photograph', 'Take a photo of the page with the sentence on it.'],
-            ['Check the text', 'The app reads it; tap the text box to fix anything, or retake the photo.'],
-            ['Make the card', 'The sentence sits on the photo with a title and the book, ready to save or share to Instagram.'],
-            ['Choose who sees it', 'Keep the card to yourself, or open it to the community.']] },
+            ['촬영', '문장이 있는 페이지를 찍음.'],
+            ['텍스트 확인', '앱이 텍스트를 인식함. 텍스트 박스를 눌러 고치거나 다시 찍을 수 있음.'],
+            ['카드 만들기', '사진 위에 문장, 제목, 책 정보가 올라가고, 저장하거나 인스타그램에 공유할 수 있음.'],
+            ['공개 범위 선택', '카드를 나만 보거나 커뮤니티에 공개함.']] },
           { t: 'img', fit: 'phone n4', imgs: [
-            ['veri/ocr.webp', 'The recognised text, editable before moving on.'],
-            ['veri/done.webp', 'The finished reading card.'],
-            ['veri/public.webp', 'Keep it to yourself, or show it to the community.'],
-            ['veri/story.webp', 'A reading card shared to an Instagram story.']] }
+            ['veri/ocr.webp', '인식된 텍스트. 다음으로 넘어가기 전에 고칠 수 있음.'],
+            ['veri/done.webp', '완성된 독서카드.'],
+            ['veri/public.webp', '나만 보기 또는 커뮤니티에 공개.'],
+            ['veri/story.webp', '인스타그램 스토리에 공유한 독서카드.']] }
         ] },
-      { key: 'cards', label: 'Cards', title: 'Cards that stay with their book',
-        intro: 'Every reading card belongs to a book. The cards tab lists them with their sentence, book and date, and a card can go straight to an Instagram story. Privacy follows the same link between a book and its cards.',
+      { key: 'cards', label: '카드', title: '책과 함께 남는 카드',
+        intro: '모든 독서카드는 책에 속한다. 카드 탭은 문장, 책, 날짜와 함께 카드를 보여 주고, 카드는 바로 인스타그램 스토리로 공유할 수 있다. 공개 범위도 책과 카드의 연결을 따른다.',
         blocks: [
-          { t: 'cards', cols: 3, head: 'Privacy, book by book', items: [
-            ['LOCK A BOOK', 'Its cards lock too', 'Making a book private hides every reading card from it at once.'],
-            ['OPEN IT AGAIN', 'Cards stay as they were', 'Opening the book again leaves its cards private; each card is opened on its own.'],
-            ['OPEN ONE CARD', 'The book comes first', 'Opening a card from a private book asks to open the book as well.']] }
+          { t: 'cards', cols: 3, head: '책 단위의 공개 범위', items: [
+            ['책 잠금', '카드도 함께 잠김', '책을 비공개로 하면 그 책의 독서카드가 모두 숨겨짐.'],
+            ['책 다시 열기', '카드는 그대로', '책을 다시 공개해도 카드는 비공개로 남고, 카드는 하나씩 따로 공개함.'],
+            ['카드 하나 열기', '책이 먼저', '비공개 책의 카드를 공개하면 책도 함께 공개할지 물어봄.']] }
         ] },
-      { key: 'community', label: 'Community', title: 'Following, not chatting',
-        intro: 'The community gathers public reading cards and posts about books. It is built on following other readers and sharing by link, not on messages.',
+      { key: 'community', label: '커뮤니티', title: '채팅이 아닌 팔로우',
+        intro: '커뮤니티에는 공개된 독서카드와 책에 대한 글이 모인다. 메시지가 아니라 다른 독자를 팔로우하고 링크로 공유하는 구조다.',
         blocks: [
           { t: 'cards', cols: 3, items: [
-            ['POSTS', 'Write about a book', 'Reviews, recommendations, new books, authors, questions and event write-ups, each tagged with a book.'],
-            ['FOLLOW', 'A feed of people you follow', 'Follow other readers, see only their posts, and share profiles and posts by link.'],
-            ['NO CHAT', 'Likes, not messages', 'Posts collect likes and comments; there is no chat or DM.']] }
+            ['글', '책에 대한 글쓰기', '감상문, 책 추천, 신간 소개, 작가 소개, 질문, 행사 후기. 글마다 책을 태그함.'],
+            ['팔로우', '팔로우한 사람의 피드', '다른 독자를 팔로우해 그들의 글만 보고, 프로필과 글을 링크로 공유함.'],
+            ['채팅 없음', '메시지 대신 좋아요', '글에는 좋아요와 댓글이 달리고, 채팅이나 DM은 없음.']] }
         ] }
     ]
   },
@@ -465,186 +467,186 @@ window.BIP_CASES = {
   /* 12.15 — three Prometheus (intercollegiate AI club) projects, from each team's Figma file.
      Content follows the final demo-day panel (export page) and the final UI, not the references or early screens. */
   Nikeypoint: {
-    about: 'Nikeypoint began with a familiar story: people start running to get healthier, then end up with sore knees because of how they run. You film a short clip of yourself running; the app reads your form, measures three things that describe a stride, compares them with ground truth built from expert runs, and tells you in plain words what to change.',
-    team: 'Prometheus AI club · five members', role: 'UX/UI Designer',
+    about: 'Nikeypoint는 익숙한 이야기에서 시작했다. 건강해지려고 달리기를 시작했는데, 달리는 자세 때문에 무릎이 아파진다. 달리는 모습을 짧게 찍어 올리면 앱이 자세를 읽고, 보폭을 설명하는 세 가지 지표를 측정해 전문가의 달리기로 만든 정답 데이터(ground truth)와 비교한 뒤, 무엇을 바꾸면 좋을지 쉬운 말로 알려 준다.',
+    team: '프로메테우스 AI 학회 · 5인 팀', role: 'UX/UI 디자이너',
     did: [
-      'Designed the app end to end — onboarding, video upload, analysis and results.',
-      'Turned the filming rules into a four-step guide before upload: 5–10 seconds, side view, one runner, running only, whole body.',
-      'Designed the results: each measure on a bar against the normal range, feedback in plain words, and a button back to that moment in the video.'
+      '온보딩, 영상 업로드, 분석, 결과까지 앱 전체를 디자인함.',
+      '촬영 규칙(5–10초, 측면, 한 명, 달리는 모습만, 전신)을 업로드 전 4단계 가이드로 정리함.',
+      '지표마다 정상 범위와 비교하는 막대, 쉬운 말로 쓴 피드백, 영상의 해당 순간으로 가는 버튼으로 결과 화면을 디자인함.'
     ],
-    cover: 'nikeypoint/cover.jpg', coverAlt: 'Five iPhones in an isometric group showing Nikeypoint: personal details, the side-view and whole-body filming guides, results and the analysis screen',
+    cover: 'nikeypoint/cover.jpg', coverAlt: '아이소메트릭으로 배치한 아이폰 다섯 대: 개인정보 입력, 측면 · 전신 촬영 가이드, 결과, 분석 화면',
     glance: {
-      problem: 'People start running to get healthy, then hurt their knees through poor form — and nothing tells them what is wrong.',
-      solution: 'Upload a short side-view clip; the app measures three running metrics and gives feedback grounded in expert runs.',
-      outcome: 'One flow from video to feedback: pose analysis, three measures with overlays, and advice in plain words.'
+      problem: '건강해지려고 달리기를 시작했다가 잘못된 자세로 무릎을 다친다. 무엇이 잘못됐는지 알려 주는 곳은 없다.',
+      solution: '짧은 측면 영상을 올리면, 앱이 세 가지 달리기 지표를 측정하고 전문가 데이터에 근거한 피드백을 준다.',
+      outcome: '영상에서 피드백까지 하나의 흐름: 자세 분석, 오버레이로 보는 세 가지 지표, 쉬운 말로 쓴 조언.'
     },
     cs: [
-      { key: 'service', label: 'Service', title: 'From a short clip to feedback',
-        intro: 'Nikeypoint came from a real experience: starting to run to get healthier, then feeling your knees ache because of how you run. The aim was to give runners feedback on their form, so running stays fun and lasts. The service works in four steps.',
+      { key: 'service', label: '서비스', title: '짧은 영상 한 편에서 피드백까지',
+        intro: 'Nikeypoint는 실제 경험에서 출발했다. 건강을 위해 달리기를 시작했다가 자세 때문에 무릎이 아팠던 경험이다. 러너에게 자세 피드백을 주어 달리기를 즐겁게, 오래 할 수 있게 하는 것이 목표였다. 서비스는 네 단계로 작동한다.',
         blocks: [
           { t: 'steps', items: [
-            ['Read the video', 'You film yourself running and upload the clip. Mediapipe reads your running form from it.', 'Mediapipe'],
-            ['Calculate three measures', 'From the key points Mediapipe finds, set formulas calculate overstride, vertical bounce and trunk lean.', 'Formulas'],
-            ['Compare with ground truth', 'Your values are compared with ground truth built from expert videos, and an LLM gives feedback on your form.', 'LLM'],
-            ['Show it on the video', 'For overstride and vertical bounce, the feedback is drawn on the video so you can see it.', 'Overlay']] }
+            ['영상 읽기', '달리는 모습을 찍어 올리면 Mediapipe가 영상에서 달리기 자세를 읽음.', 'Mediapipe'],
+            ['세 가지 지표 계산', 'Mediapipe가 찾은 키포인트로 오버스트라이드, 수직 진폭, 상체 기울기를 정해진 공식으로 계산함.', '공식'],
+            ['정답 데이터와 비교', '내 값을 전문가 영상으로 만든 정답 데이터와 비교하고, LLM이 자세에 대한 피드백을 줌.', 'LLM'],
+            ['영상 위에 보여 주기', '오버스트라이드와 수직 진폭은 피드백을 영상 위에 그려 눈으로 확인할 수 있음.', '오버레이']] }
         ] },
-      { key: 'measures', label: 'Measures', title: 'Three numbers that describe a stride',
-        intro: 'Each measure stands for a habit that costs runners: landing too far ahead, bouncing up and down, and leaning the wrong amount. The app judges each one against the normal range of expert runners.',
+      { key: 'measures', label: '측정 지표', title: '보폭을 설명하는 세 가지 숫자',
+        intro: '각 지표는 러너에게 손해가 되는 습관을 나타낸다. 몸보다 너무 앞에 착지하기, 위아래로 튀기, 상체를 잘못 기울이기. 앱은 각각을 전문가 러너의 정상 범위와 비교해 판단한다.',
         blocks: [
           { t: 'cards', items: [
-            ['OVERSTRIDE', 'Landing ahead of the body', 'How far the foot lands in front of the body’s centre of mass. The bigger it is, the harder the impact — and the higher the cost in efficiency and injury risk.'],
-            ['VERTICAL BOUNCE', 'Moving up and down', 'How much the centre of mass, taken from the shoulders and hips, moves up and down. A wide bounce counts as inefficient form.'],
-            ['TRUNK LEAN', 'The angle of the upper body', 'How far the upper body leans forward. A bent trunk, or a lean that is too large or too small, counts as inefficient.']] },
-          { t: 'table', cls: 'tw', head: ['Measure', 'How it is calculated', 'Detail'], rows: [
-            ['Overstride', 'The landing foot’s toe position minus the midpoint of the hips, divided by height.', 'Recorded only on frames where the foot lands. Dividing by height corrects for body size.'],
-            ['Vertical bounce', 'The height of the point where the diagonals of the shoulder–hip quadrilateral cross.', 'If the diagonals are close to parallel, the average of the four points is used instead.'],
-            ['Trunk lean', 'arctan2(Δy, |Δx|) between the shoulder and hip midpoints, in degrees.', 'Using |Δx| ignores which way the runner faces; arctan2 stays stable in every quadrant.']] }
+            ['오버스트라이드', '몸보다 앞에 착지', '발이 몸의 무게중심보다 얼마나 앞에 착지하는지. 클수록 충격이 커지고, 효율과 부상 위험에서 손해가 커짐.'],
+            ['수직 진폭', '위아래 움직임', '어깨와 골반으로 구한 무게중심이 위아래로 얼마나 움직이는지. 진폭이 크면 비효율적인 자세로 봄.'],
+            ['상체 기울기', '상체의 각도', '상체가 앞으로 얼마나 기울었는지. 상체가 굽었거나 기울기가 너무 크거나 작으면 비효율적인 자세로 봄.']] },
+          { t: 'table', cls: 'tw', head: ['지표', '계산 방법', '세부 사항'], rows: [
+            ['오버스트라이드', '착지한 발의 발끝 위치에서 골반 중점을 뺀 값을 키로 나눔.', '발이 착지한 프레임에서만 기록. 키로 나눠 체격 차이를 보정함.'],
+            ['수직 진폭', '어깨와 골반 네 점이 이루는 사각형의 대각선 교점 높이.', '대각선이 거의 평행하면 네 점의 평균을 대신 씀.'],
+            ['상체 기울기', '어깨 중점과 골반 중점 사이의 arctan2(Δy, |Δx|)를 도 단위로.', '|Δx|를 써서 달리는 방향과 상관없이, arctan2로 모든 사분면에서 안정적으로 계산함.']] }
         ] },
-      { key: 'guide', label: 'Guide', title: 'Getting one good clip',
-        intro: 'The analysis is only as good as the video, and there is no sign-up or login to slow people down. Before upload, a four-step guide sets the filming rules. The app then asks for a name and height — height scales overstride to the runner’s body.',
+      { key: 'guide', label: '촬영 가이드', title: '좋은 영상 한 편 얻기',
+        intro: '분석의 질은 영상의 질에 달려 있고, 시작을 늦추는 회원가입이나 로그인은 없다. 업로드 전 4단계 가이드로 촬영 규칙을 안내한다. 이어서 이름과 키를 묻는데, 키는 러너의 체격에 맞춰 오버스트라이드를 보정하는 데 쓰인다.',
         blocks: [
           { t: 'img', fit: 'phone n3', imgs: [
-            ['nikeypoint/guide-2.webp', 'Film from the side, one person at a time.'],
-            ['nikeypoint/guide-4.webp', 'Show the whole body.'],
-            ['nikeypoint/upload.webp', 'See a good example, then film or pick a clip from the gallery or Google Drive.']] }
+            ['nikeypoint/guide-2.webp', '측면에서, 한 번에 한 명만 촬영.'],
+            ['nikeypoint/guide-4.webp', '전신이 나오게.'],
+            ['nikeypoint/upload.webp', '좋은 예시를 확인한 뒤 촬영하거나, 갤러리 · 구글 드라이브에서 영상을 선택.']] }
         ] },
-      { key: 'results', label: 'Results', title: 'Feedback you can act on',
-        intro: 'Results open on the video, with the three measures underneath. Each sits on a bar against the normal range — a point for a single value, a longer bar for a range — with a button to see that moment in the video. Below, the feedback says what the number means and what to try next.',
+      { key: 'results', label: '결과', title: '바로 실천할 수 있는 피드백',
+        intro: '결과는 영상으로 시작하고, 그 아래 세 가지 지표가 이어진다. 각 지표는 정상 범위를 표시한 막대 위에 놓이고(값 하나는 점, 범위는 긴 막대), 영상의 해당 순간을 보는 버튼이 붙는다. 아래에는 숫자의 의미와 다음에 시도할 것을 알려 주는 피드백이 있다.',
         blocks: [
           { t: 'cards', items: [
-            ['01', 'Against expert runs', 'Values are read against a normal range from expert videos — for example, 0.05 above the pro range for overstride.'],
-            ['02', 'See the moment', 'An overlay shows the moments that were normal and the ones that weren’t, for each measure.'],
-            ['03', 'Advice in plain words', 'For overstride: land under your body, shorten your stride by 5–10%, raise your cadence a little, and try running on the spot.']] }
+            ['01', '전문가 달리기와 비교', '전문가 영상의 정상 범위로 값을 읽음. 예: 오버스트라이드가 프로 범위보다 0.05 높음.'],
+            ['02', '그 순간 보기', '오버레이로 지표마다 정상이었던 순간과 아니었던 순간을 보여 줌.'],
+            ['03', '쉬운 말로 쓴 조언', '오버스트라이드라면: 몸 아래에 착지하기, 보폭 5–10% 줄이기, 케이던스 조금 높이기, 제자리 달리기 연습.']] }
         ] }
     ]
   },
 
-  'Seongjae’s Sushi': {
-    about: 'Seongjae’s Sushi is a 3D turn-based strategy game where you face an AI bot trained with reinforcement learning. It keeps the rules of Buckshot Roulette, retold as a sushi bar, and runs in Unity. The agent learned with D3QN, then sharpened its play against itself. I designed the game’s 3D look.',
-    team: 'Prometheus AI club · five members', role: '3D Designer',
+  '성재네 초밥집': {
+    about: '성재네 초밥집은 강화학습으로 훈련한 AI 봇과 대결하는 3D 턴제 전략 게임이다. 벅샷 룰렛의 규칙을 초밥집으로 재해석했고, Unity로 만들었다. 에이전트는 D3QN으로 학습한 뒤 셀프 플레이로 실력을 다듬었다. 나는 게임의 3D 비주얼을 디자인했다.',
+    team: '프로메테우스 AI 학회 · 5인 팀', role: '3D 디자이너',
     did: [
-      'Designed the 3D world of the game: a sushi bar where you sit across from the AI.',
-      'Modelled and rendered the sushi set — shrimp, salmon, tuna, egg, a roll and salmon roe.'
+      'AI와 마주 앉는 초밥집, 게임의 3D 세계를 디자인함.',
+      '새우, 연어, 참치, 계란, 롤, 연어알 초밥 세트를 모델링하고 렌더링함.'
     ],
-    cover: 'sushi/cover.jpg', coverAlt: 'Six 3D sushi pieces — salmon roe in the middle, with shrimp, salmon, tuna, egg and a roll around it',
+    cover: 'sushi/cover.jpg', coverAlt: '3D 초밥 여섯 점: 가운데 연어알, 주변에 새우 · 연어 · 참치 · 계란 · 롤',
     glance: {
-      problem: 'Buckshot Roulette runs on chance and bluffing — an AI can learn to collect points without learning to win.',
-      solution: 'A D3QN agent, pre-trained on rule-based play and sharpened through self-play against a league of opponents.',
-      outcome: 'Over about 10,000 test games, it beat the rule-based AI about 70% of the time.'
+      problem: '벅샷 룰렛은 운과 블러핑으로 돌아가는 게임이라, AI가 이기는 법 대신 점수 모으는 법만 배울 수 있다.',
+      solution: '규칙 기반 플레이로 사전 학습하고, 여러 상대와의 리그 셀프 플레이로 다듬은 D3QN 에이전트.',
+      outcome: '약 1만 판의 테스트 게임에서 규칙 기반 AI를 상대로 약 70% 승률.'
     },
     cs: [
-      { key: 'game', label: 'Game', title: 'Buckshot Roulette, retold as a sushi bar',
-        intro: 'The team set out to train an agent with reinforcement learning and put it in a game people could play against. We kept the rules of Buckshot Roulette, rebuilt them as a sushi bar, and made it a 3D turn-based strategy game in Unity.',
+      { key: 'game', label: '게임', title: '초밥집으로 다시 쓴 벅샷 룰렛',
+        intro: '팀은 강화학습으로 에이전트를 훈련하고, 사람이 상대할 수 있는 게임에 넣는 것을 목표로 했다. 벅샷 룰렛의 규칙은 유지한 채 초밥집으로 다시 구성했고, Unity로 3D 턴제 전략 게임을 만들었다.',
         blocks: [
-          { t: 'flow', head: 'One turn for the agent', items: ['Observe the state', 'Read the situation', 'Act', 'Get a reward'] },
+          { t: 'flow', head: '에이전트의 한 턴', items: ['상태 관찰', '상황 판단', '행동', '보상 받기'] },
           { t: 'cards', items: [
-            ['STATE', 'What the agent sees', 'Both sides’ HP, how many live and blank rounds are left and in what ratio, and the items each side holds.'],
-            ['ACTION', 'What it can do', 'Shoot the opponent or itself, and decide whether to use an item.'],
-            ['REWARD', 'What it is scored on', 'Winning or losing (+/−), hitting the opponent (+), getting hit (−), and using items well.']] }
+            ['상태', '에이전트가 보는 것', '양측 HP, 남은 실탄과 공포탄의 수와 비율, 양측이 가진 아이템.'],
+            ['행동', '할 수 있는 것', '상대 또는 자신을 쏘고, 아이템 사용 여부를 결정함.'],
+            ['보상', '평가 기준', '승패(+/−), 상대 명중(+), 피격(−), 아이템 활용.']] }
         ] },
-      { key: 'design', label: '3D design', title: 'Designing the sushi bar',
-        intro: 'My part was the game’s look: a bright sushi bar in place of the original’s gloom, and a set of sushi modelled to belong together — soft forms, clear colours, each piece easy to tell apart at a glance.',
+      { key: 'design', label: '3D 디자인', title: '초밥집 디자인',
+        intro: '내가 맡은 부분은 게임의 비주얼이었다. 원작의 음울한 분위기 대신 밝은 초밥집을, 그리고 한 세트로 어울리도록 모델링한 초밥을 만들었다. 부드러운 형태, 선명한 색, 한눈에 구별되는 초밥.',
         blocks: [
-          { t: 'img', imgs: [['sushi/set.jpg', 'The sushi set — shrimp, salmon, tuna, egg, a roll and salmon roe.']] },
-          { t: 'img', imgs: [['sushi/scene.jpg', 'The sushi bar scene, as it appears on the demo-day panel.']] }
+          { t: 'img', imgs: [['sushi/set.jpg', '초밥 세트: 새우, 연어, 참치, 계란, 롤, 연어알.']] },
+          { t: 'img', imgs: [['sushi/scene.jpg', '데모데이 판넬에 실린 초밥집 장면.']] }
         ] },
-      { key: 'agent', label: 'Agent', title: 'D3QN: two fixes to plain DQN',
-        intro: 'The agent uses D3QN, which adds two ideas to the basic DQN algorithm. Together they help it find the best move in a game where luck plays a large part — and tell a wrong choice from plain bad luck.',
+      { key: 'agent', label: '에이전트', title: 'D3QN: 기본 DQN을 개선한 두 가지',
+        intro: '에이전트는 기본 DQN 알고리즘에 두 가지 아이디어를 더한 D3QN을 쓴다. 두 아이디어는 운이 크게 작용하는 게임에서 최선의 수를 찾고, 잘못된 선택과 단순한 불운을 구별하도록 돕는다.',
         blocks: [
           { t: 'cards', cols: 2, items: [
-            ['01', 'Double DQN — cross-checking', 'Plain DQN uses one network. Double DQN uses two that check each other, which stops it overestimating moves and makes it more precise.'],
-            ['02', 'Dueling network — situation and action apart', 'It judges two things separately: how good the situation is (value), and how much better one action is than the others (advantage).']] }
+            ['01', 'Double DQN: 교차 검증', '기본 DQN은 네트워크 하나를 씀. Double DQN은 서로를 검증하는 두 네트워크로 행동 가치의 과대평가를 막고 더 정확해짐.'],
+            ['02', 'Dueling 네트워크: 상황과 행동을 따로', '상황이 얼마나 좋은지(가치)와 한 행동이 다른 행동보다 얼마나 나은지(어드밴티지)를 따로 판단함.']] }
         ] },
-      { key: 'training', label: 'Training', title: 'Training it to win, not to farm points',
-        intro: 'Rewards went up while the real win rate didn’t: the agent settled for using items to collect points. Two methods and a self-play set-up pushed it back toward winning.',
+      { key: 'training', label: '학습', title: '점수 사냥이 아니라, 이기도록 훈련하기',
+        intro: '보상은 올랐지만 실제 승률은 오르지 않았다. 에이전트가 아이템으로 점수를 모으는 데 안주했기 때문이다. 두 가지 방법과 셀프 플레이 구성으로 다시 이기는 쪽으로 이끌었다.',
         blocks: [
-          { t: 'table', cls: 'tw', head: ['Method', 'Problem', 'What we did', 'Effect'], rows: [
-            ['Behavioural cloning pre-training', 'Rewards rose and levelled off, but the win rate didn’t climb.', 'Before training, the agent learned from a rule-based AI’s moves, so its Q-function started from expert patterns.', 'Less time wasted exploring at the start, and steadier convergence toward winning play.'],
-            ['Trend-based dynamic exploration', 'It chased rewards instead of wins — reward hacking and local optima.', 'The win rate was checked at checkpoints during training; when it trended down, exploration was raised for a while.', 'It broke out of stalled, inefficient strategies.']] },
-          { t: 'cards', cols: 2, head: 'Self-play — learning by playing itself', items: [
-            ['PROBLEM', '“Who am I?”', 'Early on, the agent couldn’t tell whether it moved first or second and shot itself. One model, but the red and blue sides saw the game differently.'],
-            ['FIX', 'Always the protagonist', 'A shared viewpoint: whichever side it plays, the agent sees itself as the protagonist.']] },
-          { t: 'stats', head: 'League training — who it plays against', items: [
-            ['80%', 'Its current self — to learn the newest strategy'],
-            ['10%', 'Its past selves — to stay ready for old mistakes and odd moves'],
-            ['10%', 'The veteran, a rule-based AI — to keep the basics']] }
+          { t: 'table', cls: 'tw', head: ['방법', '문제', '한 일', '효과'], rows: [
+            ['행동 복제 사전 학습', '보상이 오르다 정체되고, 승률은 오르지 않음.', '학습 전에 규칙 기반 AI의 플레이를 따라 배우게 해, Q 함수가 전문가 패턴에서 출발하게 함.', '초반 탐색 낭비가 줄고, 이기는 플레이로 더 안정적으로 수렴함.'],
+            ['추세 기반 동적 탐색', '승리 대신 보상을 좇음(보상 해킹, 지역 최적해).', '학습 중 체크포인트마다 승률을 확인하고, 하락 추세면 한동안 탐색률을 높임.', '정체된 비효율 전략에서 벗어남.']] },
+          { t: 'cards', cols: 2, head: '셀프 플레이: 자기 자신과 대결하며 배우기', items: [
+            ['문제', '“나는 누구인가?”', '초반에 에이전트가 자신이 선공인지 후공인지 구분하지 못해 자기 자신을 쏨. 모델은 하나인데 빨강과 파랑 진영이 게임을 다르게 봄.'],
+            ['해결', '항상 주인공 시점', '어느 진영을 맡든 에이전트가 자신을 주인공으로 보도록 시점을 통일함.']] },
+          { t: 'stats', head: '리그 학습: 누구와 대결하는가', items: [
+            ['80%', '현재의 자신: 최신 전략 학습'],
+            ['10%', '과거의 자신: 예전의 실수와 이상한 수에 대비'],
+            ['10%', '베테랑(규칙 기반 AI): 기본기 유지']] }
         ] },
-      { key: 'result', label: 'Result', title: 'About 70% against the rule-based AI',
-        intro: 'Over 10,000 training games, the average score rose about five times, from 20–30 to 140–150. Exploration started at 20% random moves and fell to 4%, so the agent leaned more and more on what it had learned. In about 10,000 test games, it beat the rule-based AI about 70% of the time.',
+      { key: 'result', label: '결과', title: '규칙 기반 AI 상대 약 70% 승률',
+        intro: '1만 판을 학습하는 동안 평균 점수는 20–30점에서 140–150점으로 약 5배 올랐다. 탐색은 무작위 행동 20%에서 시작해 4%까지 줄어, 에이전트가 학습한 것에 점점 더 기대게 됐다. 약 1만 판의 테스트 게임에서는 규칙 기반 AI를 약 70% 확률로 이겼다.',
         blocks: [
           { t: 'stats', items: [
-            ['~70%', 'Win rate against the rule-based AI, over about 10,000 test games'],
-            ['5×', 'Average score over 10,000 training games, from about 20–30 to 140–150'],
-            ['0.20 → 0.04', 'Exploration rate (ε), lowered as it learned']] },
+            ['~70%', '약 1만 판의 테스트 게임에서 규칙 기반 AI 상대 승률'],
+            ['5×', '1만 판 학습 동안 평균 점수, 약 20–30점에서 140–150점으로'],
+            ['0.20 → 0.04', '학습에 따라 낮춘 탐색률(ε)']] },
           { t: 'img', cols: 2, imgs: [
-            ['sushi/score.png', 'Training score — each game, and the 100-game moving average.'],
-            ['sushi/epsilon.png', 'Exploration rate (ε) over 10,000 games.']] }
+            ['sushi/score.png', '학습 점수: 게임별 점수와 100게임 이동 평균.'],
+            ['sushi/epsilon.png', '1만 판 동안의 탐색률(ε).']] }
         ] }
     ]
   },
 
   Foodragon: {
-    about: 'Foodragon starts from a simple idea: you can’t undo the meal you just had, but you can balance the next one. Take a photo of what you’re eating; it recognises the food, recommends what to eat next in the category you choose, and explains how the two work together — what you gain, and what you might still be missing.',
-    team: 'Prometheus AI club · five members', role: 'UX/UI Designer',
+    about: 'Foodragon은 단순한 생각에서 출발했다. 방금 먹은 식사는 되돌릴 수 없지만, 다음 식사로 균형은 맞출 수 있다. 먹고 있는 음식을 찍으면 음식을 인식하고, 고른 카테고리에서 다음에 먹을 음식을 추천하며, 두 음식이 어떻게 어우러지는지, 무엇을 얻고 무엇이 여전히 부족할 수 있는지 설명한다.',
+    team: '프로메테우스 AI 학회 · 5인 팀', role: 'UX/UI 디자이너',
     did: [
-      'Designed the service flow in five steps — history, photo, preferred category, recommendations, pairing grade.',
-      'Set the UI concept, fresh and trustworthy: dark screens with a green accent, and an icon for each food category.',
-      'Designed the screens from the camera to the final grade, including the nutrient comparison charts.'
+      '식사 기록, 사진, 선호 카테고리, 추천, 궁합 등급의 5단계로 서비스 흐름을 설계함.',
+      '초록 포인트의 다크 화면과 음식 카테고리별 아이콘으로, 신선하고 믿을 수 있는 UI 콘셉트를 정함.',
+      '카메라부터 최종 등급까지, 영양소 비교 차트를 포함한 화면을 디자인함.'
     ],
-    cover: 'foodragon/cover.jpg', coverAlt: 'Five iPhones in an isometric group showing Foodragon: the camera, the pairing grade, the recognised dish, category choice and food details',
+    cover: 'foodragon/cover.jpg', coverAlt: '아이소메트릭으로 배치한 아이폰 다섯 대: 카메라, 궁합 등급, 인식된 음식, 카테고리 선택, 음식 세부 정보',
     glance: {
-      problem: 'Most health services focus on long-term tracking, so they don’t say what to eat right now — after a meal you can’t take back.',
-      solution: 'Photograph your meal; YOLOv8 recognises it, an LLM recommends the next dish, and GraphRAG explains what the pairing does.',
-      outcome: 'Food detection reached 0.993 mAP after tuning, on a dataset grown about nine times by automatic labelling.'
+      problem: '대부분의 건강 서비스는 장기 관리에 집중해, 이미 먹은 식사 뒤에 지금 무엇을 먹을지는 알려 주지 않는다.',
+      solution: '식사를 찍으면 YOLOv8이 음식을 인식하고, LLM이 다음 음식을 추천하며, GraphRAG가 두 음식의 궁합을 설명한다.',
+      outcome: '자동 라벨링으로 약 9배 늘린 데이터셋에서, 튜닝 후 음식 인식 mAP 0.993.'
     },
     cs: [
-      { key: 'problem', label: 'Problem', title: '“I already ate it. Now what?”',
-        intro: 'Foodragon began with the thought that the last meal is done, so at least the next one can be more balanced. Instead of regretting what you ate, it points your next choice in a better direction.',
+      { key: 'problem', label: '문제', title: '“이미 먹었는데, 이제 어떡하지?”',
+        intro: 'Foodragon은 지난 식사는 끝났으니, 다음 식사라도 더 균형 있게 하자는 생각에서 시작했다. 먹은 것을 후회하는 대신, 다음 선택을 더 나은 방향으로 이끈다.',
         blocks: [
           { t: 'cards', cols: 2, items: [
-            ['RIGHT NOW', 'A fix you can act on today', 'Most health services focus on long-term care and don’t say what to eat next. Foodragon suggests what to eat now to make up for it.'],
-            ['PERSONAL', 'Explained by nutrient', 'Nutrient units are hard to read. Foodragon fits them to you and explains the meal in detail.']] }
+            ['지금 바로', '오늘 바로 실천할 수 있는 보완', '대부분의 건강 서비스는 장기 관리에 집중하고 다음에 무엇을 먹을지는 알려 주지 않음. Foodragon은 지금 무엇을 먹어 보완할지 제안함.'],
+            ['개인화', '영양소로 설명', '영양소 단위는 읽기 어려움. Foodragon은 사용자에게 맞춰 식사를 자세히 설명함.']] }
         ] },
-      { key: 'flow', label: 'Flow', title: 'One touch to a nutrient analysis',
-        intro: 'The goal was to cut the steps between a meal and its analysis, so looking after your diet takes almost no effort.',
+      { key: 'flow', label: '흐름', title: '한 번의 터치로 영양 분석까지',
+        intro: '식사와 분석 사이의 단계를 줄여, 식단 관리에 거의 수고가 들지 않게 하는 것이 목표였다.',
         blocks: [
           { t: 'steps', items: [
-            ['History', 'See your earlier meals.'],
-            ['Photo', 'Take or upload a photo of the meal.'],
-            ['Category', 'Choose the category you want next.'],
-            ['Recommendations', 'Check the nutrients of the foods it suggests.'],
-            ['Pairing grade', 'See how well your meal and the chosen food go together.']] },
+            ['식사 기록', '이전 식사를 확인함.'],
+            ['사진', '식사 사진을 찍거나 올림.'],
+            ['카테고리', '다음에 먹고 싶은 카테고리를 고름.'],
+            ['추천', '추천 음식의 영양소를 확인함.'],
+            ['궁합 등급', '내 식사와 고른 음식의 궁합을 확인함.']] },
           { t: 'img', fit: 'phone n4', imgs: [
-            ['foodragon/confirm.webp', 'The dish is recognised and named — step 1 of 5.'],
-            ['foodragon/category.webp', 'Pick a category: rice, soup, Western, noodles, side dishes or dessert.'],
-            ['foodragon/detail.webp', 'Carbohydrate, protein and fat before and after the pairing, and what it makes up for.'],
-            ['foodragon/grade.webp', 'The pairing grade, on a scale from −15 to 40.']] }
+            ['foodragon/confirm.webp', '음식을 인식해 이름을 보여 줌(5단계 중 1단계).'],
+            ['foodragon/category.webp', '카테고리 선택: 밥, 국, 양식, 면, 반찬, 디저트.'],
+            ['foodragon/detail.webp', '궁합 전후의 탄수화물 · 단백질 · 지방과 보완되는 영양소.'],
+            ['foodragon/grade.webp', '−15부터 40까지의 궁합 등급.']] }
         ] },
-      { key: 'concept', label: 'UI concept', title: 'Fresh, and worth trusting',
-        intro: 'A modern style meant to feel both fresh and trustworthy: green as the accent for a friendly, healthy image, on a dark, polished base for the confidence of an AI service.',
+      { key: 'concept', label: 'UI 콘셉트', title: '신선하고, 믿을 수 있게',
+        intro: '신선하면서도 믿음직한 느낌을 주는 모던한 스타일을 목표로 했다. 친근하고 건강한 이미지를 위한 초록 포인트, AI 서비스의 신뢰감을 위한 어둡고 정돈된 베이스.',
         blocks: [
           { t: 'cards', cols: 2, items: [
-            ['COLOUR', 'Green on dark', 'One bright green for actions, progress and charts; greys for everything else, so the numbers stand out.'],
-            ['ICONS', 'One per category', 'Rice, soup, Western, noodles, side dishes and dessert each have a small icon, used in the choice chips and the lists.']] }
+            ['컬러', '다크 위의 초록', '버튼, 진행 상태, 차트에는 밝은 초록 하나만 쓰고, 나머지는 회색으로 두어 숫자를 돋보이게 함.'],
+            ['아이콘', '카테고리마다 하나', '밥, 국, 양식, 면, 반찬, 디저트마다 작은 아이콘을 두고, 선택 칩과 목록에 씀.']] }
         ] },
-      { key: 'system', label: 'System', title: 'Three models behind one photo',
-        intro: 'Behind the screens, a photo goes through three stages: recognising the food, recommending what to eat next, and diagnosing the pair.',
+      { key: 'system', label: '시스템', title: '사진 한 장 뒤의 세 가지 모델',
+        intro: '화면 뒤에서 사진 한 장은 음식 인식, 다음 음식 추천, 궁합 진단의 세 단계를 거친다.',
         blocks: [
           { t: 'steps', items: [
-            ['Recognise the food', 'When you photograph a meal, the YOLOv8 object detector works out what the food is.', 'YOLOv8'],
-            ['Recommend the next dish', 'It looks up carbohydrate, protein, fat and serving size in the nutrient database, adds your preferences to the prompt, and the LLM picks the best next food.', 'LLM'],
-            ['Diagnose the pair', 'For both foods, GraphRAG lets the LLM explain their effects, what eating too much can cause, and what a shortfall might lead to.', 'GraphRAG']] },
+            ['음식 인식', '식사를 찍으면 YOLOv8 객체 탐지 모델이 어떤 음식인지 판별함.', 'YOLOv8'],
+            ['다음 음식 추천', '영양 DB에서 탄수화물, 단백질, 지방, 1회 제공량을 찾고 사용자 선호를 프롬프트에 더해, LLM이 가장 알맞은 다음 음식을 고름.', 'LLM'],
+            ['궁합 진단', '두 음식에 대해 GraphRAG로 LLM이 효과, 과다 섭취 시 문제, 부족할 때 생길 수 있는 일을 설명함.', 'GraphRAG']] },
           { t: 'cards', cols: 2, items: [
-            ['RICH OR LACKING', 'By daily value', 'Each nutrient is measured as a share of the daily value: 20% or more counts as rich, 5% or less as lacking.'],
-            ['GRAPH DB', 'Three kinds of links', 'Each nutrient links to its benefits (good_effect), the downsides of too much (side_effect) and the effects of too little (lack_effect).']] }
+            ['풍부 · 부족', '1일 기준치로 판단', '영양소마다 1일 기준치 대비 비율을 계산해, 20% 이상이면 풍부, 5% 이하면 부족으로 봄.'],
+            ['그래프 DB', '세 가지 관계', '영양소마다 효능(good_effect), 과다 섭취의 부작용(side_effect), 결핍의 영향(lack_effect)을 연결함.']] }
         ] },
-      { key: 'data', label: 'Data', title: 'From 10,000 labelled photos to about 100,000',
-        intro: 'The nutrient database holds standard names and nutrients for Korean dishes and processed foods, per 100 g and per serving. From 10,000 labelled images, the team built an automatic labelling pipeline on YOLOv8 that labelled 90,000 more — about nine times the data, without manual work.',
+      { key: 'data', label: '데이터', title: '라벨링된 사진 1만 장에서 약 10만 장으로',
+        intro: '영양 DB에는 한식과 가공식품의 표준 이름과 영양소가 100g당, 1회 제공량당 담겨 있다. 팀은 라벨링된 이미지 1만 장으로 YOLOv8 기반 자동 라벨링 파이프라인을 만들어 9만 장을 더 라벨링했다. 수작업 없이 데이터를 약 9배로 늘렸다.',
         blocks: [
           { t: 'stats', items: [
-            ['0.993', 'mAP for food detection, after tuning YOLOv8’s hyperparameters'],
-            ['~9×', 'Dataset growth from automatic labelling — 10,000 labelled images, 90,000 more'],
-            ['67.3%', 'Accuracy of the best classifier tried; very similar Korean dishes are still hard to tell apart']] }
+            ['0.993', 'YOLOv8 하이퍼파라미터 튜닝 후 음식 인식 mAP'],
+            ['~9×', '자동 라벨링으로 늘린 데이터셋(라벨링된 1만 장 + 9만 장)'],
+            ['67.3%', '시도한 분류기 중 최고 정확도. 매우 비슷한 한식은 여전히 구별이 어려움.']] }
         ] }
     ]
   }

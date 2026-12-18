@@ -2,6 +2,9 @@
 window.BIP = (() => {
   const pad = n => String(n).padStart(2, '0');
   const CAT = { product: 'Product Design', uxui: 'UX/UI Design', research: 'Design Research' };
+  /* 12.18 50차: project content is Korean — card meta and the detail kicker use these; tabs, What I do and the footer keep CAT */
+  const CAT_KO = { product: '프로덕트 디자인', uxui: 'UX/UI 디자인', research: '디자인 리서치' };
+  const TAG_KO = { Robotics: '로보틱스', Team: '팀 프로젝트' };
   const CAT_ORDER = ['product', 'uxui', 'research'];
   const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const fmtDate = iso => { const [y, m, d] = iso.split('-').map(Number); return `${MON[m - 1]} ${d}, ${y}`; };
@@ -9,21 +12,21 @@ window.BIP = (() => {
   /* projects — candidates from the planning page (decision ②). year/role/team stay empty until confirmed.
      The detail page draws only what is filled in (site.js renderProject): timeline · team · role · tools, did, links, cover, glance, cs. */
   const works = [
-    { name: 'BOLT', cat: 'product', line: 'A vehicle-mounted field-care system for large-animal vets', tags: ['Robotics', 'Team'], year: '2026', thumb: 'bolt.jpg', selected: true },
-    { name: 'AXIIS', cat: 'product', line: 'A remote collaboration robot with a VR control interface', tags: ['Robotics'], year: '', selected: true, thumb: 'axiis.jpg' },
-    { name: 'TOKY', cat: 'uxui', line: 'A match-prediction service for the annual Korea–Yonsei games', tags: ['Team'], year: '2023–2025', selected: true, thumb: 'toky.jpg',
-      links: [['Instagram', 'https://www.instagram.com/official.toky/']] },
-    { name: 'flAsk', cat: 'uxui', line: 'A community app for SKY university students', tags: [], year: '', thumb: 'flask.jpg' },
-    { name: 'Repicka', cat: 'uxui', line: 'A second-hand marketplace for buying and renting Korea University replica jerseys', tags: ['Team'], year: '2025', thumb: 'repicka.jpg' },
-    { name: 'VERi', cat: 'uxui', line: 'A reading app that turns the sentences you keep into reading cards', tags: ['Team'], year: '2025', thumb: 'veri.jpg' },
+    { name: 'BOLT', cat: 'product', line: '대동물 수의사를 위한 차량 탑재형 현장 진료 시스템', tags: ['Robotics', 'Team'], year: '2026', thumb: 'bolt.jpg', selected: true },
+    { name: 'AXIIS', cat: 'product', line: 'VR 조작 인터페이스를 갖춘 원격 협업 로봇', tags: ['Robotics'], year: '', selected: true, thumb: 'axiis.jpg' },
+    { name: 'TOKY', cat: 'uxui', line: '고려대-연세대 정기전 승부예측 서비스', tags: ['Team'], year: '2023–2025', selected: true, thumb: 'toky.jpg',
+      links: [['인스타그램', 'https://www.instagram.com/official.toky/']] },
+    { name: 'flAsk', cat: 'uxui', line: 'SKY 대학생 커뮤니티 앱', tags: [], year: '', thumb: 'flask.jpg' },
+    { name: 'Repicka', cat: 'uxui', line: '고려대 레플리카 유니폼을 사고 빌리는 중고거래 플랫폼', tags: ['Team'], year: '2025', thumb: 'repicka.jpg' },
+    { name: 'VERi', cat: 'uxui', line: '모은 문장을 독서카드로 만드는 독서 앱', tags: ['Team'], year: '2025', thumb: 'veri.jpg' },
     /* 12.15 — Prometheus AI club team projects, kept at the end of the list. mini → a MINI PROJECT chip on the thumbnail.
-       band: false keeps Nikeypoint and Foodragon out of the Home band; Seongjae’s Sushi is in it. */
-    { name: 'Nikeypoint', cat: 'uxui', line: 'A running-form analysis service built on ground-truth data', tags: ['AI', 'Team'], year: '2024', thumb: 'nikeypoint.jpg', mini: true, band: false },
-    { name: 'Seongjae’s Sushi', cat: 'product', line: 'A 3D turn-based game against a reinforcement-learning agent', tags: ['AI', '3D', 'Team'], year: '2024', thumb: 'sushi.jpg', mini: true },
-    { name: 'Foodragon', cat: 'uxui', line: 'A food-pairing service that balances your next meal', tags: ['AI', 'Team'], year: '2024', thumb: 'foodragon.jpg', mini: true, band: false }
+       band: false keeps Nikeypoint and Foodragon out of the Home band; 성재네 초밥집 (Seongjae’s Sushi until 50차) is in it. */
+    { name: 'Nikeypoint', cat: 'uxui', line: '정답 데이터 기반 러닝 자세 분석 서비스', tags: ['AI', 'Team'], year: '2024', thumb: 'nikeypoint.jpg', mini: true, band: false },
+    { name: '성재네 초밥집', cat: 'product', line: '강화학습 에이전트와 대결하는 3D 턴제 게임', tags: ['AI', '3D', 'Team'], year: '2024', thumb: 'sushi.jpg', mini: true },
+    { name: 'Foodragon', cat: 'uxui', line: '다음 식사로 균형을 맞추는 음식 궁합 서비스', tags: ['AI', 'Team'], year: '2024', thumb: 'foodragon.jpg', mini: true, band: false }
   ].map((w, i) => ({ timeline: '', team: '', role: '', tools: '', ...w, ...((window.BIP_CASES || {})[w.name] || {}), id: pad(i + 1),
     x: [22, 70, 34, 80, 18, 52, 60, 44, 26][i] + '%', y: [86, 20, 70, 90, 30, 54, 78, 40, 62][i] + '%' }));  /* 12.15: detail content comes from cases.js by name */
-  const meta = w => [CAT[w.cat], w.year, ...w.tags].filter(Boolean).join(' · ');
+  const meta = w => [CAT_KO[w.cat], w.year, ...w.tags.map(t => TAG_KO[t] || t)].filter(Boolean).join(' · ');
 
   /* notes — placeholders until real notes exist (body language: decision ⑪) */
   const TYPES = ['Study note', 'Essay', 'Process'];
@@ -104,5 +107,5 @@ window.BIP = (() => {
     return t.s[0] === t.e[0] ? `${MON[t.s[1] - 1]} – ${MON[t.e[1] - 1]} ${t.e[0]}` : `${f(t.s)} – ${f(t.e)}`;
   };
 
-  return { pad, CAT, CAT_ORDER, meta, works, notes, TYPES, topics, interviews, timeline, TL_CATS, period, fmtDate, ivDate: 'Sep 20, 2026' };
+  return { pad, CAT, CAT_KO, CAT_ORDER, meta, works, notes, TYPES, topics, interviews, timeline, TL_CATS, period, fmtDate, ivDate: 'Sep 20, 2026' };
 })();

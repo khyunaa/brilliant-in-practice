@@ -305,8 +305,8 @@ $('#prows').innerHTML = D.CAT_ORDER.map(c => { const n = D.works.filter(w => w.c
 
 /* selected work — every project as a row of cards that keeps looping (pauses on hover/focus) */
 const wTrack = $('#wtrack');
-const wImg = w => w.thumb ? `<div class="ph has" style="--x:${w.x};--y:${w.y}"><img src="assets/works/${w.thumb}?v=202612171020" alt="" width="688" height="480" loading="lazy" decoding="async">${w.mini ? '<span class="mini">Mini project</span>' : ''}</div>` : ph(w);
-const wCard = (w, dup) => `<a class="wc" href="#project-${w.id}"${dup ? ' aria-hidden="true" tabindex="-1"' : ''}>${wImg(w)}<div><h3>${w.name}</h3><p class="ln">${esc(w.line)}</p><p>${D.meta(w)}</p></div></a>`;
+const wImg = w => w.thumb ? `<div class="ph has" style="--x:${w.x};--y:${w.y}"><img src="assets/works/${w.thumb}?v=202612181730" alt="" width="688" height="480" loading="lazy" decoding="async">${w.mini ? '<span class="mini">미니 프로젝트</span>' : ''}</div>` : ph(w);
+const wCard = (w, dup) => `<a class="wc" href="#project-${w.id}"${dup ? ' aria-hidden="true" tabindex="-1"' : ''}>${wImg(w)}<div lang="ko"><h3>${w.name}</h3><p class="ln">${esc(w.line)}</p><p>${D.meta(w)}</p></div></a>`;
 let wReps = 0;
 function buildMarquee() {
   const step = Math.min(320, Math.max(240, innerWidth * .22)) + 24;
@@ -380,7 +380,7 @@ const wcats = [['all', 'All'], ...D.CAT_ORDER.filter(c => D.works.some(w => w.ca
 $('#wTabs').innerHTML = wcats.map(([k, l]) => `<button class="tab" role="tab" data-f="${k}" aria-selected="false">${l}<small>${k === 'all' ? D.works.length : D.works.filter(w => w.cat === k).length}</small></button>`).join('');
 /* a field with no projects yet: footer link hidden, other links open All */
 $$('[data-filter]').forEach(a => { const f = a.dataset.filter; if (f === 'all' || D.works.some(w => w.cat === f)) return; const li = a.closest('.tree li'); if (li) li.remove(); else a.dataset.filter = 'all'; });
-$('#wGrid').innerHTML = D.works.map(w => `<a class="wc rv" href="#project-${w.id}" data-cat="${w.cat}">${wImg(w)}<div><h3>${w.name}</h3><p class="ln">${esc(w.line)}</p><p>${D.meta(w)}</p></div></a>`).join('');
+$('#wGrid').innerHTML = D.works.map(w => `<a class="wc rv" href="#project-${w.id}" data-cat="${w.cat}">${wImg(w)}<div lang="ko"><h3>${w.name}</h3><p class="ln">${esc(w.line)}</p><p>${D.meta(w)}</p></div></a>`).join('');
 function applyWork(anim) {
   $$('#wTabs .tab').forEach(t => t.setAttribute('aria-selected', String(t.dataset.f === workFilter)));
   let n = 0;
@@ -398,10 +398,10 @@ function renderProject(id) {
   const N = D.works.length, k = Math.max(0, D.works.findIndex(w => w.id === id)), w = D.works[k], prev = D.works[(k + N - 1) % N], next = D.works[(k + 1) % N];
   /* 12.15: only blocks with real content are drawn — no placeholder text or IMAGE boxes. Content per project lives in cases.js
      (timeline / team / role / tools, about, did, links, cover, glance, cs sections with blocks — see the list at the top of cases.js) */
-  const facts = [['Timeline', w.timeline], ['Team', w.team], ['My role', w.role], ['Tools', w.tools]].filter(f => f[1]);
+  const facts = [['기간', w.timeline], ['팀', w.team], ['역할', w.role], ['도구', w.tools]].filter(f => f[1]);
   const did = w.did || [], links = w.links || [], secs = (w.cs || []).filter(c => c.title);
-  const gl = w.glance ? [['PROBLEM', w.glance.problem], ['SOLUTION', w.glance.solution], ['OUTCOME', w.glance.outcome]].filter(g => g[1]) : [];
-  const V = '?v=202612171020';
+  const gl = w.glance ? [['문제', w.glance.problem], ['해결', w.glance.solution], ['결과', w.glance.outcome]].filter(g => g[1]) : [];
+  const V = '?v=202612181730';
   /* 12.17: a .webm file is a muted looping clip — WebM (VP9) first, the .mp4 beside it for older Safari, the -poster.jpg until it plays.
      Clips play only while on screen (vidIO below) and never autoplay when reduced motion is on — then they show controls instead. */
   /* entry [file, caption, alt, width, height] — width/height give the clip its shape before it loads; .fr is the frame the 'duo' layout draws */
@@ -413,7 +413,7 @@ function renderProject(id) {
     chain: b => `<ol class="chain">${b.items.map(([kk, t], i) => `<li${i === b.items.length - 1 ? ' class="on"' : ''}><b>${esc(kk)}</b><p>${esc(t)}</p></li>`).join('')}</ol>`,
     cards: b => `${head(b)}<div class="cards c${b.cols || 3}">${b.items.map(([kk, t, p]) => `<div>${kk ? `<i>${esc(kk)}</i>` : ''}<h3>${esc(t)}</h3>${p ? `<p>${esc(p)}</p>` : ''}</div>`).join('')}</div>`,
     steps: b => `${head(b)}<ol class="steps${b.items.length === 3 ? ' three' : b.items.length === 5 ? ' five' : ''}">${b.items.map(([t, p, tag], i) => `<li><i>${pad(i + 1)}${tag ? `<em>${esc(tag)}</em>` : ''}</i><b>${esc(t)}</b><p>${esc(p)}</p></li>`).join('')}</ol>`,
-    ins: b => `<div class="ins"><b>${esc(b.k || 'KEY INSIGHT')}</b><blockquote>${esc(b.q)}</blockquote>${b.s ? `<small>${esc(b.s)}</small>` : ''}</div>`,
+    ins: b => `<div class="ins"><b>${esc(b.k || '핵심 인사이트')}</b><blockquote>${esc(b.q)}</blockquote>${b.s ? `<small>${esc(b.s)}</small>` : ''}</div>`,
     stats: b => `${head(b)}<div class="stats">${b.items.map(([v, l]) => `<div><strong>${esc(v)}</strong><span>${esc(l)}</span></div>`).join('')}</div>`,
     compare: b => `${head(b)}<div class="cmp2">${b.items.map(c => `<div${c.on ? ' class="on"' : ''}><small>${esc(c.k)}</small><h3>${esc(c.title)}</h3>${c.flow ? `<p class="fl">${c.flow.map(x => `<span>${esc(x)}</span>`).join(arrow)}</p>` : ''}<ul>${c.pts.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>`).join(`<span class="ar big" aria-hidden="true">→</span>`)}</div>`,
     table: b => `<div class="tbl ${b.cls || ''}"><table><thead><tr>${b.head.map(h => `<th scope="col">${esc(h)}</th>`).join('')}</tr></thead><tbody>${b.rows.map((r, i) => `<tr${i === b.hi ? ' class="on"' : ''}>${r.map((c, j) => j === 0 ? `<th scope="row">${esc(c)}</th>` : `<td data-l="${esc(b.head[j])}">${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`,
@@ -425,9 +425,9 @@ function renderProject(id) {
     },
     flow: b => `${head(b)}<p class="flow">${b.items.map((x, i) => `<span${i === b.items.length - 1 ? ' class="on"' : ''}>${esc(x)}</span>`).join(arrow)}</p>`,
     img: b => `${head(b)}<div class="media${b.fit ? ' ' + b.fit : (b.cols || b.imgs.length) === 2 ? ' h' : (b.cols || b.imgs.length) > 2 ? ' t' : ''}">${b.imgs.map(([f, cap, alt, w, h]) => img(f, cap, alt, w, h)).join('')}</div>`,
-    track: b => `${head(b)}<ol class="track">${b.items.map(([t, sub, done]) => `<li${done ? ' class="done"' : ''}><i aria-hidden="true"></i><b>${esc(t)}</b><span>${esc(sub)}</span><small>${done ? 'Done' : 'Planned'}</small></li>`).join('')}</ol>`,
+    track: b => `${head(b)}<ol class="track">${b.items.map(([t, sub, done]) => `<li${done ? ' class="done"' : ''}><i aria-hidden="true"></i><b>${esc(t)}</b><span>${esc(sub)}</span><small>${done ? '완료' : '계획'}</small></li>`).join('')}</ol>`,
     icons: b => `<div class="icons">${b.rows.map(r => `<div><p class="bh">${esc(r.k)}</p><ul>${r.items.map(([f, l]) => `<li><img src="assets/works/flask/ic-${f}.png${V}" alt="" width="80" height="80" loading="lazy"><span>${esc(l)}</span></li>`).join('')}</ul></div>`).join('')}</div>`,
-    qmenu: b => `<div class="qmenu"><ul>${b.items.map(([f, l, note], i) => `<li${i >= b.fixed ? ' class="tr"' : ''}>${i >= b.fixed ? '<em>HOT</em>' : ''}<img src="assets/works/flask/ic-${f}.png${V}" alt="" width="72" height="72" loading="lazy"><span>${esc(l)}</span>${note ? `<small>${esc(note)}</small>` : ''}</li>`).join('')}</ul><p class="lg"><span>Fixed — never moves</span><span>Trend — changes once a day</span></p></div>`,
+    qmenu: b => `<div class="qmenu"><ul>${b.items.map(([f, l, note], i) => `<li${i >= b.fixed ? ' class="tr"' : ''}>${i >= b.fixed ? '<em>HOT</em>' : ''}<img src="assets/works/flask/ic-${f}.png${V}" alt="" width="72" height="72" loading="lazy"><span>${esc(l)}</span>${note ? `<small>${esc(note)}</small>` : ''}</li>`).join('')}</ul><p class="lg"><span>고정 · 위치가 바뀌지 않음</span><span>트렌드 · 하루 한 번 바뀜</span></p></div>`,
     list: b => `${head(b)}<ul class="blist">${b.items.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`
   };
   const block = b => BL[b.t] ? `<div class="blk rv">${BL[b.t](b)}</div>` : '';
@@ -435,20 +435,20 @@ function renderProject(id) {
   const el = $('#pDetail');
   el.innerHTML = `
   <div class="wrap dt-hd">
-    <a class="back rv" href="#work">‹  All work</a>
-    <p class="t-c rv kick">${D.CAT[w.cat].toUpperCase()}${w.year ? ' · ' + w.year : ''}</p>
+    <a class="back rv" href="#work">‹  전체 작업</a>
+    <p class="t-c rv kick">${D.CAT_KO[w.cat]}${w.year ? ' · ' + w.year : ''}</p>
     <h1 class="t-t rv d1">${w.name}</h1>
     <p class="lead rv d1">${esc(w.line)}</p>
     ${w.about ? `<p class="about rv d1">${esc(w.about)}</p>` : ''}
     ${facts.length ? `<dl class="facts rv d2">${facts.map(([t, v]) => `<div><dt>${t}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : ''}
-    ${did.length ? `<div class="did rv d2"><b>What I did</b><ul>${did.map(d => `<li>${esc(d)}</li>`).join('')}</ul></div>` : ''}
+    ${did.length ? `<div class="did rv d2"><b>내가 한 일</b><ul>${did.map(d => `<li>${esc(d)}</li>`).join('')}</ul></div>` : ''}
     ${links.length ? `<div class="acts rv d2">${links.map(([l, u]) => `<a class="btn w" href="${u}" target="_blank" rel="noopener noreferrer">${esc(l)} <span aria-hidden="true">↗</span></a>`).join('')}</div>` : ''}
   </div>
-  ${w.cover || gl.length ? `<div class="wrap">${w.cover ? `<div class="dt-cover rv">${img(w.cover, '', w.coverAlt)}</div>` : ''}${gl.length ? `<div class="sum rv" aria-label="Problem, solution and outcome">${gl.map(([t, v]) => `<div><b>${t}</b><p>${esc(v)}</p></div>`).join('')}</div>` : ''}</div>` : ''}
-  ${secs.length > 1 ? `<nav class="stabs" aria-label="Sections"><div class="wrap">${secs.map(c => `<button data-sec="${c.key}">${esc(c.label)}</button>`).join('')}</div></nav>` : ''}
+  ${w.cover || gl.length ? `<div class="wrap">${w.cover ? `<div class="dt-cover rv">${img(w.cover, '', w.coverAlt)}</div>` : ''}${gl.length ? `<div class="sum rv" aria-label="문제, 해결, 결과">${gl.map(([t, v]) => `<div><b>${t}</b><p>${esc(v)}</p></div>`).join('')}</div>` : ''}</div>` : ''}
+  ${secs.length > 1 ? `<nav class="stabs" aria-label="섹션"><div class="wrap">${secs.map(c => `<button data-sec="${c.key}">${esc(c.label)}</button>`).join('')}</div></nav>` : ''}
   ${secs.length ? `<div class="wrap">${secs.map((c, i) => `<section class="cs" id="cs-${c.key}"><span class="no rv">${pad(i + 1)} · ${esc(c.label).toUpperCase()}</span><h2 class="t-h rv">${esc(c.title)}</h2>${c.intro ? `<p class="intro rv">${esc(c.intro)}</p>` : ''}${(c.blocks || []).map(block).join('')}${legacy(c)}</section>`).join('')}</div>` : ''}
-  <div class="wrap pn"><a href="#project-${prev.id}"><small>‹ Previous</small><b>${prev.name}</b></a><a href="#project-${next.id}"><small>Next ›</small><b>${next.name}</b></a></div>
-  <div class="wrap c"><a class="btn d" href="#work">View all work →</a></div>`;
+  <div class="wrap pn"><a href="#project-${prev.id}"><small>‹ 이전</small><b>${prev.name}</b></a><a href="#project-${next.id}"><small>다음 ›</small><b>${next.name}</b></a></div>
+  <div class="wrap c"><a class="btn d" href="#work">전체 작업 보기 →</a></div>`;
   if (spy) { spy.disconnect(); spy = null; }
   if (secs.length > 1) {
     const bar = $('.stabs .wrap', el), btns = $$('[data-sec]', el);
