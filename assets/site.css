@@ -135,3 +135,7 @@ b,strong,.b{font-weight:700}
 .dlg .box p{color:var(--muted)}
 .dlg .row{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}
 @keyframes pop{from{opacity:0;transform:translateY(16px) scale(.97)}}
+/* star cursor (54차) — assets/cursor.js; only added for a mouse, after the first move */
+.star-cursor{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2147483000;mix-blend-mode:difference}
+html.has-star,html.has-star *{cursor:none!important}
+html.has-star :is(input:not([type=button],[type=submit],[type=checkbox],[type=radio],[type=range],[type=file]),textarea,[contenteditable]:not([contenteditable=false])){cursor:text!important}
