@@ -8,11 +8,11 @@
 <meta property="og:title" content="brilliant.in.practice">
 <meta property="og:description" content="Brilliance isn’t a moment, it’s a practice you keep. Hyuna Kim, product designer.">
 <meta property="og:type" content="website">
-<link rel="icon" href="favicon.svg?v=202612190000" type="image/svg+xml">
+<link rel="icon" href="favicon.svg?v=202612190045" type="image/svg+xml">
 <meta name="theme-color" content="#000000">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="assets/site.css?v=202612190000">
-<link rel="stylesheet" href="assets/pages.css?v=202612190000">
+<link rel="stylesheet" href="assets/site.css?v=202612190045">
+<link rel="stylesheet" href="assets/pages.css?v=202612190045">
 </head>
 <body>
 <div class="prog" id="prog" aria-hidden="true"></div>
@@ -23,6 +23,7 @@
     <nav class="nav" aria-label="Main">
       <a href="#work" data-nav="work">Work</a>
       <a href="#notes" data-nav="notes">Notes</a>
+      <a href="#self" data-nav="self">Self</a>
       <a href="#about" data-nav="about">About</a>
     </nav>
     <a class="btn w sm" href="#contact">Contact</a>
@@ -65,17 +66,14 @@
     </div>
   </div>
 
-  <div class="sec">
-    <div class="wrap gwrap">
-      <div class="gintro rv">
-        <h2 class="t-t">Self Interview</h2>
-        <div class="ctas"><button class="btn w" id="homeDraw">Draw a story</button><button class="btn g" id="homeReset">Draw again</button></div>
-        <ul class="tree"><li>Read the full answer on About</li></ul>
-      </div>
-      <div class="gpanel rv">
-        <i class="cn"></i><i class="cn"></i><i class="cn"></i><i class="cn"></i>
-        <div class="cap" id="homeCap"><span class="dh">Let go to draw</span></div>
-        <span class="gcount" id="gCount" aria-live="polite">0 / 6</span>
+  <!-- Self (57차): one card per piece in the Self tab; cards come in from the right, 2+ cards pin the section and cover one another -->
+  <div class="sec sself" id="homeSelf">
+    <div class="sstack" id="sstack">
+      <div class="sstage">
+        <div class="wrap">
+          <div class="shead rv"><div><h2 class="t-t">Self</h2><p>Pieces I made to introduce myself, one at a time.</p></div><span class="scount" id="sCount" aria-hidden="true" hidden></span></div>
+          <div class="sdeck" id="sDeck"></div>
+        </div>
       </div>
     </div>
   </div>
@@ -115,6 +113,34 @@
 <!-- ================= WORK DETAIL ================= -->
 <section class="page" data-page="project" id="pDetail" lang="ko"></section>
 
+<!-- ================= SELF ================= -->
+<section class="page" data-page="self">
+  <div class="wrap ptitle">
+    <span class="lab rv">SELF</span>
+    <h1 class="t-t rv">Self</h1>
+    <p class="rv d1">Pieces I made to introduce myself, one at a time.</p>
+  </div>
+  <div class="aiv sec sitem" id="self-interview">
+    <div class="wrap">
+      <div class="shd rv"><span class="lab r">INTERVIEW · SEP 2026</span><h2 class="t-t">Self Interview</h2></div>
+      <div class="ivp rv">
+        <div class="left">
+          <div class="cap" id="ivCap"><span class="dh">Let go to draw</span></div>
+          <div class="row">
+            <span class="cnt" id="ivCnt">0 / 6</span>
+            <button class="btn w" id="ivDraw">Draw a story</button>
+            <button class="btn g" id="ivReset">Draw again</button>
+          </div>
+        </div>
+        <div class="ivt" id="ivText" aria-live="polite"></div>
+      </div>
+      <div class="chips rv" id="ivChips" aria-label="Open by keyword"></div>
+      <p class="sr" id="ivStatus" aria-live="polite"></p>
+    </div>
+  </div>
+
+</section>
+
 <!-- ================= ABOUT ================= -->
 <section class="page" data-page="about">
   <div class="ahero" data-ht-host>
@@ -128,7 +154,7 @@
           <h1 class="t-d">Hi, I’m<br>Hyuna Kim.</h1>
           <p>I study Industrial Design at Korea University, with an interdisciplinary major in Software Technology Venture. I’m an undergraduate researcher at the Intelligent Blockchain Engineering Lab and a learner in Phi Institute of Design’s one-year program.</p>
         </div>
-        <div class="aphoto rv d1"><img src="assets/about/profile-halftone.webp?v=202612190000" alt="Halftone portrait of Hyuna Kim" width="1372" height="1674" loading="lazy" decoding="async"></div>
+        <div class="aphoto rv d1"><img src="assets/about/profile-halftone.webp?v=202612190045" alt="Halftone portrait of Hyuna Kim" width="1372" height="1674" loading="lazy" decoding="async"></div>
       </div>
     </div>
   </div>
@@ -138,25 +164,6 @@
       <div class="lhd rv"><span class="lab">EXPERIENCE</span><h2 class="t-t">Experience</h2><p>Work, research, student leadership, and clubs since 2021 — and where they overlapped.</p></div>
       <div class="tabs rv" id="tlTabs" role="tablist" aria-label="Filter experience"></div>
       <div class="tln full rv" id="tlFull"></div>
-    </div>
-  </div>
-
-  <div class="aiv sec" id="aboutIv">
-    <div class="wrap">
-      <div class="shd rv"><span class="lab r">INTERVIEW · SEP 2026</span><h2 class="t-t">Self Interview</h2></div>
-      <div class="ivp rv">
-        <div class="left">
-          <div class="cap" id="aboutCap"><span class="dh">Let go to draw</span></div>
-          <div class="row">
-            <span class="cnt" id="ivCnt">0 / 6</span>
-            <button class="btn w" id="aboutDraw">Draw a story</button>
-            <button class="btn g" id="aboutReset">Draw again</button>
-          </div>
-        </div>
-        <div class="ivt" id="ivText" aria-live="polite"></div>
-      </div>
-      <div class="chips rv" id="ivChips" aria-label="Open by keyword"></div>
-      <p class="sr" id="ivStatus" aria-live="polite"></p>
     </div>
   </div>
 
@@ -275,7 +282,7 @@
   <div class="wrap">
     <div class="brand dash-b"><a class="wm" href="#home"><span class="sym" data-sym></span><span><i>brilliant.</i><b>in.practice</b></span></a><span class="muted">Brilliance isn’t a moment, it’s a practice you keep.</span></div>
     <div class="cols">
-      <div><h4>Explore/</h4><ul class="tree"><li><a href="#work" data-filter="all">Work</a></li><li><a href="#notes">Notes</a></li><li><a href="#about">About</a></li></ul></div>
+      <div><h4>Explore/</h4><ul class="tree"><li><a href="#work" data-filter="all">Work</a></li><li><a href="#notes">Notes</a></li><li><a href="#self">Self</a></li><li><a href="#about">About</a></li></ul></div>
       <div><h4>Work/</h4><ul class="tree"><li><a href="#work" data-filter="product">Product Design</a></li><li><a href="#work" data-filter="uxui">UX/UI Design</a></li><li><a href="#work" data-filter="research">Design Research</a></li></ul></div>
       <div><h4>Social/</h4><ul class="tree"><li><a href="https://www.instagram.com/brilliant.in.practice/" target="_blank" rel="noopener">@brilliant.in.practice ↗</a></li><li><a href="https://www.instagram.com/brilliant_seonbi/" target="_blank" rel="noopener">@brilliant_seonbi ↗</a></li></ul></div>
       <div><h4>Contact/</h4><ul class="tree"><li><a href="mailto:brilliant.in.practice@gmail.com">Email</a></li><li><button data-copy="brilliant.in.practice@gmail.com">Copy email address</button></li></ul></div>
@@ -293,11 +300,11 @@
   <div class="box"><h3 class="t-h2" id="dlgT"></h3><p id="dlgP"></p><div class="row"><button class="btn a" id="dlgOk">확인</button></div></div>
 </div>
 
-<script src="assets/cases.js?v=202612190000"></script>
-<script src="assets/data.js?v=202612190000"></script>
-<script src="assets/halftone.js?v=202612190000"></script>
-<script src="assets/site.js?v=202612190000"></script>
-<script src="assets/stars.js?v=202612190000"></script>
-<script src="assets/cursor.js?v=202612190000"></script>
+<script src="assets/cases.js?v=202612190045"></script>
+<script src="assets/data.js?v=202612190045"></script>
+<script src="assets/halftone.js?v=202612190045"></script>
+<script src="assets/site.js?v=202612190045"></script>
+<script src="assets/stars.js?v=202612190045"></script>
+<script src="assets/cursor.js?v=202612190045"></script>
 </body>
 </html>

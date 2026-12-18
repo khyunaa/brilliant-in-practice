@@ -60,6 +60,14 @@ window.BIP = (() => {
       '지금보다 훨씬 어렸을 때의 저는 정해진 규칙을 잘 따르는 아이였고 그만큼 경험도 적고 남을 잘 돌아봐주지 않았어요. 지금은 경험의 폭을 늘려가면서, 다른 사람을 이해하고 스스로를 더 생각해주는 여유가 생겨나가고 있다고 생각합니다. 물론 아직 갈 길이 멀지만, 그만큼 지금보다 훨씬 더 좋은 사람이 될 여지가 많이 남았다고 생각하면 마음이 좋아집니다.'] }
   ];
 
+  /* Self (57차) — pieces made to introduce myself. Each one is a card in the Home stack (newest last — it comes in from the right
+     and covers the earlier ones) and a section on the Self page with the id self-<key>. vis = what the card's right half draws */
+  const selfs = [
+    { key: 'interview', label: 'Interview · Sep 2026', title: 'Self Interview',
+      sum: 'Six short questions I asked myself, from habits to what I’m growing into. Draw a ball from the capsule to open one.',
+      tags: interviews.map(iv => iv.k), vis: 'capsule', count: '6 stories' }
+  ];
+
   /* experience timeline — months as [year, month]; end null = present */
   const TL_CATS = [['work', 'Work & Research'], ['gov', 'Student Leadership'], ['club', 'Clubs & Societies'], ['prog', 'Programs']];
   /* links: [kind, url, icon, label] — kind is web | ig | fb | news | yt; icon = file in assets/icons (ig, fb use their own);
@@ -105,5 +113,5 @@ window.BIP = (() => {
     return t.s[0] === t.e[0] ? `${MON[t.s[1] - 1]} – ${MON[t.e[1] - 1]} ${t.e[0]}` : `${f(t.s)} – ${f(t.e)}`;
   };
 
-  return { pad, CAT, CAT_ORDER, meta, works, notes, TYPES, topics, interviews, timeline, TL_CATS, period, fmtDate, ivDate: 'Sep 20, 2026' };
+  return { pad, CAT, CAT_ORDER, meta, works, notes, TYPES, topics, interviews, selfs, timeline, TL_CATS, period, fmtDate, ivDate: 'Sep 20, 2026' };
 })();

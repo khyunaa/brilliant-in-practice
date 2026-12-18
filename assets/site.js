@@ -305,7 +305,7 @@ $('#prows').innerHTML = D.CAT_ORDER.map(c => { const n = D.works.filter(w => w.c
 
 /* selected work — every project as a row of cards that keeps looping (pauses on hover/focus) */
 const wTrack = $('#wtrack');
-const wImg = w => w.thumb ? `<div class="ph has" style="--x:${w.x};--y:${w.y}"><img src="assets/works/${w.thumb}?v=202612190000" alt="" width="688" height="480" loading="lazy" decoding="async">${w.mini ? '<span class="mini">Mini project</span>' : ''}</div>` : ph(w);
+const wImg = w => w.thumb ? `<div class="ph has" style="--x:${w.x};--y:${w.y}"><img src="assets/works/${w.thumb}?v=202612190045" alt="" width="688" height="480" loading="lazy" decoding="async">${w.mini ? '<span class="mini">Mini project</span>' : ''}</div>` : ph(w);
 const wCard = (w, dup) => `<a class="wc" href="#project-${w.id}"${dup ? ' aria-hidden="true" tabindex="-1"' : ''}>${wImg(w)}<div lang="ko"><h3>${w.name}</h3><p class="ln">${esc(w.line)}</p><p>${D.meta(w)}</p></div></a>`;
 let wReps = 0;
 function buildMarquee() {
@@ -364,12 +364,62 @@ tlScrub($('#tlHome'));
 if (!NOTES_OPEN || D.notes.length < 3) $('#homeNotes').hidden = true;
 $('#ncards').innerHTML = D.notes.slice(0, 3).map((n, i) => `<a class="ncd rv d${i}" href="#note-${n.id}"><span class="tg"><b>${n.type.toUpperCase()}</b>${n.topic}</span><h3>${esc(n.title)}</h3><ul class="tree"><li>${n.when} · ${n.min} min read</li></ul><span class="nft dash-t"><i class="sq" aria-hidden="true">→</i>Read note</span></a>`).join('');
 
-/* interview gacha — draw a ball, then continue in About */
-let pendingIv = null, pendingGoto = null;
-const gCount = $('#gCount');
-const homeCap = new Capsule($('#homeCap'), i => { pendingIv = i; gCount.textContent = `${homeCap.seen.size} / 6`; setTimeout(() => { location.hash = 'about'; }, RM ? 0 : 650); });
-$('#homeDraw').addEventListener('click', () => homeCap.draw1());
-$('#homeReset').addEventListener('click', () => { homeCap.reset(); gCount.textContent = '0 / 6'; });
+/* Self (57차) — Home stack: one card per piece in the Self tab. Each card comes in from the right as you scroll; with two or more
+   the section pins (sticky) and every further card slides in from beyond the right edge over the one before, which keeps a
+   strip on the left (its number) and dims. One card: no pin, it only slides in while the section comes up. */
+let pendingGoto = null;
+const SBALL = [[12, 65.5], [36.5, 69], [61, 65], [24, 42], [49, 43], [36.5, 20]];  /* Thought · Habit · Root · Real · Me · Grow — % of the capsule, as in Figma */
+const selfVis = s => s.vis === 'capsule'
+  ? `<span class="cap still">${D.interviews.map((iv, k) => `<span class="ball" style="--x:${SBALL[k][0]}%;--y:${SBALL[k][1]}%">${iv.k.toUpperCase()}</span>`).join('')}</span>`
+  : '';
+const selfCard = (s, i) => `<a class="scard" href="#self-${s.key}" style="--i:${i}">
+  <div class="st"><div class="stop">
+    <span class="smeta"><span class="sidx">${pad(i + 1)}</span><span class="lab r">${esc(s.label).toUpperCase()}</span></span>
+    <h3>${esc(s.title)}</h3><p>${esc(s.sum)}</p>
+    ${s.tags ? `<span class="stags">${s.tags.map(t => `<i>${esc(t)}</i>`).join('')}</span>` : ''}
+  </div><span class="btn w">Open <span aria-hidden="true">→</span></span></div>
+  <div class="sv" aria-hidden="true"><i class="cn"></i><i class="cn"></i><i class="cn"></i><i class="cn"></i>${selfVis(s)}${s.count ? `<span class="scnt">${esc(s.count)}</span>` : ''}</div>
+</a>`;
+const sStack = $('#sstack'), sDeck = $('#sDeck'), sCount = $('#sCount');
+sDeck.innerHTML = D.selfs.map(selfCard).join('');
+const sCards = $$('.scard', sDeck), sN = sCards.length;
+sStack.style.setProperty('--n', sN);
+sStack.classList.toggle('multi', sN > 1);
+sCount.hidden = sN < 2;
+const easeOut3 = t => 1 - (1 - t) ** 3, easeIO3 = t => t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
+let sHd = 78;
+function sMeasure() { sHd = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hd')) || 78; }
+function sRun(r) { return Math.max(1, r.height - (innerHeight - sHd)); }  /* scroll distance while the stage is pinned */
+function sLayout() {
+  if (RM || current !== 'home' || !sN) return;
+  const vh = innerHeight, vw = innerWidth, r = sStack.getBoundingClientRect();
+  if (r.bottom < -40 || r.top > vh + 40) return;
+  /* first card: slides in from the right while the section rises (stack top: viewport bottom → under the header) */
+  const e = clamp((vh - r.top) / Math.max(1, vh - sHd));
+  sCards[0].style.setProperty('--tx', ((1 - easeOut3(e)) * Math.min(vw * .5, 640)).toFixed(1) + 'px');
+  if (sN < 2) return;
+  const p = clamp((sHd - r.top) / sRun(r)) * (sN - 1), peek = parseFloat(getComputedStyle(sStack).getPropertyValue('--peek')) || 40;
+  const deckL = sDeck.getBoundingClientRect().left;
+  let top = 0;
+  sCards.forEach((c, i) => {
+    if (i > 0) {
+      const f = clamp(p - (i - 1));
+      c.style.setProperty('--tx', ((1 - easeIO3(f)) * (vw - deckL - i * peek + 48)).toFixed(1) + 'px');
+      if (f >= .5) top = i;
+    }
+    c.style.setProperty('--dim', i < sN - 1 ? easeIO3(clamp(p - i)).toFixed(3) : 0);
+  });
+  sCount.textContent = `${pad(top + 1)} / ${pad(sN)}`;
+}
+/* keyboard: a card that is still off to the right scrolls the page to where it has come in */
+sDeck.addEventListener('focusin', e => {
+  const c = e.target.closest('.scard'), i = sCards.indexOf(c);
+  if (RM || sN < 2 || i < 0) return;
+  const r = sStack.getBoundingClientRect();
+  scrollTo({ top: scrollY + r.top - sHd + sRun(r) * i / (sN - 1), behavior: 'instant' });
+});
+sMeasure();
+addEventListener('resize', () => { sMeasure(); sLayout(); }, { passive: true });
 
 /* notes list */
 const noteRow = n => `<a class="nr" href="#note-${n.id}"><span class="ty">${n.type.toUpperCase()}</span><span class="ti">${esc(n.title)}</span><span class="to">${n.topic}</span><span class="da">${n.when}</span></a>`;
@@ -401,7 +451,7 @@ function renderProject(id) {
   const facts = [['기간', w.timeline], ['팀', w.team], ['역할', w.role], ['도구', w.tools]].filter(f => f[1]);
   const did = w.did || [], links = w.links || [], secs = (w.cs || []).filter(c => c.title);
   const gl = w.glance ? [['문제', w.glance.problem], ['해결', w.glance.solution], ['결과', w.glance.outcome]].filter(g => g[1]) : [];
-  const V = '?v=202612190000';
+  const V = '?v=202612190045';
   /* 12.17: a .webm file is a muted looping clip — WebM (VP9) first, the .mp4 beside it for older Safari, the -poster.jpg until it plays.
      Clips play only while on screen (vidIO below) and never autoplay when reduced motion is on — then they show controls instead. */
   /* entry [file, caption, alt, width, height] — width/height give the clip its shape before it loads; .fr is the frame the 'duo' layout draws */
@@ -468,7 +518,7 @@ function renderProject(id) {
   document.title = `${w.name} — Hyuna Kim`;
 }
 
-/* ================= ABOUT ================= */
+/* ================= SELF — interview (moved from About, 57차) ================= */
 const ivText = $('#ivText');
 function swapIv(html) {
   if (RM || !ivText.innerHTML) { ivText.innerHTML = html; return; }
@@ -479,18 +529,18 @@ const ivEmpty = `<p class="meta">INTERVIEWS · ${D.ivDate.toUpperCase()}</p><h3>
 function openIv(i) {
   const iv = D.interviews[i];
   swapIv(`<p class="meta">INTERVIEW ${pad(i + 1)} · ${D.ivDate.toUpperCase()}</p><h3>${iv.k}</h3><p class="q">${esc(iv.q)}</p><div class="a" lang="ko">${iv.a.map(p => `<p>${esc(p)}</p>`).join('')}</div>`);
-  syncIv(); $('#ivStatus').textContent = `Opened ${iv.k}. ${aboutCap.seen.size} of 6 seen.`;
+  syncIv(); $('#ivStatus').textContent = `Opened ${iv.k}. ${ivCap.seen.size} of 6 seen.`;
 }
 function syncIv() {
-  $('#ivCnt').textContent = `${aboutCap.seen.size} / 6`;
-  $$('#ivChips .chip').forEach((c, k) => { c.setAttribute('aria-pressed', String(k === aboutCap.active)); c.classList.toggle('seen', aboutCap.seen.has(k)); });
+  $('#ivCnt').textContent = `${ivCap.seen.size} / 6`;
+  $$('#ivChips .chip').forEach((c, k) => { c.setAttribute('aria-pressed', String(k === ivCap.active)); c.classList.toggle('seen', ivCap.seen.has(k)); });
 }
-const aboutCap = new Capsule($('#aboutCap'), openIv);
+const ivCap = new Capsule($('#ivCap'), openIv);
 $('#ivChips').innerHTML = D.interviews.map((iv, i) => `<button class="chip" data-i="${i}" aria-pressed="false">${iv.k}</button>`).join('');
-$('#ivChips').addEventListener('click', e => { const c = e.target.closest('.chip'); if (c) aboutCap.pick(+c.dataset.i); });
-$('#aboutDraw').addEventListener('click', () => aboutCap.draw1());
-$('#aboutReset').addEventListener('click', () => { aboutCap.reset(); swapIv(ivEmpty); syncIv(); $('#ivStatus').textContent = 'You can draw from the start again.'; });
-ivText.addEventListener('click', e => { if (e.target.closest('[data-act=draw]')) aboutCap.draw1(); });
+$('#ivChips').addEventListener('click', e => { const c = e.target.closest('.chip'); if (c) ivCap.pick(+c.dataset.i); });
+$('#ivDraw').addEventListener('click', () => ivCap.draw1());
+$('#ivReset').addEventListener('click', () => { ivCap.reset(); swapIv(ivEmpty); syncIv(); $('#ivStatus').textContent = 'You can draw from the start again.'; });
+ivText.addEventListener('click', e => { if (e.target.closest('[data-act=draw]')) ivCap.draw1(); });
 ivText.innerHTML = ivEmpty;
 
 /* experience — full timeline with filters and expandable rows */
@@ -774,7 +824,7 @@ loadDraft();
 
 /* ================= ROUTER ================= */
 const pages = Object.fromEntries($$('[data-page]').map(p => [p.dataset.page, p]));
-const TITLES = { home: 'brilliant.in.practice', work: 'Work — brilliant.in.practice', about: 'About — brilliant.in.practice', notes: 'Notes — brilliant.in.practice', 'notes-soon': 'Notes — brilliant.in.practice', write: '새 글 — brilliant.in.practice' };
+const TITLES = { home: 'brilliant.in.practice', work: 'Work — brilliant.in.practice', about: 'About — brilliant.in.practice', self: 'Self — brilliant.in.practice', notes: 'Notes — brilliant.in.practice', 'notes-soon': 'Notes — brilliant.in.practice', write: '새 글 — brilliant.in.practice' };
 let current = null;
 function route() {
   const h = location.hash.slice(1);
@@ -784,6 +834,7 @@ function route() {
   else if (pages[h] && h !== 'project' && h !== 'note' && h !== 'notes-soon') page = h;
   else if ((m = /^project-(\d\d)$/.exec(h)) && D.works.some(w => w.id === m[1])) { page = 'project'; arg = m[1]; }
   else if ((m = /^note-(\d\d)$/.exec(h)) && D.notes.some(n => n.id === m[1])) { page = 'note'; arg = m[1]; }
+  else if ((m = /^self-([a-z0-9-]+)$/.exec(h)) && D.selfs.some(s => s.key === m[1])) { page = 'self'; anchor = h; }
   current = page;
   Object.values(pages).forEach(p => p.classList.toggle('on', p.dataset.page === page));
   document.body.classList.toggle('writing', page === 'write');
@@ -798,10 +849,6 @@ function route() {
   if (page === 'work') applyWork(true);
   if (page === 'project') renderProject(arg);
   if (page === 'note') renderNote(arg);
-  if (page === 'about' && pendingIv !== null) {
-    const k = pendingIv; pendingIv = null;
-    setTimeout(() => { $('#aboutIv').scrollIntoView({ behavior: RM ? 'auto' : 'smooth' }); setTimeout(() => aboutCap.pick(k), RM ? 0 : 500); }, 120);
-  }
   if (page === 'write' && !E.title.textContent) setTimeout(() => E.title.focus(), 60);
   if (pendingGoto) { const g = $('#' + pendingGoto); pendingGoto = null; if (g) setTimeout(() => g.scrollIntoView({ behavior: 'auto' }), 80); }
   observe(pages[page]);
@@ -817,7 +864,7 @@ function onScroll() {
   ticking = false;
   const y = scrollY;
   hd.classList.toggle('solid', y > 24);
-  if (current === 'home') hero.style.setProperty('--sp', clamp(y / Math.max(1, hero.offsetHeight)).toFixed(4));  /* hero scroll progress 0 → 1 */
+  if (current === 'home') { hero.style.setProperty('--sp', clamp(y / Math.max(1, hero.offsetHeight)).toFixed(4)); sLayout(); }  /* hero scroll progress 0 → 1 · Self stack */
   if (current === 'project' || current === 'note') {
     const max = document.documentElement.scrollHeight - innerHeight;
     prog.style.setProperty('--p', max > 0 ? clamp(y / max).toFixed(4) : 0);
