@@ -222,53 +222,52 @@ function carousel({ rail, feat, ctrl, items, tile, render, auto = 0, start = 0, 
    Shared clock: window.HERO_INTRO.t0 (ms, performance.now) and the origin ox / oy (fractions of the hero box). */
 const hero = $('#hero'), slot = $('#slot'), burst = $('.burst', hero);
 const SLOW = 1.3;                                   /* 12.15 아침: whole intro ×1.3 slower (symbol, ring, stars, flash, haze, text all scaled together) */
-const SRV = { dur: 3.0 * SLOW, origin: [50, 50] };  /* symbol units (viewBox 100): the loops' centre O */
+const SRV = { dur: 3.2 * SLOW, origin: [50, 50] };  /* symbol units (viewBox 100): the loops' centre O */
 const INTRO = window.HERO_INTRO = { t0: 0, ox: .5, oy: .47, pending: !RM, slow: SLOW };
 /* The key visual (58차) — the KEEP symbol drawn as light (reference: Plus X × Channel A, the Core Value cards: shapes made of
    light — a white-hot core, a coloured rim and a wide soft bloom on a dark sky, light heads with streaks). Blue family only
-   (58차-3, 사용자: "푸른 계열로"): cool white → the hero's sky #45A3E6 → royal #2154CC. Back to front: wide royal bloom · sky bloom ·
-   the tube (sky rim, white core where the band is thick — a blurred copy of the shape, so thin parts glow less) · a slow sheen
-   that runs round the loops · the star (white, ice-blue flare). While the first loop is drawn, its head is a bright light point.
-   Each loop has a direction (58차-4, 사용자: "앞으로 나아가는 쪽이 흰색이고, 뒷꼬리가 살짝 하늘색"): it is drawn clockwise from its
-   thinnest point, and the trail cools behind the head — just drawn = white, oldest = sky blue — so the finished loop is white at
-   the front (just before the thinnest point) and sky blue at the tail (just after it). Loop B is a copy of A turned 90°, colours
-   and all; the sheen runs the same way. The intro starts 2.6× big and shrinks into place. The SVG in the slot stays the source of the site's flat logo (SYM) and the fallback. */
+   (58차-3, 사용자: "푸른 계열로"): cool white → the hero's sky #45A3E6 → royal #2154CC.
+   58차-5 (사용자: 등장을 더 재미있게 — daveholloway.uk 참고 · 도는 빛의 앞머리는 둥근 혜성처럼 · 지나가는 곳 말고는 훨씬 흐리게):
+   the intro is a toy-like build on a short, snappy beat, like the reference's logo loader (its pieces pop, flip, swap and flash
+   colours, then snap into the mark): a face-on ring pops in → flips into its tilt → the second ring pops out of it and snaps 90°
+   → the pair ticks round in four quarter-turns, flashing royal · white · sky · white → the star pops in the middle → the crossings
+   open and the loops lock. Then the light gathers into two comets — a round white head and a sky-blue tail — that run clockwise
+   round the loops, each from its thinnest point (58차-4: you can see where each loop is heading), and the rest of the loops stays
+   faint. The intro starts 2.6× big and shrinks into place. The SVG in the slot stays the source of the site's flat logo (SYM) and
+   the fallback. */
 const KV = (() => {
   const cv = $('.keyv', slot), c = cv && cv.getContext('2d');
   if (!c || typeof Path2D === 'undefined' || typeof DOMMatrix === 'undefined') return null;
   slot.classList.add('kv');
   const TILT = new DOMMatrix([0.9, 0, -0.45, 0.779423, 0, 0]);       /* plan → symbol: the 60° rhombus ×0.9 */
-  const plan = (d, rot = 0) => { const p = new Path2D(); p.addPath(new Path2D(d), new DOMMatrix().translate(50, 50).rotate(rot).multiply(TILT)); return p; };
   const LOOP = 'M42 0A42 42 0 1 0 -42 0A42 42 0 1 0 42 0ZM35 -5A35 35 0 1 1 -35 -5A35 35 0 1 1 35 -5Z';  /* outer 7s − inner 35/6 s moved 5/6 s toward the star */
-  const CEN = 'M0 -41A38.5 38.5 0 1 1 0 36A38.5 38.5 0 1 1 0 -41';   /* the loop's centre line, from its thinnest point */
-  const P_WOVEN = new Path2D(SYM_O), P_STAR = new Path2D(SYM_S), LOOP_A = plan(LOOP), CEN_A = plan(CEN), CEN_LEN = 216;
-  const STAR_C = [50.55, 47.23], TO_SYM = new DOMMatrix().translate(50, 50).multiply(TILT);
-  const head = a => { const t = -Math.PI / 2 + a * TAU; return TO_SYM.transformPoint({ x: 38.5 * Math.cos(t), y: -2.5 + 38.5 * Math.sin(t) }); };
-  const mk = () => document.createElement('canvas');
-  const M = mk(), T = mk(), m = M.getContext('2d'), tb = T.getContext('2d');
-  const RA = mk(), G = mk(), H = mk(), ra = RA.getContext('2d'), gx = G.getContext('2d'), hx = H.getContext('2d');
-  /* direction (58차-4): colours along each loop, q = 0 just after its thinnest point (the tail) → 1 just before it (the front) */
-  const DIR = !!c.createConicGradient;
-  /* like the light strokes in the reference cards: white-hot at the head, turning sky blue and dimmer down the tail */
-  const RIM = [[0, '#2460BE'], [.5, '#2F7FD8'], [.8, '#6DB0EE'], [.93, '#BFE0FB'], [1, '#EAF5FF']];                 /* the tube's edge colour */
-  const TINT = [[0, '#529CEB'], [.4, '#74B6F7'], [.65, '#9ED0FF'], [.82, '#DDF0FF'], [.93, '#fff'], [1, '#fff']];   /* multiplied over the white core (and the rim) */
-  const FADE = [[0, 'rgba(0,0,0,.4)'], [.35, 'rgba(0,0,0,.12)'], [.6, 'rgba(0,0,0,0)'], [1, 'rgba(0,0,0,0)']];    /* the tail thins out (cut from the tube) */
-  const FRONT = [[0, 'rgba(255,255,255,0)'], [.65, 'rgba(255,255,255,0)'], [.9, 'rgba(255,255,255,.7)'], [1, 'rgba(255,255,255,1)']];  /* where the white bloom sits */
-  const HEAD_Q = .985;                                               /* each loop's head: on its centre line, just before the thinnest point */
-  const SHEEN = [[0, 'rgba(240,248,255,0)'], [.09, 'rgba(240,248,255,.6)'], [.105, 'rgba(240,248,255,0)'], [1, 'rgba(240,248,255,0)']];  /* long soft tail, sharp front */
-  const SHEEN_T = 16000;                                             /* ms per turn */
-  const LOOP_B = plan(LOOP, 90);
+  const P_LOOP = new Path2D(LOOP), P_WOVEN = new Path2D(SYM_O), P_STAR = new Path2D(SYM_S), STAR_C = [50.55, 47.23];
+  /* a loop's pose, plan → symbol: k 0 = a face-on ring (×0.8), 1 = tilted (may overshoot); rot: degrees round O; sc: size */
+  const pose = (k, rot = 0, sc = 1) => new DOMMatrix().translate(50, 50).rotate(rot).scale(sc).multiply(new DOMMatrix([.8 + .1 * k, 0, -.45 * k, .8 - .020577 * k, 0, 0]));
+  const loopPath = mat => { const p = new Path2D(); p.addPath(P_LOOP, mat); return p; };
+  const LOOP_A = loopPath(pose(1)), LOOP_B = loopPath(pose(1, 90));
   const XB = [[56.24, 19.69, 4.7], [41.05, 77.12, 9.1]];           /* crossings where loop B lies on top in the woven logo (measured: the A strand has the gap there) */
   const P_XB = new Path2D(); for (const [x, y, r] of XB) { P_XB.moveTo(x + r, y); P_XB.arc(x, y, r, 0, TAU); }
-  let W = 0, dpr = 1, u = 1, o = 0, cw = 0, built = null, builtKey = '', res = 0;
+  const mk = () => document.createElement('canvas');
+  const M = mk(), T = mk(), TB = mk(), RA = mk(), MA = mk(), MB = mk(), H = mk(), BASE = mk();
+  const m = M.getContext('2d'), tb = T.getContext('2d'), tbb = TB.getContext('2d'), ra = RA.getContext('2d'), ma = MA.getContext('2d'), mb = MB.getContext('2d'), hx = H.getContext('2d'), bx = BASE.getContext('2d');
+  const DIR = !!c.createConicGradient;
+  let W = 0, dpr = 1, u = 1, o = 0, cw = 0, res = 0, builtKey = '', regKey = '', tbKey = '';
   /* the intro draws 2.6× bigger (CSS scale on the canvas), so it renders at a higher resolution until it has shrunk into place */
-  const LO = Math.min(devicePixelRatio || 1, 2), HI = Math.min(3, Math.max(2, devicePixelRatio || 1) * 1.5), BIG = 2.6, SHRINK = 3.3;
+  const LO = Math.min(devicePixelRatio || 1, 2), HI = Math.min(3, Math.max(2, devicePixelRatio || 1) * 1.5), BIG = 2.6;
+  /* the beat (seconds of the base motion; the whole intro runs ×SLOW) */
+  const TL = { aPop: [0, .3], aFlip: [.36, .62], bPop: [.66, .96], tick: 1.02, step: .24, move: .14, star: [1.98, 2.3], lock: [2.22, 2.52], ign: [2.52, 3.2] };
+  const SHRINK = 2.52;                                               /* the size settles as the loops lock */
+  const BEAT = ['#4C8DF0', '#FFFFFF', '#8EC8FF', '#FFFFFF'];         /* the colour of each tick: royal · white · sky · white */
+  const COMET_T = 6, COMET_L = .42, LAUNCH = .9;                     /* comets: seconds per turn, tail length (turns), seconds to reach speed */
+  const BASE_A = .32, BASE_TINT = '#80B8F4';                         /* where no comet is passing the loops stay faint — sky-blue glass */
   const E3 = t => 1 - (1 - t) ** 3, EIO = t => t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
+  const BACK = (t, k = 1.7) => t <= 0 ? 0 : t >= 1 ? 1 : 1 + (k + 1) * (t - 1) ** 3 + k * (t - 1) ** 2;   /* ease-out with a little overshoot: the snap */
   function size() {
     W = slot.clientWidth; if (!W) return false;
     dpr = res || LO; cw = Math.round(W * 1.6 * dpr); u = W / 100 * dpr; o = W * .3 * dpr;
-    for (const k of [cv, M, T, RA, G, H]) { k.width = k.height = cw; }
-    built = null; return true;
+    for (const k of [cv, M, T, TB, RA, MA, MB, H, BASE]) { k.width = k.height = cw; }
+    builtKey = regKey = tbKey = ''; return true;
   }
   const clear = k => { k.setTransform(1, 0, 0, 1, 0, 0); k.globalAlpha = 1; k.globalCompositeOperation = 'source-over'; k.filter = 'none'; k.shadowColor = 'transparent'; k.clearRect(0, 0, cw, cw); };
   /* a blurred copy in one colour, drawn with a shadow (works where canvas filters do not): the shape itself is kept off-canvas */
@@ -278,120 +277,129 @@ const KV = (() => {
     ctx.drawImage(src, -off, 0); ctx.restore();
   }
   const px = v => v * W / 184 * dpr;                                 /* sizes are tuned at 184px */
-  const LM = rot => new DOMMatrix([u, 0, 0, u, o, o]).translate(50, 50).rotate(rot).multiply(TILT);   /* a loop's plan → canvas */
-  /* a conic gradient in a loop's plan, round the centre of its centre line, starting at the thinnest point (+ ph turns) */
-  function conic(ctx, stops, ph) { const g = ctx.createConicGradient(-Math.PI / 2 + ph * TAU, 0, -2.5); for (const [q, col] of stops) g.addColorStop(q, col); return g; }
-  /* which loop owns a pixel: RA = loop A (a hair wider than its outline), less the crossings where B is on top (own: 0 → 1 as they lock) */
-  function region(rotB, own) {
-    clear(ra); ra.setTransform(u, 0, 0, u, o, o); ra.fillStyle = ra.strokeStyle = '#fff'; ra.lineWidth = .6;
-    ra.fill(LOOP_A, 'evenodd'); ra.stroke(LOOP_A);
-    if (own > 0) {
-      const LB = rotB === 90 ? LOOP_B : plan(LOOP, rotB);
-      ra.globalCompositeOperation = 'destination-out'; ra.globalAlpha = own;
-      ra.save(); ra.clip(P_XB); ra.fill(LB, 'evenodd'); ra.stroke(LB); ra.restore();
-    }
-  }
-  /* x ← loop B's colours everywhere, loop A's inside RA (phA / phB: how far each loop's colours have turned) */
-  function paint(x, stops, phA, rotB, phB) {
-    clear(x); x.setTransform(LM(rotB)); x.fillStyle = conic(x, stops, phB); x.fillRect(-160, -160, 320, 320);
-    x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'destination-out'; x.drawImage(RA, 0, 0);
-    clear(hx); hx.drawImage(RA, 0, 0); hx.globalCompositeOperation = 'source-in'; hx.setTransform(LM(0)); hx.fillStyle = conic(hx, stops, phA); hx.fillRect(-160, -160, 320, 320);
-    x.globalCompositeOperation = 'source-over'; x.drawImage(H, 0, 0);
-  }
-  /* the tube from the mask M: blue rim, white core where the band is wide (blurred copy, clipped to the shape); with DIR the rim and
-     the core follow each loop's direction — white and light at the front, sky blue at the tail */
-  function tube(rotB, phA) {
-    clear(tb); tb.drawImage(M, 0, 0); tb.globalCompositeOperation = 'source-in';
-    if (DIR) { paint(gx, RIM, phA, rotB, 0); tb.drawImage(G, 0, 0); } else { tb.fillStyle = '#3F8FE0'; tb.fillRect(0, 0, cw, cw); }
+  const toCv = mat => new DOMMatrix([u, 0, 0, u, o, o]).multiply(mat);
+  /* the tube from the mask M: sky rim, white core where the band is wide (blurred copy, clipped to the shape), in one tint */
+  function tube(tint) {
+    clear(tb); tb.drawImage(M, 0, 0); tb.globalCompositeOperation = 'source-in'; tb.fillStyle = '#3F8FE0'; tb.fillRect(0, 0, cw, cw);
     tb.globalCompositeOperation = 'source-atop';
     glow(tb, M, 'rgba(170,215,255,1)', px(2.2));
     glow(tb, M, 'rgba(236,246,255,1)', px(3.6));
     glow(tb, M, 'rgba(248,252,255,1)', px(5.2), .9);
-    if (DIR) {
-      paint(gx, TINT, phA, rotB, 0); gx.globalCompositeOperation = 'destination-in'; gx.drawImage(M, 0, 0);
-      tb.globalCompositeOperation = 'multiply'; tb.drawImage(G, 0, 0);
-      paint(gx, FADE, phA, rotB, 0); gx.globalCompositeOperation = 'destination-in'; gx.drawImage(M, 0, 0);
-      tb.globalCompositeOperation = 'destination-out'; tb.drawImage(G, 0, 0);
-    }
+    if (tint && tint !== '#FFFFFF') { tb.globalCompositeOperation = 'multiply'; tb.fillStyle = tint; tb.fillRect(0, 0, cw, cw); tb.globalCompositeOperation = 'destination-in'; tb.drawImage(M, 0, 0); }
     tb.globalCompositeOperation = 'source-over';
   }
-  function compose(ctx, now, flash, rotB, phA) {
+  /* bloom behind the tube, then the bright tube (alpha a) and the faint sky-blue one (alpha b) */
+  function compose(ctx, flash, a, b = 0) {
     ctx.globalCompositeOperation = 'lighter';
-    glow(ctx, M, `rgba(33,84,204,${.8 * flash})`, px(44));
-    glow(ctx, M, `rgba(69,163,230,${.9 * flash})`, px(15));
-    glow(ctx, M, 'rgba(150,205,255,.7)', px(4));
-    if (DIR) {   /* a white bloom round the front part of each loop only */
-      paint(gx, FRONT, phA, rotB, 0); gx.globalCompositeOperation = 'destination-in'; gx.drawImage(M, 0, 0);
-      glow(ctx, G, 'rgba(232,244,255,1)', px(9), .85);
-    }
+    glow(ctx, M, 'rgba(33,84,204,1)', px(44), .8 * flash);
+    glow(ctx, M, 'rgba(69,163,230,1)', px(15), .9 * flash);
+    glow(ctx, M, 'rgba(150,205,255,1)', px(4), .7 * flash);
     ctx.globalCompositeOperation = 'source-over';
-    ctx.drawImage(T, 0, 0);
+    if (a > 0) { ctx.globalAlpha = a; ctx.drawImage(T, 0, 0); }
+    if (b > 0) { ctx.globalAlpha = b; ctx.drawImage(TB, 0, 0); }
+    ctx.globalAlpha = 1;
   }
-  /* s: seconds of the base motion (intro time ÷ SLOW); Infinity = built */
+  /* which loop owns each pixel of the woven logo: MA = loop A's part, MB = loop B's (crossings go to the strand on top) */
+  function regions() {
+    clear(ra); ra.setTransform(u, 0, 0, u, o, o); ra.fillStyle = ra.strokeStyle = '#fff'; ra.lineWidth = .6;
+    ra.fill(LOOP_A, 'evenodd'); ra.stroke(LOOP_A);
+    ra.globalCompositeOperation = 'destination-out'; ra.save(); ra.clip(P_XB); ra.fill(LOOP_B, 'evenodd'); ra.stroke(LOOP_B); ra.restore();
+    clear(ma); ma.drawImage(M, 0, 0); ma.globalCompositeOperation = 'destination-in'; ma.drawImage(RA, 0, 0);
+    clear(mb); mb.drawImage(M, 0, 0); mb.globalCompositeOperation = 'destination-out'; mb.drawImage(RA, 0, 0);
+    regKey = cw + '';
+  }
+  /* a point on a loop's centre line (phi: turns clockwise from its thinnest point) and the band's half width there, in canvas px */
+  function onLoop(rot, phi) {
+    const t = -Math.PI / 2 + phi * TAU, dx = Math.cos(t), dy = Math.sin(t), sn = 2.5 * dy;
+    const rOut = sn + Math.sqrt(sn * sn - 6.25 + 1764), rIn = -sn + Math.sqrt(sn * sn - 6.25 + 1225);
+    const mat = toCv(pose(1, rot));
+    const p = mat.transformPoint({ x: 38.5 * dx, y: -2.5 + 38.5 * dy });
+    const q1 = mat.transformPoint({ x: rOut * dx, y: -2.5 + rOut * dy }), q2 = mat.transformPoint({ x: rIn * dx, y: -2.5 + rIn * dy });
+    return { x: p.x, y: p.y, h: Math.hypot(q1.x - q2.x, q1.y - q2.y) / 2 };
+  }
+  function conic(ctx, stops, ph) { const g = ctx.createConicGradient(-Math.PI / 2 + ph * TAU, 0, -2.5); for (const [q, col] of stops) g.addColorStop(q, col); return g; }
+  /* one comet: the bright tube shown along the tail (sky at its end → white at the head) with a round white head, cut to its loop */
+  function comet(rot, R, phi, L, a) {
+    L = Math.max(.004, L);
+    clear(hx); hx.drawImage(T, 0, 0);
+    hx.setTransform(toCv(pose(1, rot)));
+    hx.globalCompositeOperation = 'multiply';
+    hx.fillStyle = conic(hx, [[0, '#5FA6F0'], [L * .55, '#93C8FA'], [L * .85, '#DDEEFF'], [L, '#FFFFFF'], [1, '#FFFFFF']], phi - L); hx.fillRect(-160, -160, 320, 320);
+    hx.globalCompositeOperation = 'destination-in';
+    hx.fillStyle = conic(hx, [[0, 'rgba(0,0,0,0)'], [L * .5, `rgba(0,0,0,${.35 * a})`], [L * .85, `rgba(0,0,0,${.8 * a})`], [L, `rgba(0,0,0,${a})`], [Math.min(1, L + .002), 'rgba(0,0,0,0)'], [1, 'rgba(0,0,0,0)']], phi - L);
+    hx.fillRect(-160, -160, 320, 320);
+    const p = onLoop(rot, phi), r = p.h * 1.12 + px(.6);
+    hx.setTransform(1, 0, 0, 1, 0, 0); hx.globalCompositeOperation = 'source-over';
+    let g = hx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r);
+    g.addColorStop(0, `rgba(255,255,255,${a})`); g.addColorStop(.6, `rgba(250,253,255,${.95 * a})`); g.addColorStop(1, 'rgba(200,228,255,0)');
+    hx.fillStyle = g; hx.beginPath(); hx.arc(p.x, p.y, r, 0, TAU); hx.fill();
+    hx.globalCompositeOperation = 'destination-in'; hx.drawImage(R, 0, 0);
+    c.globalCompositeOperation = 'source-over'; c.drawImage(H, 0, 0);
+    c.globalCompositeOperation = 'lighter';
+    glow(c, H, 'rgba(110,185,255,1)', px(9), .85 * a);
+    const R2 = Math.max(px(20), p.h * 3);
+    g = c.createRadialGradient(p.x, p.y, 0, p.x, p.y, R2);
+    g.addColorStop(0, `rgba(255,255,255,${.75 * a})`); g.addColorStop(.18, `rgba(205,232,255,${.5 * a})`); g.addColorStop(.5, `rgba(69,163,230,${.18 * a})`); g.addColorStop(1, 'rgba(33,84,204,0)');
+    c.fillStyle = g; c.fillRect(p.x - R2, p.y - R2, R2 * 2, R2 * 2);
+    c.globalCompositeOperation = 'source-over';
+  }
+  /* s: seconds of the base motion (intro time ÷ SLOW); a large s = built */
   function draw(s, now) {
     const intro = !RM && s >= 0 && s < SHRINK + .1, want = intro ? HI : LO;
     if (want !== res) { res = want; cw = 0; }
     if (!cw && !size()) return;
     const e = (a, b) => clamp((s - a) / (b - a));
-    /* size: starts BIG and shrinks slowly into place — fast at first, gently at the end (ease-out), done as the loops lock */
     const k = s < 0 ? BIG : 1 + (BIG - 1) * (1 - E3(e(0, SHRINK)));
     cv.style.transform = k > 1.0005 ? `scale(${k.toFixed(4)})` : '';
-    const aP = E3(e(0, 1.1)), starP = e(.95, 1.6), bP = EIO(e(1.55, 2.6)), lock = EIO(e(2.5, 2.95));
+    const lock = EIO(e(...TL.lock)), ign = RM ? 1 : e(...TL.ign), starP = RM ? 1 : e(...TL.star);
     const breathe = RM ? 1 : .9 + .1 * Math.sin(now / 1000 * TAU / 6);
     clear(c);
-    if (lock >= 1 && built && builtKey === cw + '') { c.globalCompositeOperation = 'lighter'; c.globalAlpha = breathe; c.drawImage(built, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; }
+    if (ign >= 1 && builtKey === cw + '') { c.globalAlpha = breathe; c.drawImage(BASE, 0, 0); c.globalAlpha = 1; }
     else {
-      /* 1 — mask: the loops as they are now */
-      clear(m); m.setTransform(u, 0, 0, u, o, o); m.fillStyle = m.strokeStyle = '#fff';
+      /* the beat: pop → flip → the copy snaps out 90° → four ticks round → (star) → lock */
+      const aSc = BACK(e(...TL.aPop), 2.2), aK = BACK(e(...TL.aFlip), 1.9), bP = s >= TL.bPop[0] ? BACK(e(...TL.bPop), 1.8) : -1;
+      let spin = 0, beat = -1;
+      for (let i = 0; i < 4; i++) { const t0 = TL.tick + i * TL.step; if (s >= t0) { beat = i; spin += 90 * BACK(clamp((s - t0) / TL.move), 1.6); } }
+      const ticked = s >= TL.tick + 4 * TL.step;
+      const tint = beat < 0 ? (s < TL.aFlip[0] ? '#7FB6F7' : s < TL.bPop[0] ? '#B5DCFF' : '#FFFFFF') : ticked ? '#FFFFFF' : BEAT[beat];
+      clear(m); m.setTransform(u, 0, 0, u, o, o); m.fillStyle = '#fff';
       if (lock > 0) m.fill(P_WOVEN, 'evenodd');
-      if (lock < 1) {
+      if (lock < 1 && aSc > 0) {
         m.globalAlpha = 1 - lock;
-        if (aP >= 1) m.fill(LOOP_A, 'evenodd');
-        else if (aP > 0) { m.save(); m.clip(LOOP_A, 'evenodd'); m.lineWidth = 16; m.lineCap = 'round'; m.setLineDash([aP * CEN_LEN, CEN_LEN + 4]); m.stroke(CEN_A); m.restore(); }
-        if (s >= 1.55) m.fill(plan(LOOP, 90 * bP), 'evenodd');
+        m.fill(loopPath(pose(aK, spin, aSc)), 'evenodd');
+        if (bP >= 0) m.fill(loopPath(pose(aK, spin + 90 * bP, aSc)), 'evenodd');
         m.globalAlpha = 1;
       }
-      /* the first loop's colours turn with its head while it is drawn (just drawn = front colour); the lead covers the round cap
-         and the drawn tip running ahead of the plan angle on the tilted loop, and fades out as the loop closes */
-      const phA = aP < 1 ? aP + .039 * Math.abs(Math.sin(TAU * aP)) + .04 * clamp((1 - aP) / .05) : 0;
-      if (DIR) region(90 * bP, lock);
-      tube(90 * bP, phA); compose(c, now, 1, 90 * bP, phA);
-      if (lock >= 1) { built = built || mk(); built.width = built.height = cw; const b = built.getContext('2d'); b.clearRect(0, 0, cw, cw); b.drawImage(cv, 0, 0); builtKey = cw + ''; }
+      tube(tint);
+      /* after the lock the light gathers into the comets: the loops fade to BASE_A, the bloom softens */
+      const g = DIR ? E3(ign) : 0, flash = 1 - .55 * g;
+      if (g > 0 && tbKey !== cw + '') { clear(tbb); tbb.drawImage(T, 0, 0); tbb.globalCompositeOperation = 'multiply'; tbb.fillStyle = BASE_TINT; tbb.fillRect(0, 0, cw, cw); tbb.globalCompositeOperation = 'destination-in'; tbb.drawImage(M, 0, 0); tbKey = cw + ''; }
+      compose(c, flash, 1 - g, BASE_A * g);
+      if (ign >= 1) { clear(bx); compose(bx, flash, DIR ? 0 : 1, DIR ? BASE_A : 0); builtKey = cw + ''; }
     }
-    /* sheen: a bright band with a soft tail that runs round each loop the way it goes (light flowing along the tube) */
-    if (lock >= 1 && !RM && DIR) {
-      const ph = now / SHEEN_T;
-      paint(gx, SHEEN, ph, 90, ph); gx.globalCompositeOperation = 'destination-in'; gx.drawImage(M, 0, 0);
-      c.globalCompositeOperation = 'lighter'; c.drawImage(G, 0, 0); c.globalCompositeOperation = 'source-over';
+    /* the comets, one per loop, from each loop's thinnest point, clockwise; they launch as the loops lock */
+    if (DIR && ign > 0) {
+      if (regKey !== cw + '') regions();
+      const tau = (s - TL.ign[0]) * SLOW;
+      const phi = RM ? .72 : (tau < LAUNCH ? tau * tau / (2 * LAUNCH) : tau - LAUNCH / 2) / COMET_T;
+      const L = Math.min(COMET_L, phi * 1.6), a = RM ? 1 : E3(clamp(tau / .5));
+      comet(0, MA, phi, L, a); comet(90, MB, phi, L, a);
     }
-    /* the heads: while the first loop is drawn its head is a bright point of light; it stays, smaller, at the front of the loop,
-       and loop B carries its own (the copy turns out with it) */
-    const spark = (p, r, a) => {
-      const x = o + p.x * u, y = o + p.y * u, g = c.createRadialGradient(x, y, 0, x, y, r);
-      g.addColorStop(0, `rgba(255,255,255,${a})`); g.addColorStop(.12, `rgba(214,236,255,${.95 * a})`); g.addColorStop(.4, `rgba(69,163,230,${.45 * a})`); g.addColorStop(1, 'rgba(33,84,204,0)');
-      c.globalCompositeOperation = 'lighter'; c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2); c.globalCompositeOperation = 'source-over';
-    };
-    if (aP > 0) {
-      const rest = DIR ? .85 * breathe : 0;                           /* without DIR the head goes out once the loop is drawn, as before */
-      if (aP < 1) spark(head(aP * HEAD_Q), px(26) * (1 - aP * .35), 1 - (1 - rest) * aP ** 4);
-      else if (rest) spark(head(HEAD_Q), px(26) * .65, rest);
-      if (rest && s >= 1.55) spark(new DOMMatrix().translate(50, 50).rotate(90 * bP).translate(-50, -50).transformPoint(head(HEAD_Q)), px(26) * .65, rest * clamp(bP * 3));
-    }
-    /* the star: born in the middle as a flare, then a white star with a warm bloom */
+    /* the star: pops in the middle with a flare and a quick spin, then stays white with an ice-blue bloom */
     if (starP > 0) {
-      const k = E3(starP), flash = clamp(1 - (s - .95) / .7);
+      const sk = BACK(starP, 2.4), rot = -120 * (1 - E3(starP)), flash = RM ? 0 : clamp(1 - (s - TL.star[0]) / .6);
       const sx = o + STAR_C[0] * u, sy = o + STAR_C[1] * u, R = px(30 + 70 * flash);
       const g = c.createRadialGradient(sx, sy, 0, sx, sy, R);
       g.addColorStop(0, `rgba(244,250,255,${.55 + .45 * flash})`); g.addColorStop(.25, `rgba(150,205,255,${.25 + .35 * flash})`); g.addColorStop(1, 'rgba(33,84,204,0)');
       c.globalCompositeOperation = 'lighter'; c.fillStyle = g; c.fillRect(sx - R, sy - R, R * 2, R * 2); c.globalCompositeOperation = 'source-over';
-      c.setTransform(u, 0, 0, u, o, o); c.translate(STAR_C[0], STAR_C[1]); c.scale(k, k); c.translate(-STAR_C[0], -STAR_C[1]);
+      c.setTransform(u, 0, 0, u, o, o); c.translate(STAR_C[0], STAR_C[1]); c.rotate(rot * Math.PI / 180); c.scale(sk, sk); c.translate(-STAR_C[0], -STAR_C[1]);
       c.fillStyle = '#fff';
       c.save(); c.shadowColor = 'rgba(200,228,255,1)'; c.shadowBlur = px(10 + 18 * flash); c.fill(P_STAR); c.restore();
       c.fill(P_STAR);
       c.setTransform(1, 0, 0, 1, 0, 0);
     }
   }
-  new ResizeObserver(() => { cw = 0; if (size()) draw(RM ? Infinity : INTRO.pending ? -1 : Math.max(0, (performance.now() - INTRO.t0) / 1000 / SLOW), performance.now()); }).observe(slot);
+  new ResizeObserver(() => { cw = 0; if (size()) draw(RM ? 1e6 : INTRO.pending ? -1 : Math.max(0, (performance.now() - INTRO.t0) / 1000 / SLOW), performance.now()); }).observe(slot);
   return { draw };
 })();
 function srvPose(T) { if (KV) KV.draw(INTRO.pending ? -1 : T / SLOW, performance.now()); }   /* T: seconds since the intro started */
@@ -407,7 +415,7 @@ function srvLoop(now) {
   srvRaf = 0;
   if (!heroVis || current !== 'home' || document.hidden) return;   /* resumes from heroStart / visibilitychange */
   const T = Math.max(0, (now - INTRO.t0) / 1000);
-  if (T < SRV.dur || (kvFrame++ & 1) === 0) srvPose(T);          /* built: the sheen and the slow breathing are drawn at ~30 fps */
+  srvPose(T);                                                      /* built: the comets run on every frame (58차-5) */
   if (!RM) srvRaf = requestAnimationFrame(srvLoop);
 }
 function srvKick() { if (!srvRaf && !RM) srvRaf = requestAnimationFrame(srvLoop); }
@@ -441,7 +449,7 @@ $('#prows').innerHTML = D.CAT_ORDER.map(c => { const n = D.works.filter(w => w.c
 
 /* selected work — every project as a row of cards that keeps looping (pauses on hover/focus) */
 const wTrack = $('#wtrack');
-const wImg = w => w.thumb ? `<div class="ph has" style="--x:${w.x};--y:${w.y}"><img src="assets/works/${w.thumb}?v=202612191730" alt="" width="688" height="480" loading="lazy" decoding="async">${w.mini ? '<span class="mini">Mini project</span>' : ''}</div>` : ph(w);
+const wImg = w => w.thumb ? `<div class="ph has" style="--x:${w.x};--y:${w.y}"><img src="assets/works/${w.thumb}?v=202612191815" alt="" width="688" height="480" loading="lazy" decoding="async">${w.mini ? '<span class="mini">Mini project</span>' : ''}</div>` : ph(w);
 const wCard = (w, dup) => `<a class="wc" href="#project-${w.id}"${dup ? ' aria-hidden="true" tabindex="-1"' : ''}>${wImg(w)}<div lang="ko"><h3>${w.name}</h3><p class="ln">${esc(w.line)}</p><p>${D.meta(w)}</p></div></a>`;
 let wReps = 0;
 function buildMarquee() {
@@ -587,7 +595,7 @@ function renderProject(id) {
   const facts = [['기간', w.timeline], ['팀', w.team], ['역할', w.role], ['도구', w.tools]].filter(f => f[1]);
   const did = w.did || [], links = w.links || [], secs = (w.cs || []).filter(c => c.title);
   const gl = w.glance ? [['문제', w.glance.problem], ['해결', w.glance.solution], ['결과', w.glance.outcome]].filter(g => g[1]) : [];
-  const V = '?v=202612191730';
+  const V = '?v=202612191815';
   /* 12.17: a .webm file is a muted looping clip — WebM (VP9) first, the .mp4 beside it for older Safari, the -poster.jpg until it plays.
      Clips play only while on screen (vidIO below) and never autoplay when reduced motion is on — then they show controls instead. */
   /* entry [file, caption, alt, width, height] — width/height give the clip its shape before it loads; .fr is the frame the 'duo' layout draws */
