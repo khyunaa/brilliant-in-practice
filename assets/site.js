@@ -228,8 +228,11 @@ const INTRO = window.HERO_INTRO = { t0: 0, ox: .5, oy: .47, pending: !RM, slow: 
    light — a white-hot core, a coloured rim and a wide soft bloom on a dark sky, light heads with streaks). Blue family only
    (58차-3, 사용자: "푸른 계열로"): cool white → the hero's sky #45A3E6 → royal #2154CC. Back to front: wide royal bloom · sky bloom ·
    the tube (sky rim, white core where the band is thick — a blurred copy of the shape, so thin parts glow less) · a slow sheen
-   that runs round the loops once in 24 s · the star (white, ice-blue flare). While the first loop is drawn, its head is a bright
-   light point. The intro starts 2.6× big and shrinks into place. The SVG in the slot stays the source of the site's flat logo (SYM) and the fallback. */
+   that runs round the loops · the star (white, ice-blue flare). While the first loop is drawn, its head is a bright light point.
+   Each loop has a direction (58차-4, 사용자: "앞으로 나아가는 쪽이 흰색이고, 뒷꼬리가 살짝 하늘색"): it is drawn clockwise from its
+   thinnest point, and the trail cools behind the head — just drawn = white, oldest = sky blue — so the finished loop is white at
+   the front (just before the thinnest point) and sky blue at the tail (just after it). Loop B is a copy of A turned 90°, colours
+   and all; the sheen runs the same way. The intro starts 2.6× big and shrinks into place. The SVG in the slot stays the source of the site's flat logo (SYM) and the fallback. */
 const KV = (() => {
   const cv = $('.keyv', slot), c = cv && cv.getContext('2d');
   if (!c || typeof Path2D === 'undefined' || typeof DOMMatrix === 'undefined') return null;
@@ -243,6 +246,20 @@ const KV = (() => {
   const head = a => { const t = -Math.PI / 2 + a * TAU; return TO_SYM.transformPoint({ x: 38.5 * Math.cos(t), y: -2.5 + 38.5 * Math.sin(t) }); };
   const mk = () => document.createElement('canvas');
   const M = mk(), T = mk(), m = M.getContext('2d'), tb = T.getContext('2d');
+  const RA = mk(), G = mk(), H = mk(), ra = RA.getContext('2d'), gx = G.getContext('2d'), hx = H.getContext('2d');
+  /* direction (58차-4): colours along each loop, q = 0 just after its thinnest point (the tail) → 1 just before it (the front) */
+  const DIR = !!c.createConicGradient;
+  /* like the light strokes in the reference cards: white-hot at the head, turning sky blue and dimmer down the tail */
+  const RIM = [[0, '#2460BE'], [.5, '#2F7FD8'], [.8, '#6DB0EE'], [.93, '#BFE0FB'], [1, '#EAF5FF']];                 /* the tube's edge colour */
+  const TINT = [[0, '#529CEB'], [.4, '#74B6F7'], [.65, '#9ED0FF'], [.82, '#DDF0FF'], [.93, '#fff'], [1, '#fff']];   /* multiplied over the white core (and the rim) */
+  const FADE = [[0, 'rgba(0,0,0,.4)'], [.35, 'rgba(0,0,0,.12)'], [.6, 'rgba(0,0,0,0)'], [1, 'rgba(0,0,0,0)']];    /* the tail thins out (cut from the tube) */
+  const FRONT = [[0, 'rgba(255,255,255,0)'], [.65, 'rgba(255,255,255,0)'], [.9, 'rgba(255,255,255,.7)'], [1, 'rgba(255,255,255,1)']];  /* where the white bloom sits */
+  const HEAD_Q = .985;                                               /* each loop's head: on its centre line, just before the thinnest point */
+  const SHEEN = [[0, 'rgba(240,248,255,0)'], [.09, 'rgba(240,248,255,.6)'], [.105, 'rgba(240,248,255,0)'], [1, 'rgba(240,248,255,0)']];  /* long soft tail, sharp front */
+  const SHEEN_T = 16000;                                             /* ms per turn */
+  const LOOP_B = plan(LOOP, 90);
+  const XB = [[56.24, 19.69, 4.7], [41.05, 77.12, 9.1]];           /* crossings where loop B lies on top in the woven logo (measured: the A strand has the gap there) */
+  const P_XB = new Path2D(); for (const [x, y, r] of XB) { P_XB.moveTo(x + r, y); P_XB.arc(x, y, r, 0, TAU); }
   let W = 0, dpr = 1, u = 1, o = 0, cw = 0, built = null, builtKey = '', res = 0;
   /* the intro draws 2.6× bigger (CSS scale on the canvas), so it renders at a higher resolution until it has shrunk into place */
   const LO = Math.min(devicePixelRatio || 1, 2), HI = Math.min(3, Math.max(2, devicePixelRatio || 1) * 1.5), BIG = 2.6, SHRINK = 3.3;
@@ -250,7 +267,7 @@ const KV = (() => {
   function size() {
     W = slot.clientWidth; if (!W) return false;
     dpr = res || LO; cw = Math.round(W * 1.6 * dpr); u = W / 100 * dpr; o = W * .3 * dpr;
-    for (const k of [cv, M, T]) { k.width = k.height = cw; }
+    for (const k of [cv, M, T, RA, G, H]) { k.width = k.height = cw; }
     built = null; return true;
   }
   const clear = k => { k.setTransform(1, 0, 0, 1, 0, 0); k.globalAlpha = 1; k.globalCompositeOperation = 'source-over'; k.filter = 'none'; k.shadowColor = 'transparent'; k.clearRect(0, 0, cw, cw); };
@@ -261,20 +278,52 @@ const KV = (() => {
     ctx.drawImage(src, -off, 0); ctx.restore();
   }
   const px = v => v * W / 184 * dpr;                                 /* sizes are tuned at 184px */
-  /* the tube from the mask M: orange rim, warm white core where the band is wide (blurred copy, clipped to the shape) */
-  function tube() {
-    clear(tb); tb.drawImage(M, 0, 0); tb.globalCompositeOperation = 'source-in'; tb.fillStyle = '#3F8FE0'; tb.fillRect(0, 0, cw, cw);
+  const LM = rot => new DOMMatrix([u, 0, 0, u, o, o]).translate(50, 50).rotate(rot).multiply(TILT);   /* a loop's plan → canvas */
+  /* a conic gradient in a loop's plan, round the centre of its centre line, starting at the thinnest point (+ ph turns) */
+  function conic(ctx, stops, ph) { const g = ctx.createConicGradient(-Math.PI / 2 + ph * TAU, 0, -2.5); for (const [q, col] of stops) g.addColorStop(q, col); return g; }
+  /* which loop owns a pixel: RA = loop A (a hair wider than its outline), less the crossings where B is on top (own: 0 → 1 as they lock) */
+  function region(rotB, own) {
+    clear(ra); ra.setTransform(u, 0, 0, u, o, o); ra.fillStyle = ra.strokeStyle = '#fff'; ra.lineWidth = .6;
+    ra.fill(LOOP_A, 'evenodd'); ra.stroke(LOOP_A);
+    if (own > 0) {
+      const LB = rotB === 90 ? LOOP_B : plan(LOOP, rotB);
+      ra.globalCompositeOperation = 'destination-out'; ra.globalAlpha = own;
+      ra.save(); ra.clip(P_XB); ra.fill(LB, 'evenodd'); ra.stroke(LB); ra.restore();
+    }
+  }
+  /* x ← loop B's colours everywhere, loop A's inside RA (phA / phB: how far each loop's colours have turned) */
+  function paint(x, stops, phA, rotB, phB) {
+    clear(x); x.setTransform(LM(rotB)); x.fillStyle = conic(x, stops, phB); x.fillRect(-160, -160, 320, 320);
+    x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'destination-out'; x.drawImage(RA, 0, 0);
+    clear(hx); hx.drawImage(RA, 0, 0); hx.globalCompositeOperation = 'source-in'; hx.setTransform(LM(0)); hx.fillStyle = conic(hx, stops, phA); hx.fillRect(-160, -160, 320, 320);
+    x.globalCompositeOperation = 'source-over'; x.drawImage(H, 0, 0);
+  }
+  /* the tube from the mask M: blue rim, white core where the band is wide (blurred copy, clipped to the shape); with DIR the rim and
+     the core follow each loop's direction — white and light at the front, sky blue at the tail */
+  function tube(rotB, phA) {
+    clear(tb); tb.drawImage(M, 0, 0); tb.globalCompositeOperation = 'source-in';
+    if (DIR) { paint(gx, RIM, phA, rotB, 0); tb.drawImage(G, 0, 0); } else { tb.fillStyle = '#3F8FE0'; tb.fillRect(0, 0, cw, cw); }
     tb.globalCompositeOperation = 'source-atop';
     glow(tb, M, 'rgba(170,215,255,1)', px(2.2));
     glow(tb, M, 'rgba(236,246,255,1)', px(3.6));
     glow(tb, M, 'rgba(248,252,255,1)', px(5.2), .9);
+    if (DIR) {
+      paint(gx, TINT, phA, rotB, 0); gx.globalCompositeOperation = 'destination-in'; gx.drawImage(M, 0, 0);
+      tb.globalCompositeOperation = 'multiply'; tb.drawImage(G, 0, 0);
+      paint(gx, FADE, phA, rotB, 0); gx.globalCompositeOperation = 'destination-in'; gx.drawImage(M, 0, 0);
+      tb.globalCompositeOperation = 'destination-out'; tb.drawImage(G, 0, 0);
+    }
     tb.globalCompositeOperation = 'source-over';
   }
-  function compose(ctx, now, flash) {
+  function compose(ctx, now, flash, rotB, phA) {
     ctx.globalCompositeOperation = 'lighter';
     glow(ctx, M, `rgba(33,84,204,${.8 * flash})`, px(44));
     glow(ctx, M, `rgba(69,163,230,${.9 * flash})`, px(15));
     glow(ctx, M, 'rgba(150,205,255,.7)', px(4));
+    if (DIR) {   /* a white bloom round the front part of each loop only */
+      paint(gx, FRONT, phA, rotB, 0); gx.globalCompositeOperation = 'destination-in'; gx.drawImage(M, 0, 0);
+      glow(ctx, G, 'rgba(232,244,255,1)', px(9), .85);
+    }
     ctx.globalCompositeOperation = 'source-over';
     ctx.drawImage(T, 0, 0);
   }
@@ -302,22 +351,31 @@ const KV = (() => {
         if (s >= 1.55) m.fill(plan(LOOP, 90 * bP), 'evenodd');
         m.globalAlpha = 1;
       }
-      tube(); compose(c, now, 1);
+      /* the first loop's colours turn with its head while it is drawn (just drawn = front colour); the lead covers the round cap
+         and the drawn tip running ahead of the plan angle on the tilted loop, and fades out as the loop closes */
+      const phA = aP < 1 ? aP + .039 * Math.abs(Math.sin(TAU * aP)) + .04 * clamp((1 - aP) / .05) : 0;
+      if (DIR) region(90 * bP, lock);
+      tube(90 * bP, phA); compose(c, now, 1, 90 * bP, phA);
       if (lock >= 1) { built = built || mk(); built.width = built.height = cw; const b = built.getContext('2d'); b.clearRect(0, 0, cw, cw); b.drawImage(cv, 0, 0); builtKey = cw + ''; }
     }
-    /* sheen: a soft bright band that runs round the loops (light flowing along the tube) */
-    if (lock >= 1 && !RM && c.createConicGradient) {
-      const g = c.createConicGradient(-Math.PI / 2 + (now / 24000) * TAU, o + 50 * u, o + 50 * u);
-      g.addColorStop(0, 'rgba(240,248,255,0)'); g.addColorStop(.06, 'rgba(240,248,255,.55)'); g.addColorStop(.12, 'rgba(240,248,255,0)'); g.addColorStop(1, 'rgba(240,248,255,0)');
-      clear(tb); tb.drawImage(M, 0, 0); tb.globalCompositeOperation = 'source-in'; tb.fillStyle = g; tb.fillRect(0, 0, cw, cw);
-      c.globalCompositeOperation = 'lighter'; c.drawImage(T, 0, 0); c.globalCompositeOperation = 'source-over';
+    /* sheen: a bright band with a soft tail that runs round each loop the way it goes (light flowing along the tube) */
+    if (lock >= 1 && !RM && DIR) {
+      const ph = now / SHEEN_T;
+      paint(gx, SHEEN, ph, 90, ph); gx.globalCompositeOperation = 'destination-in'; gx.drawImage(M, 0, 0);
+      c.globalCompositeOperation = 'lighter'; c.drawImage(G, 0, 0); c.globalCompositeOperation = 'source-over';
     }
-    /* the head of the first loop while it is being drawn: a bright point of light */
-    if (aP > 0 && aP < 1) {
-      const p = head(aP), x = o + p.x * u, y = o + p.y * u, r = px(26) * (1 - aP * .35);
-      const g = c.createRadialGradient(x, y, 0, x, y, r);
-      g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.12, 'rgba(214,236,255,.95)'); g.addColorStop(.4, 'rgba(69,163,230,.45)'); g.addColorStop(1, 'rgba(33,84,204,0)');
+    /* the heads: while the first loop is drawn its head is a bright point of light; it stays, smaller, at the front of the loop,
+       and loop B carries its own (the copy turns out with it) */
+    const spark = (p, r, a) => {
+      const x = o + p.x * u, y = o + p.y * u, g = c.createRadialGradient(x, y, 0, x, y, r);
+      g.addColorStop(0, `rgba(255,255,255,${a})`); g.addColorStop(.12, `rgba(214,236,255,${.95 * a})`); g.addColorStop(.4, `rgba(69,163,230,${.45 * a})`); g.addColorStop(1, 'rgba(33,84,204,0)');
       c.globalCompositeOperation = 'lighter'; c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2); c.globalCompositeOperation = 'source-over';
+    };
+    if (aP > 0) {
+      const rest = DIR ? .85 * breathe : 0;                           /* without DIR the head goes out once the loop is drawn, as before */
+      if (aP < 1) spark(head(aP * HEAD_Q), px(26) * (1 - aP * .35), 1 - (1 - rest) * aP ** 4);
+      else if (rest) spark(head(HEAD_Q), px(26) * .65, rest);
+      if (rest && s >= 1.55) spark(new DOMMatrix().translate(50, 50).rotate(90 * bP).translate(-50, -50).transformPoint(head(HEAD_Q)), px(26) * .65, rest * clamp(bP * 3));
     }
     /* the star: born in the middle as a flare, then a white star with a warm bloom */
     if (starP > 0) {
@@ -383,7 +441,7 @@ $('#prows').innerHTML = D.CAT_ORDER.map(c => { const n = D.works.filter(w => w.c
 
 /* selected work — every project as a row of cards that keeps looping (pauses on hover/focus) */
 const wTrack = $('#wtrack');
-const wImg = w => w.thumb ? `<div class="ph has" style="--x:${w.x};--y:${w.y}"><img src="assets/works/${w.thumb}?v=202612191700" alt="" width="688" height="480" loading="lazy" decoding="async">${w.mini ? '<span class="mini">Mini project</span>' : ''}</div>` : ph(w);
+const wImg = w => w.thumb ? `<div class="ph has" style="--x:${w.x};--y:${w.y}"><img src="assets/works/${w.thumb}?v=202612191730" alt="" width="688" height="480" loading="lazy" decoding="async">${w.mini ? '<span class="mini">Mini project</span>' : ''}</div>` : ph(w);
 const wCard = (w, dup) => `<a class="wc" href="#project-${w.id}"${dup ? ' aria-hidden="true" tabindex="-1"' : ''}>${wImg(w)}<div lang="ko"><h3>${w.name}</h3><p class="ln">${esc(w.line)}</p><p>${D.meta(w)}</p></div></a>`;
 let wReps = 0;
 function buildMarquee() {
@@ -529,7 +587,7 @@ function renderProject(id) {
   const facts = [['기간', w.timeline], ['팀', w.team], ['역할', w.role], ['도구', w.tools]].filter(f => f[1]);
   const did = w.did || [], links = w.links || [], secs = (w.cs || []).filter(c => c.title);
   const gl = w.glance ? [['문제', w.glance.problem], ['해결', w.glance.solution], ['결과', w.glance.outcome]].filter(g => g[1]) : [];
-  const V = '?v=202612191700';
+  const V = '?v=202612191730';
   /* 12.17: a .webm file is a muted looping clip — WebM (VP9) first, the .mp4 beside it for older Safari, the -poster.jpg until it plays.
      Clips play only while on screen (vidIO below) and never autoplay when reduced motion is on — then they show controls instead. */
   /* entry [file, caption, alt, width, height] — width/height give the clip its shape before it loads; .fr is the frame the 'duo' layout draws */
