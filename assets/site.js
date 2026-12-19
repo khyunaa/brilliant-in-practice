@@ -26,8 +26,8 @@ const DEG = Math.PI / 180, TAU = Math.PI * 2;
 /* the default symbol (12.15) — one source: the hero SVG's orbit and star paths (Figma Symbol Stage=Final, 100 box).
    Header / footer wordmark, About marks and the What I do star tiles all use it */
 const SYM_O = $('#slot .srv-o').getAttribute('d'), SYM_S = $('#slot .srv-s path').getAttribute('d');
-const SYM = `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="${SYM_O}" fill="currentColor"/><path d="${SYM_S}" fill="currentColor"/></svg>`;
-const STAR = `<svg viewBox="48.525 7.535 37.75 37.75" aria-hidden="true"><path d="${SYM_S}" fill="currentColor"/></svg>`;  /* Stage=Star: the star alone, long side 90% */
+const SYM = `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="${SYM_O}" fill="currentColor" fill-rule="evenodd"/><path d="${SYM_S}" fill="currentColor"/></svg>`;
+const STAR = `<svg viewBox="39.28 35.96 22.54 22.54" aria-hidden="true"><path d="${SYM_S}" fill="currentColor"/></svg>`;  /* Stage=Star: the star alone, long side 90% (58차: KEEP — the star sits in the middle) */
 $$('[data-sym]').forEach(el => { el.innerHTML = SYM; });
 
 /* ---------- shared bits ---------- */
@@ -215,52 +215,111 @@ function carousel({ rail, feat, ctrl, items, tile, render, auto = 0, start = 0, 
 }
 
 /* ================= HOME ================= */
-/* hero intro — one start for everything. A flash at the centre of the symbol's orbit; the gradient ring (halftone.js) and the
-   star field (stars.js) burst outward from that same point, and the star flies out of it, draws the orbit as it goes and slows
-   into its place in one continuous deceleration. While it is fast the star turns to its direction of travel and stretches along it
-   (volume kept); as it slows it settles back to its own shape and angle. No twinkle at the end.
+/* hero — one start for everything (12차), now with the KEEP symbol as a key visual (58차).
+   A flash at the centre of the symbol; the gradient ring (halftone.js) and the star field (stars.js) burst outward from that same
+   point while the symbol builds itself — the KEEP base motion v3: construction lines → the first loop is drawn from the star's
+   place → the star is born in the middle → the second loop turns out of the first by 90° → the crossings open and the loops lock.
    Shared clock: window.HERO_INTRO.t0 (ms, performance.now) and the origin ox / oy (fractions of the hero box). */
 const hero = $('#hero'), slot = $('#slot'), burst = $('.burst', hero);
-const srvSvg = $('svg', slot), srvM = $('.srv-m', slot), srvO = $('.srv-o', slot), srvS = $('.srv-s', slot);
-const bez = (x1, y1, x2, y2) => t => { /* cubic-bezier easing, like CSS */
-  if (t <= 0 || t >= 1) return clamp(t);
-  let u = t;
-  for (let i = 0; i < 8; i++) { const x = 3 * x1 * u * (1 - u) ** 2 + 3 * x2 * u * u * (1 - u) + u ** 3 - t, d = 3 * x1 * (1 - u) ** 2 + 6 * (x2 - x1) * u * (1 - u) + 3 * (1 - x2) * u * u; if (Math.abs(x) < 1e-5 || !d) break; u = clamp(u - x / d); }
-  return 3 * y1 * u * (1 - u) ** 2 + 3 * y2 * u * u * (1 - u) + u ** 3;
-};
-const FLY = bez(.22, .61, .36, 1);                 /* launched at full speed by the burst, then slows all the way into place */
 const SLOW = 1.3;                                   /* 12.15 아침: whole intro ×1.3 slower (symbol, ring, stars, flash, haze, text all scaled together) */
-const SRV = { dur: 2.4 * SLOW, pivot: [68.903, 25.114], origin: [50, 57.85], head: -60 }; /* symbol units (viewBox 100): star frame centre at rest, orbit centre, flight axis */
+const SRV = { dur: 3.0 * SLOW, origin: [50, 50] };  /* symbol units (viewBox 100): the loops' centre O */
 const INTRO = window.HERO_INTRO = { t0: 0, ox: .5, oy: .47, pending: !RM, slow: SLOW };
-/* the star's route: out of the orbit centre → around to the start of the orbit → along the orbit's centre line → into its place */
-const srvRoute = (() => {
-  const NS = 'http://www.w3.org/2000/svg', d = srvM.getAttribute('d'), n = d.match(/-?\d+(?:\.\d+)?/g).map(Number);
-  const st = [n[0], n[1]], c1 = [n[2], n[3]], en = [n.at(-2), n.at(-1)], c9 = [n.at(-4), n.at(-3)];
-  const unit = (a, b) => { const x = b[0] - a[0], y = b[1] - a[1], l = Math.hypot(x, y) || 1; return [x / l, y / l]; };
-  const t0 = unit(st, c1), t9 = unit(c9, en), [ox, oy] = SRV.origin, [px, py] = SRV.pivot;
-  const head = `M${ox} ${oy}Q${(st[0] - t0[0] * 20).toFixed(3)} ${(st[1] - t0[1] * 20).toFixed(3)} ${st[0]} ${st[1]}`;
-  const mk = dd => { const e = document.createElementNS(NS, 'path'); e.setAttribute('d', dd); e.setAttribute('fill', 'none'); e.style.visibility = 'hidden'; srvSvg.appendChild(e); return e; };
-  const hp = mk(head), L0 = hp.getTotalLength(); hp.remove();
-  const path = mk(head + d.replace(/^M\s*-?[\d.]+\s+-?[\d.]+/, '') + `Q${(en[0] + t9[0] * 5).toFixed(3)} ${(en[1] + t9[1] * 5).toFixed(3)} ${px} ${py}`);
-  return { path, L0, Lm: srvM.getTotalLength(), L: path.getTotalLength() };
+/* The key visual (58차) — richer than the flat logo (reference: Plus X × Channel A: the symbol as a dimensional object, colour
+   flowing along the stroke, grain, construction lines), in the site's own gradient. Back to front: construction lines · depth
+   (the shape pushed back down-left, against the star's −60° flight; leans with the pointer) · a soft warm glow · the face (a conic
+   gradient round O that turns once in 30 s, grain, a light rim top-left and shade bottom-right) · the star (white, cream glow,
+   a shadow that lifts it off the loops). The SVG in the slot stays the source of the site's flat logo (SYM) and the fallback. */
+const KV = (() => {
+  const cv = $('.keyv', slot), c = cv && cv.getContext('2d');
+  if (!c || typeof Path2D === 'undefined' || typeof DOMMatrix === 'undefined') return null;
+  slot.classList.add('kv');
+  const TILT = new DOMMatrix([0.9, 0, -0.45, 0.779423, 0, 0]);       /* plan → symbol: the 60° rhombus ×0.9 */
+  const plan = (d, rot = 0) => { const p = new Path2D(); p.addPath(new Path2D(d), new DOMMatrix().translate(50, 50).rotate(rot).multiply(TILT)); return p; };
+  const LOOP = 'M42 0A42 42 0 1 0 -42 0A42 42 0 1 0 42 0ZM35 -5A35 35 0 1 1 -35 -5A35 35 0 1 1 35 -5Z';  /* outer 7s − inner 35/6 s moved 5/6 s toward the star */
+  const CEN = 'M0 -41A38.5 38.5 0 1 1 0 36A38.5 38.5 0 1 1 0 -41';   /* the loop's centre line, from its thinnest point (the star's old place) */
+  const P_WOVEN = new Path2D(SYM_O), P_STAR = new Path2D(SYM_S), LOOP_A = plan(LOOP), CEN_A = plan(CEN), CEN_LEN = 216;
+  const STAR_C = [50.55, 47.23];
+  const LINES = new Path2D();
+  LINES.addPath(plan('M42 0A42 42 0 1 0 -42 0A42 42 0 1 0 42 0'));
+  LINES.addPath(plan('M35 -5A35 35 0 1 1 -35 -5A35 35 0 1 1 35 -5'));
+  LINES.addPath(plan('M35 -5A35 35 0 1 1 -35 -5A35 35 0 1 1 35 -5', 90));
+  for (const a of [75, 165]) { const x = Math.cos(a * DEG) * 60, y = Math.sin(a * DEG) * 60; LINES.moveTo(50 - x, 50 - y); LINES.lineTo(50 + x, 50 + y); }
+  LINES.moveTo(51 + 21.89, 47.23); LINES.arc(51, 47.23, 21.89, 0, TAU);
+  /* one accent only (58차, 사용자: 심볼에 색상 너무 많이 넣지 말 것 · 채널A의 색은 따라하지 말 것): white → cream → the site's orange and back —
+     the ring's outer rim colour, so the symbol answers the ring instead of adding hues; the side is the same orange in shadow */
+  const STOPS = [[0, '#FFFFFF'], [.2, '#F7E6D6'], [.45, '#F2A07E'], [.62, '#ED5C33'], [.82, '#F7D2BD'], [1, '#FFFFFF']];
+  const mk = () => document.createElement('canvas');
+  const M = mk(), F = mk(), S = mk(), Hc = mk(), m = M.getContext('2d'), f = F.getContext('2d'), sd = S.getContext('2d'), h = Hc.getContext('2d');
+  let W = 0, dpr = 1, u = 1, o = 0, cw = 0, grain = null, px = 0, py = 0, tx = 0, ty = 0;
+  const E3 = t => 1 - (1 - t) ** 3, EIO = t => t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
+  function size() {
+    W = slot.clientWidth; if (!W) return false;
+    dpr = Math.min(devicePixelRatio || 1, 2); cw = Math.round(W * 1.6 * dpr); u = W / 100 * dpr; o = W * .3 * dpr;
+    for (const k of [cv, M, F, S, Hc]) { k.width = k.height = cw; }
+    const N = mk(); N.width = N.height = 120; const nc = N.getContext('2d'), id = nc.createImageData(120, 120);
+    let seed = 20261219; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    for (let i = 0; i < id.data.length; i += 4) { const w = rnd() < .5 ? 255 : 0; id.data[i] = id.data[i + 1] = id.data[i + 2] = w; id.data[i + 3] = rnd() * 150; }
+    nc.putImageData(id, 0, 0); grain = f.createPattern(N, 'repeat');
+    return true;
+  }
+  function paint(ctx, ang) {
+    let g;
+    if (ctx.createConicGradient) g = ctx.createConicGradient(ang, 50, 50);
+    else g = ctx.createLinearGradient(50 - Math.cos(ang) * 45, 50 - Math.sin(ang) * 45, 50 + Math.cos(ang) * 45, 50 + Math.sin(ang) * 45);
+    for (const [p, col] of STOPS) g.addColorStop(p, col);
+    return g;
+  }
+  const clear = k => { k.setTransform(1, 0, 0, 1, 0, 0); k.globalAlpha = 1; k.globalCompositeOperation = 'source-over'; k.clearRect(0, 0, cw, cw); };
+  /* s: seconds of the base motion (intro time ÷ SLOW); Infinity = built */
+  function draw(s, now) {
+    if (!cw && !size()) return;
+    const e = (a, b) => clamp((s - a) / (b - a));
+    const lineP = E3(e(0, .9)), aP = E3(e(0, 1.1)), starP = e(.95, 1.6), bP = EIO(e(1.55, 2.6)), lock = EIO(e(2.5, 2.95)), dP = EIO(e(1.2, 2.9));
+    px += (tx - px) * .08; py += (ty - py) * .08;
+    const ang = -Math.PI / 2 + ((RM ? 0 : now) / 30000) * TAU;
+    /* 1 — mask: the loops as they are now */
+    clear(m); m.setTransform(u, 0, 0, u, o, o); m.fillStyle = m.strokeStyle = '#fff';
+    if (lock > 0) m.fill(P_WOVEN, 'evenodd');
+    if (lock < 1) {
+      m.globalAlpha = 1 - lock;
+      if (aP >= 1) m.fill(LOOP_A, 'evenodd');
+      else if (aP > 0) { m.save(); m.clip(LOOP_A, 'evenodd'); m.lineWidth = 16; m.setLineDash([aP * CEN_LEN, CEN_LEN + 4]); m.stroke(CEN_A); m.restore(); }
+      if (s >= 1.55) m.fill(plan(LOOP, 90 * bP), 'evenodd');
+      m.globalAlpha = 1;
+    }
+    /* 2 — face: conic gradient · grain · rim light top-left · shade bottom-right */
+    const b = Math.max(1, W / 150 * dpr);
+    clear(f); f.drawImage(M, 0, 0); f.globalCompositeOperation = 'source-in'; f.setTransform(u, 0, 0, u, o, o); f.fillStyle = paint(f, ang); f.fillRect(-40, -40, 180, 180);
+    f.setTransform(1, 0, 0, 1, 0, 0); f.globalCompositeOperation = 'source-atop'; f.globalAlpha = .3; f.fillStyle = grain; f.fillRect(0, 0, cw, cw);
+    clear(h); h.drawImage(M, 0, 0); h.globalCompositeOperation = 'destination-out'; h.drawImage(M, b, b);
+    f.globalAlpha = .55; f.drawImage(Hc, 0, 0);
+    clear(h); h.drawImage(M, 0, 0); h.globalCompositeOperation = 'destination-out'; h.drawImage(M, -b, -b); h.globalCompositeOperation = 'source-in'; h.fillStyle = '#000'; h.fillRect(0, 0, cw, cw);
+    f.globalAlpha = .4; f.drawImage(Hc, 0, 0); f.globalAlpha = 1; f.globalCompositeOperation = 'source-over';
+    /* 3 — depth side: the mask in navy */
+    clear(sd); sd.drawImage(M, 0, 0); sd.globalCompositeOperation = 'source-in'; sd.fillStyle = '#4A160C'; sd.fillRect(0, 0, cw, cw);
+    /* compose */
+    clear(c);
+    c.setTransform(u, 0, 0, u, o, o); c.globalAlpha = .16; c.strokeStyle = '#fff'; c.lineWidth = dpr / u; c.setLineDash([lineP * 420, 420]); c.stroke(LINES); c.setLineDash([]);
+    c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1;
+    let dx = -.5 - .32 * px, dy = .866 - .26 * py; const dl = Math.hypot(dx, dy); dx /= dl; dy /= dl;
+    const D = 7 * dP * u, N = 10;
+    if (D > .5) for (let k = N; k >= 1; k--) { c.globalAlpha = 1 - .62 * k / N; c.drawImage(S, dx * D * k / N, dy * D * k / N); }
+    c.globalAlpha = 1;
+    c.save(); c.shadowColor = 'rgba(237,92,51,.34)'; c.shadowBlur = 26 * W / 184 * dpr; c.drawImage(F, 0, 0); c.restore();
+    if (starP > 0) {
+      const k = E3(starP), flash = clamp(1 - (s - .95) / .7);
+      c.setTransform(u, 0, 0, u, o, o); c.translate(STAR_C[0], STAR_C[1]); c.scale(k, k); c.translate(-STAR_C[0], -STAR_C[1]);
+      c.fillStyle = '#fff';
+      c.save(); c.shadowColor = 'rgba(0,0,0,.6)'; c.shadowBlur = 5 * dpr; c.shadowOffsetX = dx * 7 * u * .55; c.shadowOffsetY = dy * 7 * u * .55; c.fill(P_STAR); c.restore();
+      c.save(); c.shadowColor = 'rgba(247,230,214,.95)'; c.shadowBlur = (14 + 34 * flash) * W / 184 * dpr; c.fill(P_STAR); c.restore();
+    }
+  }
+  hero.addEventListener('pointermove', e => { const r = hero.getBoundingClientRect(); tx = (e.clientX - r.left) / r.width * 2 - 1; ty = (e.clientY - r.top) / r.height * 2 - 1; });
+  hero.addEventListener('pointerleave', () => { tx = 0; ty = 0; });
+  new ResizeObserver(() => { cw = 0; if (size()) draw(RM ? Infinity : INTRO.pending ? -1 : Math.max(0, (performance.now() - INTRO.t0) / 1000 / SLOW), performance.now()); }).observe(slot);
+  return { draw };
 })();
-const vMax = FLY(.002) / .002;
-const angDiff = (a, b) => ((a - b + 540) % 360) - 180;
-function srvPose(T) {
-  const u = clamp(T / SRV.dur), e = FLY(u), s = e * srvRoute.L;
-  srvM.setAttribute('stroke-dasharray', `${clamp((s - srvRoute.L0) / srvRoute.Lm).toFixed(4)} 2`);
-  srvM.style.opacity = s > srvRoute.L0 ? 1 : 0;
-  const P = srvRoute.path, q = P.getPointAtLength(s), qa = P.getPointAtLength(Math.max(0, s - .5)), qb = P.getPointAtLength(Math.min(srvRoute.L, s + .5));
-  const vel = Math.atan2(qb.y - qa.y, qb.x - qa.x) * 180 / Math.PI;
-  const v = clamp((FLY(Math.min(1, u + .004)) - FLY(Math.max(0, u - .004))) / (Math.min(1, u + .004) - Math.max(0, u - .004)) / vMax); /* speed 0…1 */
-  const w = v * v * (3 - 2 * v);                                                     /* how much it turns to its direction of travel */
-  const ang = SRV.head + angDiff(vel, SRV.head) * Math.min(1, w * 1.6);
-  const st = 1 + .5 * w, k = .32 + .68 * Math.min(1, e * 1.5);                      /* stretch along the travel (volume kept), size grows from the flash */
-  const [px, py] = SRV.pivot;
-  srvS.setAttribute('transform', `translate(${q.x.toFixed(3)} ${q.y.toFixed(3)}) rotate(${ang.toFixed(2)}) scale(${(k * st).toFixed(4)} ${(k / st).toFixed(4)}) rotate(${-SRV.head}) translate(${-px} ${-py})`);
-  srvS.style.opacity = clamp(T / (.12 * SLOW)).toFixed(3);
-  if (u >= 1) { srvS.setAttribute('transform', ''); srvO.removeAttribute('mask'); } /* settled: crisp, no mask */
-}
+function srvPose(T) { if (KV) KV.draw(INTRO.pending ? -1 : T / SLOW, performance.now()); }   /* T: seconds since the intro started */
 function srvOrigin() {
   const h = hero.getBoundingClientRect(), r = slot.getBoundingClientRect();
   if (!h.width) return;
@@ -268,29 +327,31 @@ function srvOrigin() {
   INTRO.oy = (r.top - h.top + r.height * SRV.origin[1] / 100) / h.height;
   hero.style.setProperty('--ox', (INTRO.ox * 100).toFixed(2) + '%'); hero.style.setProperty('--oy', (INTRO.oy * 100).toFixed(2) + '%');
 }
-let srvRaf = 0, srvPlayed = false, heroVis = true;
+let srvRaf = 0, srvPlayed = false, heroVis = true, kvFrame = 0;
 function srvLoop(now) {
-  const T = (now - INTRO.t0) / 1000;
-  srvPose(Math.max(0, T));
-  srvRaf = T < SRV.dur ? requestAnimationFrame(srvLoop) : 0;
+  srvRaf = 0;
+  if (!heroVis || current !== 'home' || document.hidden) return;   /* resumes from heroStart / visibilitychange */
+  const T = Math.max(0, (now - INTRO.t0) / 1000);
+  if (T < SRV.dur || (kvFrame++ & 1) === 0) srvPose(T);          /* built: the slow colour turn and the lean are drawn at ~30 fps */
+  if (!RM) srvRaf = requestAnimationFrame(srvLoop);
 }
+function srvKick() { if (!srvRaf && !RM) srvRaf = requestAnimationFrame(srvLoop); }
 function srvPlay(delay = .25) {
   srvPlayed = true; srvOrigin();
-  if (RM) { INTRO.pending = false; INTRO.t0 = -1e9; srvPose(SRV.dur); return; }
-  srvO.setAttribute('mask', 'url(#srvM)'); srvPose(0);
+  if (RM) { INTRO.pending = false; INTRO.t0 = -1e9; srvPose(1e6); return; }
   INTRO.t0 = performance.now() + delay * 1000; INTRO.pending = false;
   burst.classList.remove('go'); hero.classList.remove('intro-go'); void burst.offsetWidth;
   burst.style.animationDelay = delay + 's'; hero.style.setProperty('--intro-delay', delay + 's');
   burst.classList.add('go'); hero.classList.replace('intro-wait', 'intro-go') || hero.classList.add('intro-go');
   if (window.HTF) HTF.kick();
-  if (!srvRaf) srvRaf = requestAnimationFrame(srvLoop);
+  srvKick();
 }
-srvPose(0);
 if (!RM) hero.classList.add('intro-wait');
 function heroSize() { srvOrigin(); }
-function heroStart() { if (!srvPlayed && heroVis) srvPlay(); }
+function heroStart() { if (!srvPlayed && heroVis) srvPlay(); else srvKick(); }
 new IntersectionObserver(es => { heroVis = es[0].isIntersecting; if (heroVis && current === 'home') heroStart(); }).observe(hero);
 new ResizeObserver(srvOrigin).observe(hero);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && current === 'home') srvKick(); });
 slot.addEventListener('click', () => srvPlay(0));
 hero.addEventListener('pointermove', e => {
   const r = hero.getBoundingClientRect();
@@ -305,7 +366,7 @@ $('#prows').innerHTML = D.CAT_ORDER.map(c => { const n = D.works.filter(w => w.c
 
 /* selected work — every project as a row of cards that keeps looping (pauses on hover/focus) */
 const wTrack = $('#wtrack');
-const wImg = w => w.thumb ? `<div class="ph has" style="--x:${w.x};--y:${w.y}"><img src="assets/works/${w.thumb}?v=202612190045" alt="" width="688" height="480" loading="lazy" decoding="async">${w.mini ? '<span class="mini">Mini project</span>' : ''}</div>` : ph(w);
+const wImg = w => w.thumb ? `<div class="ph has" style="--x:${w.x};--y:${w.y}"><img src="assets/works/${w.thumb}?v=202612191600" alt="" width="688" height="480" loading="lazy" decoding="async">${w.mini ? '<span class="mini">Mini project</span>' : ''}</div>` : ph(w);
 const wCard = (w, dup) => `<a class="wc" href="#project-${w.id}"${dup ? ' aria-hidden="true" tabindex="-1"' : ''}>${wImg(w)}<div lang="ko"><h3>${w.name}</h3><p class="ln">${esc(w.line)}</p><p>${D.meta(w)}</p></div></a>`;
 let wReps = 0;
 function buildMarquee() {
@@ -451,7 +512,7 @@ function renderProject(id) {
   const facts = [['기간', w.timeline], ['팀', w.team], ['역할', w.role], ['도구', w.tools]].filter(f => f[1]);
   const did = w.did || [], links = w.links || [], secs = (w.cs || []).filter(c => c.title);
   const gl = w.glance ? [['문제', w.glance.problem], ['해결', w.glance.solution], ['결과', w.glance.outcome]].filter(g => g[1]) : [];
-  const V = '?v=202612190045';
+  const V = '?v=202612191600';
   /* 12.17: a .webm file is a muted looping clip — WebM (VP9) first, the .mp4 beside it for older Safari, the -poster.jpg until it plays.
      Clips play only while on screen (vidIO below) and never autoplay when reduced motion is on — then they show controls instead. */
   /* entry [file, caption, alt, width, height] — width/height give the clip its shape before it loads; .fr is the frame the 'duo' layout draws */

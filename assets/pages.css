@@ -11,7 +11,9 @@
 .hin{translate:0 calc(var(--sp) * -90px);opacity:calc(1 - var(--sp) * 1.5)}
 .cue{opacity:calc(1 - var(--sp) * 5)}
 .hin{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:22px;text-align:center;padding-inline:var(--gut)}
-.slot{width:clamp(112px,11.1vw,160px);aspect-ratio:1;padding:0;border:0;background:none;color:#fff;border-radius:50%;cursor:pointer}
+.slot{position:relative;width:clamp(140px,12.8vw,184px);aspect-ratio:1;padding:0;border:0;background:none;color:#fff;border-radius:50%;cursor:pointer}
+.slot .keyv{position:absolute;left:-30%;top:-30%;width:160%;height:160%;pointer-events:none}  /* 58차: the KEEP key visual (site.js KV); the SVG stays as the source of the flat logo and the fallback */
+.slot.kv .serve{visibility:hidden}
 .slot svg{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 10px rgb(255 255 255 / .28))}
 .slot:focus-visible{outline:1px solid rgb(255 255 255 / .6);outline-offset:6px}
 /* intro flash: the shared starting point of the symbol, the gradient ring and the star field (site.js sets --ox / --oy) */

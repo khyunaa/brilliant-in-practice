@@ -24,8 +24,8 @@
   const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const STAR = new Path2D(path.getAttribute('d'));
-  const CX = 68.903, CY = 25.114;          /* star centre S in the 100 box */
-  const H = 22, K = H / 33.98;             /* star is 33.98 units tall → 22px */
+  const CX = 50.55, CY = 47.23;            /* star centre in the 100 box (58차: KEEP — the star sits in the middle) */
+  const H = 22, K = H / 20.29;             /* the KEEP star is 20.29 units tall → 22px */
   const FLIGHT = -Math.PI / 3;             /* the star's resting flight direction (−60°, up-right) */
   const TAIL = {
     links: 22,        /* points in the chain */
