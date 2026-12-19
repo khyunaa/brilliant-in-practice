@@ -225,11 +225,11 @@ const SLOW = 1.3;                                   /* 12.15 아침: whole intro
 const SRV = { dur: 3.0 * SLOW, origin: [50, 50] };  /* symbol units (viewBox 100): the loops' centre O */
 const INTRO = window.HERO_INTRO = { t0: 0, ox: .5, oy: .47, pending: !RM, slow: SLOW };
 /* The key visual (58차) — the KEEP symbol drawn as light (reference: Plus X × Channel A, the Core Value cards: shapes made of
-   light — a white-hot core, a coloured rim and a wide soft bloom on a dark sky, light heads with streaks). One colour only:
-   warm white → the site's orange (the ring's outer rim), not Channel A's blue. Back to front: wide orange bloom · near bloom ·
-   the tube (orange rim, white core where the band is thick — a blurred copy of the shape, so thin parts glow less) · a slow
-   sheen that runs round the loops once in 24 s · the star (white, cream + orange flare). While the first loop is drawn, its head
-   is a bright light point. The SVG in the slot stays the source of the site's flat logo (SYM) and the fallback. */
+   light — a white-hot core, a coloured rim and a wide soft bloom on a dark sky, light heads with streaks). Blue family only
+   (58차-3, 사용자: "푸른 계열로"): cool white → the hero's sky #45A3E6 → royal #2154CC. Back to front: wide royal bloom · sky bloom ·
+   the tube (sky rim, white core where the band is thick — a blurred copy of the shape, so thin parts glow less) · a slow sheen
+   that runs round the loops once in 24 s · the star (white, ice-blue flare). While the first loop is drawn, its head is a bright
+   light point. The intro starts 2.6× big and shrinks into place. The SVG in the slot stays the source of the site's flat logo (SYM) and the fallback. */
 const KV = (() => {
   const cv = $('.keyv', slot), c = cv && cv.getContext('2d');
   if (!c || typeof Path2D === 'undefined' || typeof DOMMatrix === 'undefined') return null;
@@ -243,11 +243,13 @@ const KV = (() => {
   const head = a => { const t = -Math.PI / 2 + a * TAU; return TO_SYM.transformPoint({ x: 38.5 * Math.cos(t), y: -2.5 + 38.5 * Math.sin(t) }); };
   const mk = () => document.createElement('canvas');
   const M = mk(), T = mk(), m = M.getContext('2d'), tb = T.getContext('2d');
-  let W = 0, dpr = 1, u = 1, o = 0, cw = 0, built = null, builtKey = '';
+  let W = 0, dpr = 1, u = 1, o = 0, cw = 0, built = null, builtKey = '', res = 0;
+  /* the intro draws 2.6× bigger (CSS scale on the canvas), so it renders at a higher resolution until it has shrunk into place */
+  const LO = Math.min(devicePixelRatio || 1, 2), HI = Math.min(3, Math.max(2, devicePixelRatio || 1) * 1.5), BIG = 2.6, SHRINK = 3.3;
   const E3 = t => 1 - (1 - t) ** 3, EIO = t => t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
   function size() {
     W = slot.clientWidth; if (!W) return false;
-    dpr = Math.min(devicePixelRatio || 1, 2); cw = Math.round(W * 1.6 * dpr); u = W / 100 * dpr; o = W * .3 * dpr;
+    dpr = res || LO; cw = Math.round(W * 1.6 * dpr); u = W / 100 * dpr; o = W * .3 * dpr;
     for (const k of [cv, M, T]) { k.width = k.height = cw; }
     built = null; return true;
   }
@@ -261,25 +263,30 @@ const KV = (() => {
   const px = v => v * W / 184 * dpr;                                 /* sizes are tuned at 184px */
   /* the tube from the mask M: orange rim, warm white core where the band is wide (blurred copy, clipped to the shape) */
   function tube() {
-    clear(tb); tb.drawImage(M, 0, 0); tb.globalCompositeOperation = 'source-in'; tb.fillStyle = '#F06A3C'; tb.fillRect(0, 0, cw, cw);
+    clear(tb); tb.drawImage(M, 0, 0); tb.globalCompositeOperation = 'source-in'; tb.fillStyle = '#3F8FE0'; tb.fillRect(0, 0, cw, cw);
     tb.globalCompositeOperation = 'source-atop';
-    glow(tb, M, 'rgba(255,190,150,1)', px(2.2));
-    glow(tb, M, 'rgba(255,244,234,1)', px(3.6));
-    glow(tb, M, 'rgba(255,250,244,1)', px(5.2), .9);
+    glow(tb, M, 'rgba(170,215,255,1)', px(2.2));
+    glow(tb, M, 'rgba(236,246,255,1)', px(3.6));
+    glow(tb, M, 'rgba(248,252,255,1)', px(5.2), .9);
     tb.globalCompositeOperation = 'source-over';
   }
   function compose(ctx, now, flash) {
     ctx.globalCompositeOperation = 'lighter';
-    glow(ctx, M, `rgba(237,92,51,${.7 * flash})`, px(44));
-    glow(ctx, M, `rgba(242,110,64,${.9 * flash})`, px(15));
-    glow(ctx, M, 'rgba(255,170,130,.7)', px(4));
+    glow(ctx, M, `rgba(33,84,204,${.8 * flash})`, px(44));
+    glow(ctx, M, `rgba(69,163,230,${.9 * flash})`, px(15));
+    glow(ctx, M, 'rgba(150,205,255,.7)', px(4));
     ctx.globalCompositeOperation = 'source-over';
     ctx.drawImage(T, 0, 0);
   }
   /* s: seconds of the base motion (intro time ÷ SLOW); Infinity = built */
   function draw(s, now) {
+    const intro = !RM && s >= 0 && s < SHRINK + .1, want = intro ? HI : LO;
+    if (want !== res) { res = want; cw = 0; }
     if (!cw && !size()) return;
     const e = (a, b) => clamp((s - a) / (b - a));
+    /* size: starts BIG and shrinks slowly into place — fast at first, gently at the end (ease-out), done as the loops lock */
+    const k = s < 0 ? BIG : 1 + (BIG - 1) * (1 - E3(e(0, SHRINK)));
+    cv.style.transform = k > 1.0005 ? `scale(${k.toFixed(4)})` : '';
     const aP = E3(e(0, 1.1)), starP = e(.95, 1.6), bP = EIO(e(1.55, 2.6)), lock = EIO(e(2.5, 2.95));
     const breathe = RM ? 1 : .9 + .1 * Math.sin(now / 1000 * TAU / 6);
     clear(c);
@@ -301,7 +308,7 @@ const KV = (() => {
     /* sheen: a soft bright band that runs round the loops (light flowing along the tube) */
     if (lock >= 1 && !RM && c.createConicGradient) {
       const g = c.createConicGradient(-Math.PI / 2 + (now / 24000) * TAU, o + 50 * u, o + 50 * u);
-      g.addColorStop(0, 'rgba(255,248,240,0)'); g.addColorStop(.06, 'rgba(255,248,240,.55)'); g.addColorStop(.12, 'rgba(255,248,240,0)'); g.addColorStop(1, 'rgba(255,248,240,0)');
+      g.addColorStop(0, 'rgba(240,248,255,0)'); g.addColorStop(.06, 'rgba(240,248,255,.55)'); g.addColorStop(.12, 'rgba(240,248,255,0)'); g.addColorStop(1, 'rgba(240,248,255,0)');
       clear(tb); tb.drawImage(M, 0, 0); tb.globalCompositeOperation = 'source-in'; tb.fillStyle = g; tb.fillRect(0, 0, cw, cw);
       c.globalCompositeOperation = 'lighter'; c.drawImage(T, 0, 0); c.globalCompositeOperation = 'source-over';
     }
@@ -309,7 +316,7 @@ const KV = (() => {
     if (aP > 0 && aP < 1) {
       const p = head(aP), x = o + p.x * u, y = o + p.y * u, r = px(26) * (1 - aP * .35);
       const g = c.createRadialGradient(x, y, 0, x, y, r);
-      g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.12, 'rgba(255,236,220,.95)'); g.addColorStop(.4, 'rgba(240,106,60,.45)'); g.addColorStop(1, 'rgba(237,92,51,0)');
+      g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.12, 'rgba(214,236,255,.95)'); g.addColorStop(.4, 'rgba(69,163,230,.45)'); g.addColorStop(1, 'rgba(33,84,204,0)');
       c.globalCompositeOperation = 'lighter'; c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2); c.globalCompositeOperation = 'source-over';
     }
     /* the star: born in the middle as a flare, then a white star with a warm bloom */
@@ -317,11 +324,11 @@ const KV = (() => {
       const k = E3(starP), flash = clamp(1 - (s - .95) / .7);
       const sx = o + STAR_C[0] * u, sy = o + STAR_C[1] * u, R = px(30 + 70 * flash);
       const g = c.createRadialGradient(sx, sy, 0, sx, sy, R);
-      g.addColorStop(0, `rgba(255,250,244,${.55 + .45 * flash})`); g.addColorStop(.25, `rgba(255,190,150,${.25 + .35 * flash})`); g.addColorStop(1, 'rgba(237,92,51,0)');
+      g.addColorStop(0, `rgba(244,250,255,${.55 + .45 * flash})`); g.addColorStop(.25, `rgba(150,205,255,${.25 + .35 * flash})`); g.addColorStop(1, 'rgba(33,84,204,0)');
       c.globalCompositeOperation = 'lighter'; c.fillStyle = g; c.fillRect(sx - R, sy - R, R * 2, R * 2); c.globalCompositeOperation = 'source-over';
       c.setTransform(u, 0, 0, u, o, o); c.translate(STAR_C[0], STAR_C[1]); c.scale(k, k); c.translate(-STAR_C[0], -STAR_C[1]);
       c.fillStyle = '#fff';
-      c.save(); c.shadowColor = 'rgba(255,214,186,1)'; c.shadowBlur = px(10 + 18 * flash); c.fill(P_STAR); c.restore();
+      c.save(); c.shadowColor = 'rgba(200,228,255,1)'; c.shadowBlur = px(10 + 18 * flash); c.fill(P_STAR); c.restore();
       c.fill(P_STAR);
       c.setTransform(1, 0, 0, 1, 0, 0);
     }
@@ -376,7 +383,7 @@ $('#prows').innerHTML = D.CAT_ORDER.map(c => { const n = D.works.filter(w => w.c
 
 /* selected work — every project as a row of cards that keeps looping (pauses on hover/focus) */
 const wTrack = $('#wtrack');
-const wImg = w => w.thumb ? `<div class="ph has" style="--x:${w.x};--y:${w.y}"><img src="assets/works/${w.thumb}?v=202612191630" alt="" width="688" height="480" loading="lazy" decoding="async">${w.mini ? '<span class="mini">Mini project</span>' : ''}</div>` : ph(w);
+const wImg = w => w.thumb ? `<div class="ph has" style="--x:${w.x};--y:${w.y}"><img src="assets/works/${w.thumb}?v=202612191700" alt="" width="688" height="480" loading="lazy" decoding="async">${w.mini ? '<span class="mini">Mini project</span>' : ''}</div>` : ph(w);
 const wCard = (w, dup) => `<a class="wc" href="#project-${w.id}"${dup ? ' aria-hidden="true" tabindex="-1"' : ''}>${wImg(w)}<div lang="ko"><h3>${w.name}</h3><p class="ln">${esc(w.line)}</p><p>${D.meta(w)}</p></div></a>`;
 let wReps = 0;
 function buildMarquee() {
@@ -522,7 +529,7 @@ function renderProject(id) {
   const facts = [['기간', w.timeline], ['팀', w.team], ['역할', w.role], ['도구', w.tools]].filter(f => f[1]);
   const did = w.did || [], links = w.links || [], secs = (w.cs || []).filter(c => c.title);
   const gl = w.glance ? [['문제', w.glance.problem], ['해결', w.glance.solution], ['결과', w.glance.outcome]].filter(g => g[1]) : [];
-  const V = '?v=202612191630';
+  const V = '?v=202612191700';
   /* 12.17: a .webm file is a muted looping clip — WebM (VP9) first, the .mp4 beside it for older Safari, the -poster.jpg until it plays.
      Clips play only while on screen (vidIO below) and never autoplay when reduced motion is on — then they show controls instead. */
   /* entry [file, caption, alt, width, height] — width/height give the clip its shape before it loads; .fr is the frame the 'duo' layout draws */
