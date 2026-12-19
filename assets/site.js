@@ -224,11 +224,12 @@ const hero = $('#hero'), slot = $('#slot'), burst = $('.burst', hero);
 const SLOW = 1.3;                                   /* 12.15 아침: whole intro ×1.3 slower (symbol, ring, stars, flash, haze, text all scaled together) */
 const SRV = { dur: 3.0 * SLOW, origin: [50, 50] };  /* symbol units (viewBox 100): the loops' centre O */
 const INTRO = window.HERO_INTRO = { t0: 0, ox: .5, oy: .47, pending: !RM, slow: SLOW };
-/* The key visual (58차) — richer than the flat logo (reference: Plus X × Channel A: the symbol as a dimensional object, colour
-   flowing along the stroke, grain, construction lines), in the site's own gradient. Back to front: construction lines · depth
-   (the shape pushed back down-left, against the star's −60° flight; leans with the pointer) · a soft warm glow · the face (a conic
-   gradient round O that turns once in 30 s, grain, a light rim top-left and shade bottom-right) · the star (white, cream glow,
-   a shadow that lifts it off the loops). The SVG in the slot stays the source of the site's flat logo (SYM) and the fallback. */
+/* The key visual (58차) — the KEEP symbol drawn as light (reference: Plus X × Channel A, the Core Value cards: shapes made of
+   light — a white-hot core, a coloured rim and a wide soft bloom on a dark sky, light heads with streaks). One colour only:
+   warm white → the site's orange (the ring's outer rim), not Channel A's blue. Back to front: wide orange bloom · near bloom ·
+   the tube (orange rim, white core where the band is thick — a blurred copy of the shape, so thin parts glow less) · a slow
+   sheen that runs round the loops once in 24 s · the star (white, cream + orange flare). While the first loop is drawn, its head
+   is a bright light point. The SVG in the slot stays the source of the site's flat logo (SYM) and the fallback. */
 const KV = (() => {
   const cv = $('.keyv', slot), c = cv && cv.getContext('2d');
   if (!c || typeof Path2D === 'undefined' || typeof DOMMatrix === 'undefined') return null;
@@ -236,86 +237,95 @@ const KV = (() => {
   const TILT = new DOMMatrix([0.9, 0, -0.45, 0.779423, 0, 0]);       /* plan → symbol: the 60° rhombus ×0.9 */
   const plan = (d, rot = 0) => { const p = new Path2D(); p.addPath(new Path2D(d), new DOMMatrix().translate(50, 50).rotate(rot).multiply(TILT)); return p; };
   const LOOP = 'M42 0A42 42 0 1 0 -42 0A42 42 0 1 0 42 0ZM35 -5A35 35 0 1 1 -35 -5A35 35 0 1 1 35 -5Z';  /* outer 7s − inner 35/6 s moved 5/6 s toward the star */
-  const CEN = 'M0 -41A38.5 38.5 0 1 1 0 36A38.5 38.5 0 1 1 0 -41';   /* the loop's centre line, from its thinnest point (the star's old place) */
+  const CEN = 'M0 -41A38.5 38.5 0 1 1 0 36A38.5 38.5 0 1 1 0 -41';   /* the loop's centre line, from its thinnest point */
   const P_WOVEN = new Path2D(SYM_O), P_STAR = new Path2D(SYM_S), LOOP_A = plan(LOOP), CEN_A = plan(CEN), CEN_LEN = 216;
-  const STAR_C = [50.55, 47.23];
-  const LINES = new Path2D();
-  LINES.addPath(plan('M42 0A42 42 0 1 0 -42 0A42 42 0 1 0 42 0'));
-  LINES.addPath(plan('M35 -5A35 35 0 1 1 -35 -5A35 35 0 1 1 35 -5'));
-  LINES.addPath(plan('M35 -5A35 35 0 1 1 -35 -5A35 35 0 1 1 35 -5', 90));
-  for (const a of [75, 165]) { const x = Math.cos(a * DEG) * 60, y = Math.sin(a * DEG) * 60; LINES.moveTo(50 - x, 50 - y); LINES.lineTo(50 + x, 50 + y); }
-  LINES.moveTo(51 + 21.89, 47.23); LINES.arc(51, 47.23, 21.89, 0, TAU);
-  /* one accent only (58차, 사용자: 심볼에 색상 너무 많이 넣지 말 것 · 채널A의 색은 따라하지 말 것): white → cream → the site's orange and back —
-     the ring's outer rim colour, so the symbol answers the ring instead of adding hues; the side is the same orange in shadow */
-  const STOPS = [[0, '#FFFFFF'], [.2, '#F7E6D6'], [.45, '#F2A07E'], [.62, '#ED5C33'], [.82, '#F7D2BD'], [1, '#FFFFFF']];
+  const STAR_C = [50.55, 47.23], TO_SYM = new DOMMatrix().translate(50, 50).multiply(TILT);
+  const head = a => { const t = -Math.PI / 2 + a * TAU; return TO_SYM.transformPoint({ x: 38.5 * Math.cos(t), y: -2.5 + 38.5 * Math.sin(t) }); };
   const mk = () => document.createElement('canvas');
-  const M = mk(), F = mk(), S = mk(), Hc = mk(), m = M.getContext('2d'), f = F.getContext('2d'), sd = S.getContext('2d'), h = Hc.getContext('2d');
-  let W = 0, dpr = 1, u = 1, o = 0, cw = 0, grain = null, px = 0, py = 0, tx = 0, ty = 0;
+  const M = mk(), T = mk(), m = M.getContext('2d'), tb = T.getContext('2d');
+  let W = 0, dpr = 1, u = 1, o = 0, cw = 0, built = null, builtKey = '';
   const E3 = t => 1 - (1 - t) ** 3, EIO = t => t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
   function size() {
     W = slot.clientWidth; if (!W) return false;
     dpr = Math.min(devicePixelRatio || 1, 2); cw = Math.round(W * 1.6 * dpr); u = W / 100 * dpr; o = W * .3 * dpr;
-    for (const k of [cv, M, F, S, Hc]) { k.width = k.height = cw; }
-    const N = mk(); N.width = N.height = 120; const nc = N.getContext('2d'), id = nc.createImageData(120, 120);
-    let seed = 20261219; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-    for (let i = 0; i < id.data.length; i += 4) { const w = rnd() < .5 ? 255 : 0; id.data[i] = id.data[i + 1] = id.data[i + 2] = w; id.data[i + 3] = rnd() * 150; }
-    nc.putImageData(id, 0, 0); grain = f.createPattern(N, 'repeat');
-    return true;
+    for (const k of [cv, M, T]) { k.width = k.height = cw; }
+    built = null; return true;
   }
-  function paint(ctx, ang) {
-    let g;
-    if (ctx.createConicGradient) g = ctx.createConicGradient(ang, 50, 50);
-    else g = ctx.createLinearGradient(50 - Math.cos(ang) * 45, 50 - Math.sin(ang) * 45, 50 + Math.cos(ang) * 45, 50 + Math.sin(ang) * 45);
-    for (const [p, col] of STOPS) g.addColorStop(p, col);
-    return g;
+  const clear = k => { k.setTransform(1, 0, 0, 1, 0, 0); k.globalAlpha = 1; k.globalCompositeOperation = 'source-over'; k.filter = 'none'; k.shadowColor = 'transparent'; k.clearRect(0, 0, cw, cw); };
+  /* a blurred copy in one colour, drawn with a shadow (works where canvas filters do not): the shape itself is kept off-canvas */
+  function glow(ctx, src, col, blur, alpha = 1) {
+    const off = cw * 2;
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = alpha; ctx.shadowColor = col; ctx.shadowBlur = blur; ctx.shadowOffsetX = off;
+    ctx.drawImage(src, -off, 0); ctx.restore();
   }
-  const clear = k => { k.setTransform(1, 0, 0, 1, 0, 0); k.globalAlpha = 1; k.globalCompositeOperation = 'source-over'; k.clearRect(0, 0, cw, cw); };
+  const px = v => v * W / 184 * dpr;                                 /* sizes are tuned at 184px */
+  /* the tube from the mask M: orange rim, warm white core where the band is wide (blurred copy, clipped to the shape) */
+  function tube() {
+    clear(tb); tb.drawImage(M, 0, 0); tb.globalCompositeOperation = 'source-in'; tb.fillStyle = '#F06A3C'; tb.fillRect(0, 0, cw, cw);
+    tb.globalCompositeOperation = 'source-atop';
+    glow(tb, M, 'rgba(255,190,150,1)', px(2.2));
+    glow(tb, M, 'rgba(255,244,234,1)', px(3.6));
+    glow(tb, M, 'rgba(255,250,244,1)', px(5.2), .9);
+    tb.globalCompositeOperation = 'source-over';
+  }
+  function compose(ctx, now, flash) {
+    ctx.globalCompositeOperation = 'lighter';
+    glow(ctx, M, `rgba(237,92,51,${.7 * flash})`, px(44));
+    glow(ctx, M, `rgba(242,110,64,${.9 * flash})`, px(15));
+    glow(ctx, M, 'rgba(255,170,130,.7)', px(4));
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.drawImage(T, 0, 0);
+  }
   /* s: seconds of the base motion (intro time ÷ SLOW); Infinity = built */
   function draw(s, now) {
     if (!cw && !size()) return;
     const e = (a, b) => clamp((s - a) / (b - a));
-    const lineP = E3(e(0, .9)), aP = E3(e(0, 1.1)), starP = e(.95, 1.6), bP = EIO(e(1.55, 2.6)), lock = EIO(e(2.5, 2.95)), dP = EIO(e(1.2, 2.9));
-    px += (tx - px) * .08; py += (ty - py) * .08;
-    const ang = -Math.PI / 2 + ((RM ? 0 : now) / 30000) * TAU;
-    /* 1 — mask: the loops as they are now */
-    clear(m); m.setTransform(u, 0, 0, u, o, o); m.fillStyle = m.strokeStyle = '#fff';
-    if (lock > 0) m.fill(P_WOVEN, 'evenodd');
-    if (lock < 1) {
-      m.globalAlpha = 1 - lock;
-      if (aP >= 1) m.fill(LOOP_A, 'evenodd');
-      else if (aP > 0) { m.save(); m.clip(LOOP_A, 'evenodd'); m.lineWidth = 16; m.setLineDash([aP * CEN_LEN, CEN_LEN + 4]); m.stroke(CEN_A); m.restore(); }
-      if (s >= 1.55) m.fill(plan(LOOP, 90 * bP), 'evenodd');
-      m.globalAlpha = 1;
-    }
-    /* 2 — face: conic gradient · grain · rim light top-left · shade bottom-right */
-    const b = Math.max(1, W / 150 * dpr);
-    clear(f); f.drawImage(M, 0, 0); f.globalCompositeOperation = 'source-in'; f.setTransform(u, 0, 0, u, o, o); f.fillStyle = paint(f, ang); f.fillRect(-40, -40, 180, 180);
-    f.setTransform(1, 0, 0, 1, 0, 0); f.globalCompositeOperation = 'source-atop'; f.globalAlpha = .3; f.fillStyle = grain; f.fillRect(0, 0, cw, cw);
-    clear(h); h.drawImage(M, 0, 0); h.globalCompositeOperation = 'destination-out'; h.drawImage(M, b, b);
-    f.globalAlpha = .55; f.drawImage(Hc, 0, 0);
-    clear(h); h.drawImage(M, 0, 0); h.globalCompositeOperation = 'destination-out'; h.drawImage(M, -b, -b); h.globalCompositeOperation = 'source-in'; h.fillStyle = '#000'; h.fillRect(0, 0, cw, cw);
-    f.globalAlpha = .4; f.drawImage(Hc, 0, 0); f.globalAlpha = 1; f.globalCompositeOperation = 'source-over';
-    /* 3 — depth side: the mask in navy */
-    clear(sd); sd.drawImage(M, 0, 0); sd.globalCompositeOperation = 'source-in'; sd.fillStyle = '#4A160C'; sd.fillRect(0, 0, cw, cw);
-    /* compose */
+    const aP = E3(e(0, 1.1)), starP = e(.95, 1.6), bP = EIO(e(1.55, 2.6)), lock = EIO(e(2.5, 2.95));
+    const breathe = RM ? 1 : .9 + .1 * Math.sin(now / 1000 * TAU / 6);
     clear(c);
-    c.setTransform(u, 0, 0, u, o, o); c.globalAlpha = .16; c.strokeStyle = '#fff'; c.lineWidth = dpr / u; c.setLineDash([lineP * 420, 420]); c.stroke(LINES); c.setLineDash([]);
-    c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1;
-    let dx = -.5 - .32 * px, dy = .866 - .26 * py; const dl = Math.hypot(dx, dy); dx /= dl; dy /= dl;
-    const D = 7 * dP * u, N = 10;
-    if (D > .5) for (let k = N; k >= 1; k--) { c.globalAlpha = 1 - .62 * k / N; c.drawImage(S, dx * D * k / N, dy * D * k / N); }
-    c.globalAlpha = 1;
-    c.save(); c.shadowColor = 'rgba(237,92,51,.34)'; c.shadowBlur = 26 * W / 184 * dpr; c.drawImage(F, 0, 0); c.restore();
+    if (lock >= 1 && built && builtKey === cw + '') { c.globalCompositeOperation = 'lighter'; c.globalAlpha = breathe; c.drawImage(built, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; }
+    else {
+      /* 1 — mask: the loops as they are now */
+      clear(m); m.setTransform(u, 0, 0, u, o, o); m.fillStyle = m.strokeStyle = '#fff';
+      if (lock > 0) m.fill(P_WOVEN, 'evenodd');
+      if (lock < 1) {
+        m.globalAlpha = 1 - lock;
+        if (aP >= 1) m.fill(LOOP_A, 'evenodd');
+        else if (aP > 0) { m.save(); m.clip(LOOP_A, 'evenodd'); m.lineWidth = 16; m.lineCap = 'round'; m.setLineDash([aP * CEN_LEN, CEN_LEN + 4]); m.stroke(CEN_A); m.restore(); }
+        if (s >= 1.55) m.fill(plan(LOOP, 90 * bP), 'evenodd');
+        m.globalAlpha = 1;
+      }
+      tube(); compose(c, now, 1);
+      if (lock >= 1) { built = built || mk(); built.width = built.height = cw; const b = built.getContext('2d'); b.clearRect(0, 0, cw, cw); b.drawImage(cv, 0, 0); builtKey = cw + ''; }
+    }
+    /* sheen: a soft bright band that runs round the loops (light flowing along the tube) */
+    if (lock >= 1 && !RM && c.createConicGradient) {
+      const g = c.createConicGradient(-Math.PI / 2 + (now / 24000) * TAU, o + 50 * u, o + 50 * u);
+      g.addColorStop(0, 'rgba(255,248,240,0)'); g.addColorStop(.06, 'rgba(255,248,240,.55)'); g.addColorStop(.12, 'rgba(255,248,240,0)'); g.addColorStop(1, 'rgba(255,248,240,0)');
+      clear(tb); tb.drawImage(M, 0, 0); tb.globalCompositeOperation = 'source-in'; tb.fillStyle = g; tb.fillRect(0, 0, cw, cw);
+      c.globalCompositeOperation = 'lighter'; c.drawImage(T, 0, 0); c.globalCompositeOperation = 'source-over';
+    }
+    /* the head of the first loop while it is being drawn: a bright point of light */
+    if (aP > 0 && aP < 1) {
+      const p = head(aP), x = o + p.x * u, y = o + p.y * u, r = px(26) * (1 - aP * .35);
+      const g = c.createRadialGradient(x, y, 0, x, y, r);
+      g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.12, 'rgba(255,236,220,.95)'); g.addColorStop(.4, 'rgba(240,106,60,.45)'); g.addColorStop(1, 'rgba(237,92,51,0)');
+      c.globalCompositeOperation = 'lighter'; c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2); c.globalCompositeOperation = 'source-over';
+    }
+    /* the star: born in the middle as a flare, then a white star with a warm bloom */
     if (starP > 0) {
       const k = E3(starP), flash = clamp(1 - (s - .95) / .7);
+      const sx = o + STAR_C[0] * u, sy = o + STAR_C[1] * u, R = px(30 + 70 * flash);
+      const g = c.createRadialGradient(sx, sy, 0, sx, sy, R);
+      g.addColorStop(0, `rgba(255,250,244,${.55 + .45 * flash})`); g.addColorStop(.25, `rgba(255,190,150,${.25 + .35 * flash})`); g.addColorStop(1, 'rgba(237,92,51,0)');
+      c.globalCompositeOperation = 'lighter'; c.fillStyle = g; c.fillRect(sx - R, sy - R, R * 2, R * 2); c.globalCompositeOperation = 'source-over';
       c.setTransform(u, 0, 0, u, o, o); c.translate(STAR_C[0], STAR_C[1]); c.scale(k, k); c.translate(-STAR_C[0], -STAR_C[1]);
       c.fillStyle = '#fff';
-      c.save(); c.shadowColor = 'rgba(0,0,0,.6)'; c.shadowBlur = 5 * dpr; c.shadowOffsetX = dx * 7 * u * .55; c.shadowOffsetY = dy * 7 * u * .55; c.fill(P_STAR); c.restore();
-      c.save(); c.shadowColor = 'rgba(247,230,214,.95)'; c.shadowBlur = (14 + 34 * flash) * W / 184 * dpr; c.fill(P_STAR); c.restore();
+      c.save(); c.shadowColor = 'rgba(255,214,186,1)'; c.shadowBlur = px(10 + 18 * flash); c.fill(P_STAR); c.restore();
+      c.fill(P_STAR);
+      c.setTransform(1, 0, 0, 1, 0, 0);
     }
   }
-  hero.addEventListener('pointermove', e => { const r = hero.getBoundingClientRect(); tx = (e.clientX - r.left) / r.width * 2 - 1; ty = (e.clientY - r.top) / r.height * 2 - 1; });
-  hero.addEventListener('pointerleave', () => { tx = 0; ty = 0; });
   new ResizeObserver(() => { cw = 0; if (size()) draw(RM ? Infinity : INTRO.pending ? -1 : Math.max(0, (performance.now() - INTRO.t0) / 1000 / SLOW), performance.now()); }).observe(slot);
   return { draw };
 })();
@@ -332,7 +342,7 @@ function srvLoop(now) {
   srvRaf = 0;
   if (!heroVis || current !== 'home' || document.hidden) return;   /* resumes from heroStart / visibilitychange */
   const T = Math.max(0, (now - INTRO.t0) / 1000);
-  if (T < SRV.dur || (kvFrame++ & 1) === 0) srvPose(T);          /* built: the slow colour turn and the lean are drawn at ~30 fps */
+  if (T < SRV.dur || (kvFrame++ & 1) === 0) srvPose(T);          /* built: the sheen and the slow breathing are drawn at ~30 fps */
   if (!RM) srvRaf = requestAnimationFrame(srvLoop);
 }
 function srvKick() { if (!srvRaf && !RM) srvRaf = requestAnimationFrame(srvLoop); }
@@ -366,7 +376,7 @@ $('#prows').innerHTML = D.CAT_ORDER.map(c => { const n = D.works.filter(w => w.c
 
 /* selected work — every project as a row of cards that keeps looping (pauses on hover/focus) */
 const wTrack = $('#wtrack');
-const wImg = w => w.thumb ? `<div class="ph has" style="--x:${w.x};--y:${w.y}"><img src="assets/works/${w.thumb}?v=202612191600" alt="" width="688" height="480" loading="lazy" decoding="async">${w.mini ? '<span class="mini">Mini project</span>' : ''}</div>` : ph(w);
+const wImg = w => w.thumb ? `<div class="ph has" style="--x:${w.x};--y:${w.y}"><img src="assets/works/${w.thumb}?v=202612191630" alt="" width="688" height="480" loading="lazy" decoding="async">${w.mini ? '<span class="mini">Mini project</span>' : ''}</div>` : ph(w);
 const wCard = (w, dup) => `<a class="wc" href="#project-${w.id}"${dup ? ' aria-hidden="true" tabindex="-1"' : ''}>${wImg(w)}<div lang="ko"><h3>${w.name}</h3><p class="ln">${esc(w.line)}</p><p>${D.meta(w)}</p></div></a>`;
 let wReps = 0;
 function buildMarquee() {
@@ -512,7 +522,7 @@ function renderProject(id) {
   const facts = [['기간', w.timeline], ['팀', w.team], ['역할', w.role], ['도구', w.tools]].filter(f => f[1]);
   const did = w.did || [], links = w.links || [], secs = (w.cs || []).filter(c => c.title);
   const gl = w.glance ? [['문제', w.glance.problem], ['해결', w.glance.solution], ['결과', w.glance.outcome]].filter(g => g[1]) : [];
-  const V = '?v=202612191600';
+  const V = '?v=202612191630';
   /* 12.17: a .webm file is a muted looping clip — WebM (VP9) first, the .mp4 beside it for older Safari, the -poster.jpg until it plays.
      Clips play only while on screen (vidIO below) and never autoplay when reduced motion is on — then they show controls instead. */
   /* entry [file, caption, alt, width, height] — width/height give the clip its shape before it loads; .fr is the frame the 'duo' layout draws */

@@ -50,7 +50,7 @@
     if (!I || RM) return { w: 1 };
     if (I.pending) return { w: 0 };
     const u = (performance.now() - I.t0) / 1000 / (WARP * (I.slow || 1));
-    return { w: ex(u), wp: ex(u - .045), ox: I.ox * W, oy: I.oy * H };
+    return { w: ex(u), wp: ex(u - .11), ox: I.ox * W, oy: I.oy * H };   /* 58차: tail .045 → .11 s — longer warp streaks */
   }
   function draw(t, dt) {
     ctx.clearRect(0, 0, W, H);
@@ -73,8 +73,10 @@
       if (s.tw && !RM) a *= .72 + .28 * Math.sin(sec * s.tw + s.ph);
       if (I.w < 1) a *= Math.min(1, I.w * 1.4);
       if (a <= .02) continue;
-      if (I.w < 1 && Math.hypot(x - px, y - py) > r * 2) {                // streak while it flies out
-        ctx.strokeStyle = `rgba(${s.tint},${a * .8})`; ctx.lineWidth = r * 1.1; ctx.lineCap = 'round';
+      if (I.w < 1 && Math.hypot(x - px, y - py) > r * 2) {                // streak while it flies out — 58차: longer, fading tail, bright head (warp light)
+        const g = ctx.createLinearGradient(px, py, x, y);
+        g.addColorStop(0, `rgba(${s.tint},0)`); g.addColorStop(1, `rgba(${s.tint},${Math.min(1, a * 1.15)})`);
+        ctx.strokeStyle = g; ctx.lineWidth = r * 1.25; ctx.lineCap = 'round';
         ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(x, y); ctx.stroke();
       }
       if (r > 1.5) {                                                  // soft light around the nearest stars
