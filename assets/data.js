@@ -104,6 +104,20 @@ window.BIP = (() => {
     { org: 'Phi Institute of Design', role: 'Learner (1st)', s: [2026, 8], e: null, cat: 'prog', home: true,
       links: [['web', 'https://phi.design/'], ['ig', 'https://www.instagram.com/phi.instituteofdesign/'], ['yt', 'https://www.youtube.com/channel/UCg977JsEXEGyA7WBtgFIbSA', 'youtube']] }
   ];
+  /* Around the web (About) — Notion-style bookmarks: articles and pages from my activities, in display order.
+     t = page title · d = preview text (leave '' when it repeats the title) · u = address · ic = assets/icons/<ic>.png (default web)
+     act = which activity · img = the page's og:image (optional — hidden if it fails to load) */
+  const press = [
+    { t: '“그라운드220에서 ‘모각공’하면 어때요?” LG전자 만난 ‘평균 나이 스물셋’ LG크루의 제안', d: 'LG전자(대표이사 조주완)가 Z세대와 소통하며 차별화된 미래 고객경험을 찾기 위해 운영하는 LG크루 4기 활동을 종료했다.',
+      u: 'https://www.lge.co.kr/story/newsroom/226701', ic: 'lg', act: 'LG Crew', img: 'https://static.lge.co.kr/newsroom/uploads/2024/08/1lg-11.jpg' },
+    { t: '사계절 구름과 함께 - 9oormthonUNIV', d: '사계절 구름과 함께, 구름톤 유니브',
+      u: 'https://9oormthon.university/', ic: 'goorm', act: '9oormthon UNIV', img: 'https://velog.velcdn.com/images/seochan99/post/22e22c59-3cfd-46d5-915e-73c1417a8f43/image.png' },
+    { t: '대학생 인공지능 단체 프로메테우스', d: '', u: 'https://prometheus-ai.net/', ic: 'prometheus', act: 'Prometheus' },
+    { t: 'DAO SOLUTION — Invisible Data, Visible Assets.', d: '다오솔루션은 보이지 않는 데이터를 보이는 자산으로, 금융과 산업의 경계를 허무는 기술로 새로운 부를 창출합니다.',
+      u: 'https://daosolution.io/', act: 'DAO SOLUTION' },
+    { t: '파이 디자인 스쿨 | Phi Institute of Design', d: '기술이 아닌 사고방식을 학습하는 디자인 스쿨',
+      u: 'https://phi.design/', act: 'Phi Institute of Design', img: 'https://phi.design/img/phi/meta-og-tag.png?v=2' }
+  ];
   /* oldest start first; same start → the one that ended first */
   const mo = d => d ? d[0] * 12 + d[1] : 1e9;
   timeline.sort((a, b) => mo(a.s) - mo(b.s) || mo(a.e) - mo(b.e));
@@ -113,5 +127,5 @@ window.BIP = (() => {
     return t.s[0] === t.e[0] ? `${MON[t.s[1] - 1]} – ${MON[t.e[1] - 1]} ${t.e[0]}` : `${f(t.s)} – ${f(t.e)}`;
   };
 
-  return { pad, CAT, CAT_ORDER, meta, works, notes, TYPES, topics, interviews, selfs, timeline, TL_CATS, period, fmtDate, ivDate: 'Sep 20, 2026' };
+  return { pad, CAT, CAT_ORDER, meta, works, notes, TYPES, topics, interviews, selfs, timeline, press, TL_CATS, period, fmtDate, ivDate: 'Sep 20, 2026' };
 })();
