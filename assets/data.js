@@ -105,28 +105,33 @@ window.BIP = (() => {
       links: [['web', 'https://phi.design/'], ['ig', 'https://www.instagram.com/phi.instituteofdesign/'], ['yt', 'https://www.youtube.com/channel/UCg977JsEXEGyA7WBtgFIbSA', 'youtube']] }
   ];
   /* Around the web (About) — Notion-style bookmarks: articles and pages from my activities, in display order.
-     t = page title · d = preview text (leave '' when it repeats the title) · u = address · ic = assets/icons/<ic>.png (default web)
+     t = page title · d = the page's own preview text (og/meta description or lead, '…' where it is cut; '' when it repeats the title) · u = address · ic = assets/icons/<ic>.png (default web)
      act = which activity (add ' · Quoted' when the page names me) · img = the page's og:image (optional — hidden if it fails to load) */
   const press = [
-    { t: '“그라운드220에서 ‘모각공’하면 어때요?” LG전자 만난 ‘평균 나이 스물셋’ LG크루의 제안', d: 'LG크루 4기 최종 발표회 소식 — 활동 소감 인터뷰가 함께 실렸습니다.',
-      u: 'https://www.lge.co.kr/story/newsroom/226701', ic: 'lg', act: 'LG Crew · Quoted', img: 'https://static.lge.co.kr/newsroom/uploads/2024/08/1lg-11.jpg' },
-    { t: '건축·디조(디자인조형학부), 실습 지원 부족에 아우성', d: '실습 수업의 프로그램·재료비·공간 지원 부족을 다룬 고대신문 기사 — 디자인조형학부 학생회장으로 인터뷰했습니다.',
-      u: 'https://www.kunews.ac.kr/news/articleView.html?idxno=40508', ic: 'ku', act: 'Design School Student Council · Quoted' },
-    { t: '토스가 만든 ‘파이(Phi) 디자인 스쿨’ 정식 개소, 첫 공식 프로그램 수강생 모집', d: '토스의 디자인 교육 자회사 파이 디자인 스쿨이 첫 프로그램을 열고, 1년 정규 과정을 예고한 소식.',
-      u: 'https://toss.im/tossfeed/article/46885', act: 'Phi Institute of Design' },
-    { t: '고려대 블록체인연구소, 인젝티브와 파트너십…RWA 가능성 연구', d: '고려대 블록체인연구소가 인젝티브 네트워크의 밸리데이터로 참여하고 실물자산 토큰화 연구를 시작한다는 소식.',
-      u: 'https://www.heraldk.com/article/2026011220000005163', ic: 'ku', act: 'Intelligent Blockchain Engineering Lab', img: 'https://wimg.heraldcorp.com/news/cms/2026/01/13/news-p.v1.20260112.1012f4fdbf424ac38c7d8f843a425c0f_P1.png' },
-    { t: '“Z세대 눈으로 미래 그린다”…LG전자, ‘LG크루’ 4기 출범', d: '27:1 경쟁률로 선발된 LG크루 4기 20명의 발대식 소식.',
-      u: 'https://www.lge.co.kr/story/newsroom/222184', ic: 'lg', act: 'LG Crew', img: 'https://static.lge.co.kr/newsroom/uploads/2024/03/1-1lg-3.jpg' },
-    { t: '사계절 구름과 함께 - 9oormthonUNIV', d: '사계절 구름과 함께, 구름톤 유니브',
-      u: 'https://9oormthon.university/', ic: 'goorm', act: '9oormthon UNIV', img: 'https://velog.velcdn.com/images/seochan99/post/22e22c59-3cfd-46d5-915e-73c1417a8f43/image.png' },
-    { t: '대학생 인공지능 단체 프로메테우스', d: '', u: 'https://prometheus-ai.net/', ic: 'prometheus', act: 'Prometheus' },
-    { t: 'DAO SOLUTION — Invisible Data, Visible Assets.', d: '다오솔루션은 보이지 않는 데이터를 보이는 자산으로, 금융과 산업의 경계를 허무는 기술로 새로운 부를 창출합니다.',
-      u: 'https://daosolution.io/', act: 'DAO SOLUTION' },
-    { t: 'IBEL | Korea University', d: 'Korea University Intelligent Blockchain Engineering Lab | IBEL · 고려대학교 지능형 블록체인 공학 연구실',
-      u: 'https://ibel.korea.ac.kr/', ic: 'ku', act: 'Intelligent Blockchain Engineering Lab', img: 'https://static.wixstatic.com/media/4e338c_c01dc4ad86234872828efb2cda3b90a3%7Emv2.png/v1/fit/w_2500,h_1330,al_c/4e338c_c01dc4ad86234872828efb2cda3b90a3%7Emv2.png' },
-    { t: '파이 디자인 스쿨 | Phi Institute of Design', d: '기술이 아닌 사고방식을 학습하는 디자인 스쿨',
-      u: 'https://phi.design/', act: 'Phi Institute of Design', img: 'https://phi.design/img/phi/meta-og-tag.png?v=2' }
+    { t: "“그라운드220에서 ‘모각공’하면 어때요?” LG전자 만난 ‘평균 나이 스물셋’ LG크루의 제안", d: "LG전자(대표이사 조주완)가 Z세대와 소통하며 차별화된 미래 고객경험을 찾기 위해 운영하는 LG크루 4기 활동을 종료했다.", u: "https://www.lge.co.kr/story/newsroom/226701", ic: "lg", act: "LG Crew · Quoted", img: "https://static.lge.co.kr/newsroom/uploads/2024/08/1lg-11.jpg" },
+    { t: "LG전자 만난 ‘평균 나이 스물셋’ LG크루의 제안", d: "■ LG전자 고객 연구 프로젝트 참여…Z세대의 참신한 시각 선사 □ 6개월 간 LG전자 CX센터 연구원들과 협업…Z세대 인사이트 전해…", u: "https://www.lg.co.kr/media/release/28052", ic: "lg", act: "LG Crew · Quoted", img: "https://www.lg.co.kr/media/images/57509" },
+    { t: "LG전자, Z세대 소통 프로젝트 'LG크루' 4기 활동 종료", d: "LG전자(대표이사 조주완)가 Z세대와 소통하며 차별화된 미래 고객경험을 찾기 위해 운영하는 LG크루 4기 활동을 종료했다고 28일 밝혔습니다…", u: "https://www.paxetv.com/news/articleView.html?idxno=210975", act: "LG Crew · Quoted", img: "https://www.paxetv.com/news/thumbnail/202408/210975_188673_518_v150.jpg" },
+    { t: "건축·디조(디자인조형학부), 실습 지원 부족에 아우성", d: "본교 건축학과와 디자인조형학부의 학생들은 실습수업서 과제를 만들고 과제전과 졸업전시회에서 결과물을 평가받는다…", u: "https://www.kunews.ac.kr/news/articleView.html?idxno=40508", ic: "ku", act: "Design School Student Council · Quoted" },
+    { t: "집 덕후들의 커뮤니티 ‘라이프집’ 절반이 Z세대라고? 소통에 진심인 LG전자, Z세대에게 제대로 통했다!", d: "소통에 진심인 LG전자의 YG(Young Generation) 고객 맞춤 소통 전략이 Z세대의 마음을 적중했습니다!…", u: "https://www.lge.co.kr/story/newsroom/226757", ic: "lg", act: "LG Crew", img: "https://static.lge.co.kr/newsroom/uploads/2024/09/lifezip3.jpg" },
+    { t: "Z세대 인사이트 듣는 LG전자…'LG크루' 4기 활동 종료", d: "LG전자가 Z세대와 소통하는 'LG크루' 4기 활동을 종료했다고 28일 밝혔다.", u: "https://view.asiae.co.kr/article/2024082808491017601", act: "LG Crew", img: "https://cphoto.asiae.co.kr/listimglink/1/2024082808481498843_1724802494.jpg" },
+    { t: "LG전자, LG크루 4기 아이디어 발표회 개최...\"Z세대 인사이트로 혁신\"", d: "[디지털투데이 석대건 기자] LG전자가 LG크루 4기 활동을 종료했다고 28일 밝혔다…", u: "https://www.digitaltoday.co.kr/news/articleView.html?idxno=531264", act: "LG Crew", img: "https://cdn.digitaltoday.co.kr/news/photo/202408/531264_496019_4318.jpg" },
+    { t: "LG전자, Z세대 소통 프로젝트 'LG크루' 4기 활동 종료", d: "LG전자가 Z세대와 소통하며 차별화된 미래 고객경험을 찾기 위해 운영하는 LG크루 4기 활동을 종료했다고 28일 밝혔다.LG크루는 지난 27일 …", u: "https://www.cnet.co.kr/view/?no=20240828102429", act: "LG Crew", img: "https://image.cnet.co.kr/2024/08/28/a13aec1bf7f46300e9e3cc9b82259a70-770xAAA.jpg" },
+    { t: "LG전자, Z세대의 참신한 통찰·시각 통해 미래 고객 경험 혁신한다", d: "LG크루 4기가 8월 27일 서울 영등포구에 위치한 LG전자의 복합 문화 공간 ‘그라운드220’에서 열린 최종 발표회 ‘스물셋(평균 나이)에 만난 LG전자’에서 기념촬영을 하고 있…", u: "https://ceoscoredaily.com/page/view/2024082814355926407", act: "LG Crew", img: "https://ceoscoredaily.com/photos/2024/08/28/2024082814350538839_l.jpg" },
+    { t: "LG전자, Z세대 체험단 'LG크루' 성료", d: "|스마트투데이=이주영 기자| LG전자(대표 조주완)는 Z세대와 소통하며 차별화된 미래 고객경험을 찾기 위해 운영하는 LG크루 4기 활동을 종료했다고 28일 밝혔다…", u: "https://www.smarttoday.co.kr/ko-kr/articles/58407", act: "LG Crew", img: "https://cdn.www.smarttoday.co.kr/w1200/q100/f_jpg/article-images/202408/58407_52023_1846.jpg" },
+    { t: "LG전자, LG크루 4기 활동 종료…여러 영역서 다양한 의견 제시", d: "(조세금융신문=김필주 기자) LG전자가 LG크루 4기 활동을 종료했다고 28일 밝혔다…", u: "https://www.tfmedia.co.kr/mobile/article.html?no=168556", act: "LG Crew", img: "https://www.tfmedia.co.kr/data/photos/20240835/art_17248301034717_982a00.jpg" },
+    { t: "“Z세대 눈으로 미래 그린다”…LG전자, ‘LG크루’ 4기 출범", d: "LG전자(대표이사 조주완)가 올해도 ‘LG크루’와 함께 Z세대 관점의 차별화된 고객경험 찾기에 나선다…", u: "https://www.lge.co.kr/story/newsroom/222184", ic: "lg", act: "LG Crew", img: "https://static.lge.co.kr/newsroom/uploads/2024/03/1-1lg-3.jpg" },
+    { t: "\"Z세대 눈으로 미래 그린다\"… LG전자, 'LG크루' 4기 출범", d: "■ Z세대 관점의 차별화된 고객경험 찾기 나서□ 27:1 경쟁률 뚫고 Z세대 20명 모여…12일 ‘그라운드220’에서 발대식…", u: "https://lg.co.kr/media/release/27443", ic: "lg", act: "LG Crew", img: "https://www.lg.co.kr/media/images/55302" },
+    { t: "LG전자 'LG크루 4기' 출범...Z세대 관점에서 고객경험 찾는다", d: "LG전자가 ‘LG크루’와 함께 Z세대 관점의 차별화된 고객경험 찾기에 나선다…", u: "https://zdnet.co.kr/view/?no=20240314092104", act: "LG Crew", img: "https://image.zdnet.co.kr/2024/03/14/9e7d19ec63aefa4b23398e1f06e02569.jpg" },
+    { t: "\"Z세대와 소통 나선다\"…LG전자, 'LG크루' 4기 출범", d: "▲권혁진 LG전자 CX센터 LSR고객연구소장 상무(오른쪽에서 세번째)가 12일 서울 영등포구 '그라운드220'에서 열리는 LG크루 4기 발대식에 앞서 LG크루…", u: "https://www.etoday.co.kr/news/view/2340092", act: "LG Crew", img: "https://img.etoday.co.kr/pto_db/2024/03/20240314090238_1999055_1200_800.jpg" },
+    { t: "\"Z세대 눈으로 미래 그린다\"…LG전자 'LG크루' 4기 출범", d: "LG전자는지난12일서울영등포구양평동 그라운드220에서LG크루4기발대식을열었다고 14일 밝혔다.이날 발대식에는 27대1의경쟁률을뚫고선발된LG크루20명과LSR(Lif…", u: "https://www.ajunews.com/view/20240314093115096", act: "LG Crew", img: "https://image.ajunews.com/content/image/2024/03/14/20240314094341670107.jpg" },
+    { t: "\"Z세대 눈으로 미래 그린다\"…‘LG크루’ 4기 출범", d: "LG전자가 올해도 ‘LG크루’와 함께 Z세대 관점의 차별화된 고객경험 찾기에 나선다…", u: "https://www.g-enews.com/article/Industry/2024/03/2024031414072685826ed0c62d49_1", act: "LG Crew", img: "https://nimage.g-enews.com/phpwas/restmb_allidxmake.php?idx=5&simg=20240314095348015086ed0c62d49210113351.jpg" },
+    { t: "토스가 만든 ‘파이(Phi) 디자인 스쿨’ 정식 개소, 첫 공식 프로그램 수강생 모집", d: "토스(운영사 비바리퍼블리카, 대표 이승건)의 디자인 교육 자회사 ‘파이 인스티튜트 오브 디자인(Phi Institute of Design, 이하 파이 디자인 스쿨)’이 2026년 첫 번째 공식 프로그램인 ‘프리코스(Pre-Course)’를 공개하고…", u: "https://toss.im/tossfeed/article/46885", act: "Phi Institute of Design" },
+    { t: "고려대 블록체인연구소, 인젝티브와 파트너십…RWA 가능성 연구", d: "인젝티브 네트워크 밸리데이터로 참여 고려대학교 블록체인연구소가 글로벌 블록체인 네트워크 인젝티브(Injective)와 파트너십을 체결했다고 12일 밝혔다. 인호(왼쪽) 고려대학교…", u: "https://www.heraldk.com/article/2026011220000005163", ic: "ku", act: "Intelligent Blockchain Engineering Lab", img: "https://wimg.heraldcorp.com/news/cms/2026/01/13/news-p.v1.20260112.1012f4fdbf424ac38c7d8f843a425c0f_P1.png" },
+    { t: "사계절 구름과 함께 - 9oormthonUNIV", d: "사계절 구름과 함께, 구름톤 유니브", u: "https://9oormthon.university/", ic: "goorm", act: "9oormthon UNIV", img: "https://velog.velcdn.com/images/seochan99/post/22e22c59-3cfd-46d5-915e-73c1417a8f43/image.png" },
+    { t: "대학생 인공지능 단체 프로메테우스", d: "", u: "https://prometheus-ai.net/", ic: "prometheus", act: "Prometheus" },
+    { t: "DAO SOLUTION — Invisible Data, Visible Assets.", d: "다오솔루션은 보이지 않는 데이터를 보이는 자산으로, 금융과 산업의 경계를 허무는 기술로 새로운 부를 창출합니다.", u: "https://daosolution.io/", act: "DAO SOLUTION" },
+    { t: "IBEL | Korea University", d: "Korea University Intelligent Blockchain Engineering Lab | IBEL · 고려대학교 지능형 블록체인 공학 연구실", u: "https://ibel.korea.ac.kr/", ic: "ku", act: "Intelligent Blockchain Engineering Lab", img: "https://static.wixstatic.com/media/4e338c_c01dc4ad86234872828efb2cda3b90a3%7Emv2.png/v1/fit/w_2500,h_1330,al_c/4e338c_c01dc4ad86234872828efb2cda3b90a3%7Emv2.png" },
+    { t: "파이 디자인 스쿨 | Phi Institute of Design", d: "기술이 아닌 사고방식을 학습하는 디자인 스쿨", u: "https://phi.design/", act: "Phi Institute of Design", img: "https://phi.design/img/phi/meta-og-tag.png?v=2" }
   ];
   /* oldest start first; same start → the one that ended first */
   const mo = d => d ? d[0] * 12 + d[1] : 1e9;
