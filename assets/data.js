@@ -106,15 +106,25 @@ window.BIP = (() => {
   ];
   /* Around the web (About) — Notion-style bookmarks: articles and pages from my activities, in display order.
      t = page title · d = preview text (leave '' when it repeats the title) · u = address · ic = assets/icons/<ic>.png (default web)
-     act = which activity · img = the page's og:image (optional — hidden if it fails to load) */
+     act = which activity (add ' · Quoted' when the page names me) · img = the page's og:image (optional — hidden if it fails to load) */
   const press = [
-    { t: '“그라운드220에서 ‘모각공’하면 어때요?” LG전자 만난 ‘평균 나이 스물셋’ LG크루의 제안', d: 'LG전자(대표이사 조주완)가 Z세대와 소통하며 차별화된 미래 고객경험을 찾기 위해 운영하는 LG크루 4기 활동을 종료했다.',
-      u: 'https://www.lge.co.kr/story/newsroom/226701', ic: 'lg', act: 'LG Crew', img: 'https://static.lge.co.kr/newsroom/uploads/2024/08/1lg-11.jpg' },
+    { t: '“그라운드220에서 ‘모각공’하면 어때요?” LG전자 만난 ‘평균 나이 스물셋’ LG크루의 제안', d: 'LG크루 4기 최종 발표회 소식 — 활동 소감 인터뷰가 함께 실렸습니다.',
+      u: 'https://www.lge.co.kr/story/newsroom/226701', ic: 'lg', act: 'LG Crew · Quoted', img: 'https://static.lge.co.kr/newsroom/uploads/2024/08/1lg-11.jpg' },
+    { t: '건축·디조(디자인조형학부), 실습 지원 부족에 아우성', d: '실습 수업의 프로그램·재료비·공간 지원 부족을 다룬 고대신문 기사 — 디자인조형학부 학생회장으로 인터뷰했습니다.',
+      u: 'https://www.kunews.ac.kr/news/articleView.html?idxno=40508', ic: 'ku', act: 'Design School Student Council · Quoted' },
+    { t: '토스가 만든 ‘파이(Phi) 디자인 스쿨’ 정식 개소, 첫 공식 프로그램 수강생 모집', d: '토스의 디자인 교육 자회사 파이 디자인 스쿨이 첫 프로그램을 열고, 1년 정규 과정을 예고한 소식.',
+      u: 'https://toss.im/tossfeed/article/46885', act: 'Phi Institute of Design' },
+    { t: '고려대 블록체인연구소, 인젝티브와 파트너십…RWA 가능성 연구', d: '고려대 블록체인연구소가 인젝티브 네트워크의 밸리데이터로 참여하고 실물자산 토큰화 연구를 시작한다는 소식.',
+      u: 'https://www.heraldk.com/article/2026011220000005163', ic: 'ku', act: 'Intelligent Blockchain Engineering Lab', img: 'https://wimg.heraldcorp.com/news/cms/2026/01/13/news-p.v1.20260112.1012f4fdbf424ac38c7d8f843a425c0f_P1.png' },
+    { t: '“Z세대 눈으로 미래 그린다”…LG전자, ‘LG크루’ 4기 출범', d: '27:1 경쟁률로 선발된 LG크루 4기 20명의 발대식 소식.',
+      u: 'https://www.lge.co.kr/story/newsroom/222184', ic: 'lg', act: 'LG Crew', img: 'https://static.lge.co.kr/newsroom/uploads/2024/03/1-1lg-3.jpg' },
     { t: '사계절 구름과 함께 - 9oormthonUNIV', d: '사계절 구름과 함께, 구름톤 유니브',
       u: 'https://9oormthon.university/', ic: 'goorm', act: '9oormthon UNIV', img: 'https://velog.velcdn.com/images/seochan99/post/22e22c59-3cfd-46d5-915e-73c1417a8f43/image.png' },
     { t: '대학생 인공지능 단체 프로메테우스', d: '', u: 'https://prometheus-ai.net/', ic: 'prometheus', act: 'Prometheus' },
     { t: 'DAO SOLUTION — Invisible Data, Visible Assets.', d: '다오솔루션은 보이지 않는 데이터를 보이는 자산으로, 금융과 산업의 경계를 허무는 기술로 새로운 부를 창출합니다.',
       u: 'https://daosolution.io/', act: 'DAO SOLUTION' },
+    { t: 'IBEL | Korea University', d: 'Korea University Intelligent Blockchain Engineering Lab | IBEL · 고려대학교 지능형 블록체인 공학 연구실',
+      u: 'https://ibel.korea.ac.kr/', ic: 'ku', act: 'Intelligent Blockchain Engineering Lab', img: 'https://static.wixstatic.com/media/4e338c_c01dc4ad86234872828efb2cda3b90a3%7Emv2.png/v1/fit/w_2500,h_1330,al_c/4e338c_c01dc4ad86234872828efb2cda3b90a3%7Emv2.png' },
     { t: '파이 디자인 스쿨 | Phi Institute of Design', d: '기술이 아닌 사고방식을 학습하는 디자인 스쿨',
       u: 'https://phi.design/', act: 'Phi Institute of Design', img: 'https://phi.design/img/phi/meta-og-tag.png?v=2' }
   ];
