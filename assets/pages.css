@@ -412,9 +412,9 @@
 .media.duo{grid-template-columns:1fr 1fr}
 .media.duo figure{display:grid;align-content:start;gap:10px}
 .media.duo .fr{display:flex;align-items:center;justify-content:center;height:clamp(420px,44vw,600px);padding:clamp(20px,2.6vw,36px);background:var(--surface);border-radius:var(--rc)}
-.media.duo .fr video{width:auto;height:auto;max-width:80%;max-height:80%;border-radius:14px;border:1px solid var(--line);background:none}
-.media.duo .tall .fr video{max-height:64%} /* 12.17 phone clip at 0.8x of the panel; 12.23 every prototype clip 0.8x smaller */
-@media(max-width:640px){.media.duo{grid-template-columns:1fr;gap:28px}.media.duo .fr{height:auto}.media.duo .fr video{max-height:min(416px,88vw)}.media.duo .tall .fr video{max-height:min(333px,70vw)}}
+.media.duo .fr video{width:auto;height:auto;max-width:100%;max-height:100%;border-radius:14px;border:1px solid var(--line);background:none}
+.media.duo .tall .fr video{max-height:80%} /* 12.17 phone clip at 0.8x of the panel (12.23: BOLT kept as is, demo clips 0.8x) */
+@media(max-width:640px){.media.duo{grid-template-columns:1fr;gap:28px}.media.duo .fr{height:auto}.media.duo .fr video{max-height:min(520px,110vw)}.media.duo .tall .fr video{max-height:min(416px,88vw)}}
 .media.phone.n3,.media.phone.n4{gap:clamp(12px,2.2vw,32px)}
 .media.phone.n3 figure,.media.phone.n4 figure{width:auto;flex:1 1 0;max-width:260px}
 /* 12.22 demo: phone clip on a surface panel, its steps on the right */
