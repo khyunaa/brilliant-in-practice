@@ -417,6 +417,18 @@
 @media(max-width:640px){.media.duo{grid-template-columns:1fr;gap:28px}.media.duo .fr{height:auto}.media.duo .fr video{max-height:min(520px,110vw)}.media.duo .tall .fr video{max-height:min(416px,88vw)}}
 .media.phone.n3,.media.phone.n4{gap:clamp(12px,2.2vw,32px)}
 .media.phone.n3 figure,.media.phone.n4 figure{width:auto;flex:1 1 0;max-width:260px}
+/* 12.22 demo: phone clip on a surface panel, its steps on the right */
+.demo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4.4vw,64px);align-items:center}
+.demo .media{margin:0;display:flex;justify-content:center;padding:clamp(24px,3.6vw,48px);border-radius:var(--rc);background:var(--surface)}
+.demo figure{display:block;width:min(300px,100%)}
+.demo .media video{border-radius:28px;border:1px solid var(--line);background:#1C1C1E;aspect-ratio:780/1688}
+.demo ol{list-style:none;margin:0;padding:0;display:grid}
+.demo li+li{border-top:1px solid var(--line)}
+.demo button{display:grid;grid-template-columns:32px minmax(0,1fr);gap:4px 8px;width:100%;padding:20px 0;text-align:left;background:none;border:0;color:inherit;font:inherit;cursor:pointer;opacity:.62;transition:opacity .3s}
+.demo button:hover,.demo button:focus-visible{opacity:.85}.demo button.on{opacity:1}
+.demo button i{font-style:normal;font-size:14px;font-weight:800;line-height:26px}
+.demo button b{font-size:17px;line-height:26px}
+.demo button span{grid-column:2;font-size:15px;color:var(--muted)}.demo button.on span{color:rgba(255,255,255,.8)}
 .media.narrow{padding:clamp(24px,4vw,56px);border-radius:var(--rc);background:var(--surface)}
 .media.narrow figure{width:min(100%,713px);margin-inline:auto}
 @media(max-width:900px){
@@ -693,3 +705,5 @@ body.writing .hd,body.writing .ft{display:none}
 .emb-i{flex:0 0 240px;position:relative;background:var(--ph)}
 .emb-i img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 @media(max-width:640px){.emb{min-height:104px}.emb-t{padding:14px 16px}.emb-h{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.emb-d{-webkit-line-clamp:1}.emb-i{flex-basis:30%;max-width:120px}}
+@media(max-width:760px){.demo{grid-template-columns:1fr;gap:12px}.demo figure{width:min(250px,100%)}.demo .media video{border-radius:22px}.demo button{padding:14px 0}}
+@media (prefers-reduced-motion:reduce){.demo button{opacity:1;transition:none}}
