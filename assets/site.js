@@ -235,7 +235,7 @@ const INTRO = window.HERO_INTRO = { t0: 0, ox: .5, oy: .47, pending: !RM, slow: 
    two comets — a round white head and a sky-blue tail — that run clockwise round the loops, each from its thinnest point (58차-4:
    you can see where each loop is heading), and the rest of the loops stays faint. The intro starts 2.6× big and shrinks into place. The SVG in the slot stays the source of the site's flat logo (SYM) and
    the fallback. */
-const KV = (() => {
+const kv2d = () => {   /* since 80차 the fallback only: the hero symbol is real 3D (keep3d.js); this draws it without WebGL2 */
   const cv = $('.keyv', slot), c = cv && cv.getContext('2d');
   if (!c || typeof Path2D === 'undefined' || typeof DOMMatrix === 'undefined') return null;
   slot.classList.add('kv');
@@ -422,7 +422,13 @@ const KV = (() => {
   }
   new ResizeObserver(() => { cw = 0; if (size()) draw(RM ? 1e6 : INTRO.pending ? -1 : Math.max(0, (performance.now() - INTRO.t0) / 1000 / SLOW), performance.now()); }).observe(slot);
   return { draw };
-})();
+};
+/* 80차 (2026.12.23, 사용자: "회전이 제일 낫긴 하다 … 시작하는 고리가 좀 더 크게 시작하면 좋겠어"): the rings turn into place in 3D */
+let KV = (window.KEEP3D && KEEP3D({ slot, hero, star: SYM_S, reduce: RM, onLost: () => { KV = kv2d(); srvKick(); if (RM && KV) KV.draw(1e6, 0); } })) || kv2d();
+if (KV && KV.draw.length === 1) {
+  const k3 = KV.draw; KV.draw = s => k3(s < 0 ? -1 : s * SLOW);     /* keep3d.js counts real seconds */
+  new ResizeObserver(() => { if (RM || INTRO.pending || !srvRaf) KV.draw(RM ? 1e6 : INTRO.pending ? -1 : (performance.now() - INTRO.t0) / 1000 / SLOW); }).observe(slot);
+}
 function srvPose(T) { if (KV) KV.draw(INTRO.pending ? -1 : T / SLOW, performance.now()); }   /* T: seconds since the intro started */
 function srvOrigin() {
   const h = hero.getBoundingClientRect(), r = slot.getBoundingClientRect();
@@ -470,7 +476,7 @@ $('#prows').innerHTML = D.CAT_ORDER.map(c => { const n = D.works.filter(w => w.c
 
 /* selected work — every project as a row of cards that keeps looping (pauses on hover/focus) */
 const wTrack = $('#wtrack');
-const wImg = w => w.thumb ? `<div class="ph has" style="--x:${w.x};--y:${w.y}"><img src="assets/works/${w.thumb}?v=202612230135" alt="" width="688" height="480" loading="lazy" decoding="async">${w.mini ? '<span class="mini">Mini project</span>' : ''}</div>` : ph(w);
+const wImg = w => w.thumb ? `<div class="ph has" style="--x:${w.x};--y:${w.y}"><img src="assets/works/${w.thumb}?v=202612231540" alt="" width="688" height="480" loading="lazy" decoding="async">${w.mini ? '<span class="mini">Mini project</span>' : ''}</div>` : ph(w);
 const wCard = (w, dup) => `<a class="wc" href="#project-${w.id}"${dup ? ' aria-hidden="true" tabindex="-1"' : ''}>${wImg(w)}<div lang="ko"><h3>${w.name}</h3><p class="ln">${esc(w.line)}</p><p>${D.meta(w)}</p></div></a>`;
 let wReps = 0;
 function buildMarquee() {
@@ -616,7 +622,7 @@ function renderProject(id) {
   const facts = [['기간', w.timeline], ['팀', w.team], ['역할', w.role], ['도구', w.tools]].filter(f => f[1]);
   const did = w.did || [], links = w.links || [], secs = (w.cs || []).filter(c => c.title);
   const gl = w.glance ? [['문제', w.glance.problem], ['해결', w.glance.solution], ['결과', w.glance.outcome]].filter(g => g[1]) : [];
-  const V = '?v=202612230135';
+  const V = '?v=202612231540';
   /* 12.17: a .webm file is a muted looping clip — WebM (VP9) first, the .mp4 beside it for older Safari, the -poster.jpg until it plays.
      Clips play only while on screen (vidIO below) and never autoplay when reduced motion is on — then they show controls instead. */
   /* entry [file, caption, alt, width, height] — width/height give the clip its shape before it loads; .fr is the frame the 'duo' layout draws */

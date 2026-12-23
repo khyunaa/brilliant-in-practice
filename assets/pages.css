@@ -16,6 +16,8 @@
 .slot{margin-bottom:var(--lift);position:relative;width:clamp(140px,12.8vw,184px);aspect-ratio:1;padding:0;border:0;background:none;color:#fff;border-radius:50%;cursor:pointer}
 .slot .keyv{position:absolute;left:-30%;top:-30%;width:160%;height:160%;pointer-events:none;transform-origin:50% 50%}  /* 58차: the KEEP key visual (site.js KV); the SVG stays as the source of the flat logo and the fallback */
 .slot.kv .serve{visibility:hidden}
+.slot .k3{position:absolute;left:50%;top:50%;translate:-50% -50%;max-width:none;pointer-events:none}  /* 80차: the 3D rings (keep3d.js) and their two soft glows */
+.slot .k3-g1{filter:blur(16px);opacity:.8}.slot .k3-g2{filter:blur(4px);opacity:.7}
 .slot svg{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 10px rgb(255 255 255 / .28))}
 .slot:focus-visible{outline:1px solid rgb(255 255 255 / .6);outline-offset:6px}
 /* intro flash: the shared starting point of the symbol, the gradient ring and the star field (site.js sets --ox / --oy) */
@@ -27,9 +29,10 @@
 .hero.intro-wait::after{opacity:0}
 .hero.intro-go::after{animation:hazeIn 2.1s cubic-bezier(.16,1,.3,1) var(--intro-delay,0s) both}
 @keyframes hazeIn{from{opacity:0}to{opacity:1}}
-.hin h1{opacity:0;translate:0 12px;animation:up 1.1s 1.25s var(--ease) forwards}
+/* 80차: the words come in as the big ring has shrunk past them */
+.hin h1{opacity:0;translate:0 12px;animation:up 1.1s 2.1s var(--ease) forwards}
 .hin .htl{font-size:20px;line-height:1.1;font-weight:400;letter-spacing:-.03em}
-.hin .lead{max-width:560px;font-size:14px;line-height:1.75;color:var(--muted);opacity:0;translate:0 14px;animation:up 1.1s 1.5s var(--ease) forwards}
+.hin .lead{max-width:560px;font-size:14px;line-height:1.75;color:var(--muted);opacity:0;translate:0 14px;animation:up 1.1s 2.35s var(--ease) forwards}
 .ctas{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 .hin .ctas{opacity:0;animation:up 1.1s 1s var(--ease) forwards}
 .cue{position:absolute;left:50%;top:calc(min(100svh,100%) - 72px);translate:-50% 0;z-index:2;font-size:13px;letter-spacing:.08em;color:#fff;min-height:44px;display:grid;place-items:center;animation:bob 2.4s ease-in-out infinite}
