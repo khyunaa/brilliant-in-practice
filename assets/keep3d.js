@@ -4,6 +4,7 @@
    (site.js then falls back to its 2D key visual). Numbers to tune are in CFG. */
 window.KEEP3D = ({ slot, hero, star, reduce, onLost }) => {
   const CFG = {
+    total: 6,              // seconds for the whole intro (사용자 2026.12.23); the times below are written for a 4.7 s intro and stretched to this
     start: .92,            // the ring's size at the start: share of the first screen's height (at most `wide` × the hero's width)
     wide: 1.25,
     turn: 330,             // degrees turned on the way in
@@ -103,11 +104,12 @@ precision highp float; out vec4 o; void main(){ o=vec4(1.); }`;
   }
   function draw(T) {
     if (dead || !slot.clientWidth) return;
+    const pace = CFG.total / CFG.ign[1]; T /= pace;
     const now = performance.now(), dt = Math.min(.05, (now - last) / 1000), e = (a, b) => clamp((T - a) / (b - a)); last = now;
     let R = I3, big = 1; const st = { draw: 1, fill: 1, star: 1, ign: 1, ph: .72, ca: 1 };
     if (!reduce) {
       const unit = slot.clientWidth / 100, B = clamp(Math.min(innerHeight * CFG.start, hero.clientWidth * CFG.wide) / (92 * unit), 2.6, 6.5);
-      const x = e(...CFG.shrink), tau = Math.max(0, T - CFG.ign[0]);
+      const x = e(...CFG.shrink), tau = Math.max(0, T - CFG.ign[0]) * pace;
       big = T < 0 ? B : B ** (1 - x * x * (3 - 2 * x));
       R = rot(AXIS, -CFG.turn * D2R * (1 - e(0, CFG.spin)) ** 3);
       st.draw = 1 - (1 - e(...CFG.draw)) ** 1.7; st.fill = eio(e(...CFG.fill)); st.star = 1 - (1 - e(...CFG.star)) ** 3; st.ign = eio(e(...CFG.ign));
