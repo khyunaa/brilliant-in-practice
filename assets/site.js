@@ -479,7 +479,7 @@ $('#prows').innerHTML = D.CAT_ORDER.map(c => { const n = D.works.filter(w => w.c
 
 /* selected work — every project as a row of cards that keeps looping (pauses on hover/focus) */
 const wTrack = $('#wtrack');
-const wImg = w => w.thumb ? `<div class="ph has" style="--x:${w.x};--y:${w.y}"><img src="assets/works/${w.thumb}?v=202612242200" alt="" width="688" height="480" loading="lazy" decoding="async">${w.mini ? '<span class="mini">Mini project</span>' : ''}</div>` : ph(w);
+const wImg = w => w.thumb ? `<div class="ph has" style="--x:${w.x};--y:${w.y}"><img src="assets/works/${w.thumb}?v=202612242220" alt="" width="688" height="480" loading="lazy" decoding="async">${w.mini ? '<span class="mini">Mini project</span>' : ''}</div>` : ph(w);
 const wCard = (w, dup) => `<a class="wc" href="#project-${w.id}"${dup ? ' aria-hidden="true" tabindex="-1"' : ''}>${wImg(w)}<div lang="ko"><h3>${w.name}</h3><p class="ln">${esc(w.line)}</p><p>${D.meta(w)}</p></div></a>`;
 let wReps = 0;
 function buildMarquee() {
@@ -621,7 +621,7 @@ function renderProject(id) {
   const facts = [['기간', w.timeline], ['팀', w.team], ['역할', w.role], ['도구', w.tools]].filter(f => f[1]);
   const did = w.did || [], links = w.links || [], secs = (w.cs || []).filter(c => c.title);
   const gl = w.glance ? [['문제', w.glance.problem], ['해결', w.glance.solution], ['결과', w.glance.outcome]].filter(g => g[1]) : [];
-  const V = '?v=202612242200';
+  const V = '?v=202612242220';
   /* 12.17: a .webm file is a muted looping clip — WebM (VP9) first, the .mp4 beside it for older Safari, the -poster.jpg until it plays.
      Clips play only while on screen (vidIO below) and never autoplay when reduced motion is on — then they show controls instead. */
   /* entry [file, caption, alt, width, height] — width/height give the clip its shape before it loads; .fr is the frame the 'duo' layout draws */
@@ -1275,7 +1275,7 @@ refreshNotes();
 /* ================= ROUTER ================= */
 const pages = Object.fromEntries($$('[data-page]').map(p => [p.dataset.page, p]));
 const TITLES = { home: 'brilliant.in.practice', work: 'Work — brilliant.in.practice', about: 'About — brilliant.in.practice', self: 'Self — brilliant.in.practice', notes: 'Notes — brilliant.in.practice', 'notes-soon': 'Notes — brilliant.in.practice', write: '글쓰기 — brilliant.in.practice', login: '로그인 — brilliant.in.practice' };
-const LOGIN = { none: 'GitHub 계정으로 로그인하면 글을 쓰고 발행할 수 있어요.', failed: '로그인을 마치지 못했어요. 다시 눌러 주세요.', denied: '이 계정으로는 글을 쓸 수 없어요. khyunaa 계정으로 로그인해 주세요.', setup: '로그인 연결이 아직 안 됐어요. Vercel에 GitHub 앱 정보를 넣으면 열려요.' };
+const LOGIN = { none: 'GitHub 계정으로 로그인하면 글을 쓰고 발행할 수 있어요.', failed: '로그인을 마치지 못했어요. 다시 눌러 주세요.', state: '로그인 시간이 지났거나 쿠키가 막혀 있어요. 다시 눌러 주세요.', secret: 'GitHub가 비밀키를 받아주지 않았어요. Vercel의 GITHUB_CLIENT_SECRET 값을 새 비밀키로 바꿔 주세요.', denied: '이 계정으로는 글을 쓸 수 없어요. khyunaa 계정으로 로그인해 주세요.', setup: '로그인 연결이 아직 안 됐어요. Vercel에 GitHub 앱 정보를 넣으면 열려요.' };
 let current = null;
 function route() {
   const h = location.hash.slice(1);

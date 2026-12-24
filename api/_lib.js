@@ -11,8 +11,9 @@ const DAYS = 60;
 
 class Fail extends Error { constructor(status, code) { super(code); this.status = status; this.code = code; } }
 
-const configured = () => !!process.env.GITHUB_CLIENT_SECRET;
-const key = () => crypto.createHash('sha256').update('bip-session-v1:' + process.env.GITHUB_CLIENT_SECRET).digest();
+const SECRET = (process.env.GITHUB_CLIENT_SECRET || '').trim();
+const configured = () => !!SECRET;
+const key = () => crypto.createHash('sha256').update('bip-session-v1:' + SECRET).digest();
 function seal(obj) {
   const iv = crypto.randomBytes(12), c = crypto.createCipheriv('aes-256-gcm', key(), iv);
   const body = Buffer.concat([c.update(JSON.stringify(obj), 'utf8'), c.final()]);
@@ -40,10 +41,10 @@ const clearCookies = () => [['bip_s', '', 0], ['bip_owner', '', 0, true]];
 async function tokenRequest(params) {
   const r = await fetch(WEB + '/login/oauth/access_token', {
     method: 'POST', headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
-    body: JSON.stringify({ client_id: CLIENT_ID, client_secret: process.env.GITHUB_CLIENT_SECRET, ...params })
+    body: JSON.stringify({ client_id: CLIENT_ID, client_secret: SECRET, ...params })
   });
   const j = await r.json().catch(() => ({}));
-  if (!j.access_token) throw new Fail(401, 'login');
+  if (!j.access_token) { console.error('token exchange:', r.status, j.error || 'no error code'); throw new Fail(401, j.error === 'incorrect_client_credentials' ? 'secret' : 'login'); }
   return { t: j.access_token, x: j.expires_in ? Date.now() + j.expires_in * 1000 : 0, r: j.refresh_token || '', at: Date.now() };
 }
 
