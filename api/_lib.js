@@ -1,16 +1,17 @@
 /* Shared by the note-writing endpoints. Only the owner's GitHub account can get a session; notes are commits to this repo.
-   Needs two Vercel environment variables: GITHUB_CLIENT_ID, GITHUB_CLIENT_SECRET (the "brilliant notes" GitHub App). */
+   Needs one Vercel environment variable: GITHUB_CLIENT_SECRET (of the site's GitHub App). The client ID is public. */
 const crypto = require('crypto');
 
 const OWNER = 'khyunaa', REPO = 'brilliant-in-practice', BRANCH = 'main';
 const AUTHOR = { name: 'khyunaa', email: 'brilliant.in.practice@gmail.com' };
 const API = process.env.GITHUB_API_URL_TEST || 'https://api.github.com';
 const WEB = process.env.GITHUB_WEB_URL_TEST || 'https://github.com';
+const CLIENT_ID = process.env.GITHUB_CLIENT_ID || 'Iv23liKCqAQTdCdmwEGM';
 const DAYS = 60;
 
 class Fail extends Error { constructor(status, code) { super(code); this.status = status; this.code = code; } }
 
-const configured = () => !!(process.env.GITHUB_CLIENT_ID && process.env.GITHUB_CLIENT_SECRET);
+const configured = () => !!process.env.GITHUB_CLIENT_SECRET;
 const key = () => crypto.createHash('sha256').update('bip-session-v1:' + process.env.GITHUB_CLIENT_SECRET).digest();
 function seal(obj) {
   const iv = crypto.randomBytes(12), c = crypto.createCipheriv('aes-256-gcm', key(), iv);
@@ -39,7 +40,7 @@ const clearCookies = () => [['bip_s', '', 0], ['bip_owner', '', 0, true]];
 async function tokenRequest(params) {
   const r = await fetch(WEB + '/login/oauth/access_token', {
     method: 'POST', headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
-    body: JSON.stringify({ client_id: process.env.GITHUB_CLIENT_ID, client_secret: process.env.GITHUB_CLIENT_SECRET, ...params })
+    body: JSON.stringify({ client_id: CLIENT_ID, client_secret: process.env.GITHUB_CLIENT_SECRET, ...params })
   });
   const j = await r.json().catch(() => ({}));
   if (!j.access_token) throw new Fail(401, 'login');
@@ -90,4 +91,4 @@ const handler = fn => async (req, res) => {
   }
 };
 
-module.exports = { crypto, OWNER, REPO, BRANCH, AUTHOR, WEB, Fail, configured, cookies, origin, setCookies, sessionCookies, clearCookies, tokenRequest, gh, auth, readBody, send, go, handler };
+module.exports = { crypto, CLIENT_ID, OWNER, REPO, BRANCH, AUTHOR, WEB, Fail, configured, cookies, origin, setCookies, sessionCookies, clearCookies, tokenRequest, gh, auth, readBody, send, go, handler };
