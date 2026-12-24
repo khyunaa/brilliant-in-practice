@@ -8,11 +8,11 @@
 <meta property="og:title" content="brilliant.in.practice">
 <meta property="og:description" content="Brilliance isn’t a moment, it’s a practice you keep. Hyuna Kim, product designer.">
 <meta property="og:type" content="website">
-<link rel="icon" href="favicon.svg?v=202612231545" type="image/svg+xml">
+<link rel="icon" href="favicon.svg?v=202612242200" type="image/svg+xml">
 <meta name="theme-color" content="#000000">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="assets/site.css?v=202612231545">
-<link rel="stylesheet" href="assets/pages.css?v=202612231545">
+<link rel="stylesheet" href="assets/site.css?v=202612242200">
+<link rel="stylesheet" href="assets/pages.css?v=202612242200">
 </head>
 <body>
 <div class="prog" id="prog" aria-hidden="true"></div>
@@ -152,7 +152,7 @@
           <h1 class="t-d">Hi, I’m<br>Hyuna Kim.</h1>
           <p>I study Industrial Design at Korea University, with an interdisciplinary major in Software Technology Venture. I’m an undergraduate researcher at the Intelligent Blockchain Engineering Lab and a learner in Phi Institute of Design’s one-year program.</p>
         </div>
-        <div class="aphoto rv d1"><img src="assets/about/profile-halftone.webp?v=202612231545" alt="Halftone portrait of Hyuna Kim" width="1372" height="1674" loading="lazy" decoding="async"></div>
+        <div class="aphoto rv d1"><img src="assets/about/profile-halftone.webp?v=202612242200" alt="Halftone portrait of Hyuna Kim" width="1372" height="1674" loading="lazy" decoding="async"></div>
       </div>
     </div>
   </div>
@@ -193,6 +193,7 @@
   <div class="wrap ptitle">
     <h1 class="t-t rv">Notes</h1>
     <p class="rv d1">Short notes on what I learn and think about.</p>
+    <div class="own" data-own hidden lang="ko"><a class="btn w" href="#write">글쓰기</a><button class="btn g" data-logout>로그아웃</button></div>
     <div class="tools rv d2">
       <div class="tabs" id="nTabs" role="tablist" aria-label="Note type"></div>
       <label class="tsel"><span class="sr">Topic</span><select id="nTopic"><option value="">Topic: All</option></select></label>
@@ -206,15 +207,17 @@
       <div class="nl" id="nList"></div>
       <div class="pg" id="nPg"></div>
       <p class="nempty" id="nEmpty" hidden>Only a few notes so far. New ones will land here.</p>
+      <a class="olog" data-guest href="#write">Owner login</a>
     </div>
   </div>
 </section>
 
-<!-- ================= NOTES · NOT OPEN YET (shown while NOTES_OPEN is false) ================= -->
+<!-- ================= NOTES · NOT OPEN YET (shown until the first note is published) ================= -->
 <section class="page nsoon" data-page="notes-soon">
   <div class="wrap ptitle">
     <h1 class="t-t rv">Notes</h1>
     <p class="rv d1">Short notes on what I learn and think about.</p>
+    <div class="own" data-own hidden lang="ko"><a class="btn w" href="#write">글쓰기</a><button class="btn g" data-logout>로그아웃</button></div>
   </div>
   <div class="wrap">
     <div class="soonp rv d1">
@@ -222,21 +225,35 @@
       <p>I’m writing the first few — short notes on what I learn and think about.<br>They’ll land here soon.</p>
       <div class="acts"><a class="btn w" href="#work">See my work →</a><a class="btn g" href="https://www.instagram.com/brilliant.in.practice/" target="_blank" rel="noopener">Follow on Instagram <span aria-hidden="true">↗</span></a></div>
     </div>
+    <a class="olog" data-guest href="#write">Owner login</a>
   </div>
 </section>
 
 <!-- ================= NOTE DETAIL ================= -->
 <section class="page" data-page="note" id="nDetail"></section>
 
+<!-- ================= LOGIN (owner only) ================= -->
+<section class="page nsoon" data-page="login" lang="ko">
+  <div class="wrap ptitle"><h1 class="t-t">글쓰기</h1></div>
+  <div class="wrap"><div class="soonp"><h2 class="t-t">나만 쓸 수 있는 곳이에요.</h2><p id="loginMsg"></p><div class="acts"><a class="btn w" href="/api/login">GitHub로 로그인</a><a class="btn g" href="#notes">노트로 돌아가기</a></div></div></div>
+</section>
+
 <!-- ================= WRITE ================= -->
 <section class="page" data-page="write" lang="ko">
   <div class="wb">
     <a class="x" href="#notes" aria-label="닫고 노트로 돌아가기">✕</a>
-    <span class="crumb">Notes  /  <b>새 글</b></span>
-    <span class="saved" id="wSaved">아직 저장 전</span>
+    <span class="crumb">Notes  /  <b id="wCrumb">새 글</b></span>
+    <span class="saved" id="wSaved"></span>
     <span class="sp"></span>
+    <button class="btn g" id="wDrop" hidden>고친 내용 버리기</button>
     <button class="btn g" id="wPreview" aria-pressed="false">미리보기</button>
     <button class="btn a" id="wPublish">발행하기</button>
+  </div>
+  <div class="wt" id="wt" role="toolbar" aria-label="글 꾸미기">
+    <button data-cmd="img">사진</button><button data-cmd="embed">영상·링크</button><span class="sep"></span>
+    <button data-cmd="h2">큰 제목</button><button data-cmd="h3">작은 제목</button><span class="sep"></span>
+    <button data-cmd="bold" aria-label="굵게"><b>B</b></button><button data-cmd="italic" aria-label="기울임"><i>I</i></button><button data-cmd="underline" aria-label="밑줄"><u>U</u></button><button data-cmd="strikeThrough" aria-label="취소선"><s>S</s></button><button data-cmd="link">링크 걸기</button><span class="sep"></span>
+    <button data-cmd="center">가운데</button><button data-cmd="list">• 목록</button><button data-cmd="olist">1. 목록</button><button data-cmd="quote">❝ 인용</button><button data-cmd="hr">— 구분선</button>
   </div>
   <div class="wl">
     <div class="wm-main" id="wMain">
@@ -246,25 +263,18 @@
           <span><b>+ 커버 이미지 추가</b> (선택)</span>
           <small>끌어다 놓거나 클릭해서 올리기 · 16:9 권장</small>
         </label>
-        <div class="e-title" id="eTitle" contenteditable="true" data-ph="노트 제목이 들어가는 자리" role="textbox" aria-label="제목"></div>
-        <div class="e-sum" id="eSum" contenteditable="true" data-ph="목록에 보일 한 줄 요약을 입력하세요 (선택)" role="textbox" aria-label="한 줄 요약"></div>
+        <div class="e-title" id="eTitle" contenteditable="true" data-ph="제목" role="textbox" aria-label="제목"></div>
+        <div class="e-sum" id="eSum" contenteditable="true" data-ph="목록에 보일 한 줄 요약 (선택)" role="textbox" aria-label="한 줄 요약"></div>
         <div class="e-body" id="eBody" contenteditable="true" role="textbox" aria-multiline="true" aria-label="본문"></div>
       </div>
     </div>
     <aside class="ws" aria-label="발행 설정">
       <h4>발행 설정</h4>
-      <div class="fld"><span>유형</span><div class="seg" id="wType"><button aria-pressed="true">노트</button><button aria-pressed="false">에세이</button></div></div>
+      <div class="fld"><span>유형</span><div class="seg" id="wType"></div></div>
       <div class="fld"><span>주제</span><div class="tchips" id="wTopics"></div></div>
-      <div class="fld"><label for="wSum">요약</label><textarea class="inp" id="wSum" rows="3" maxlength="120" placeholder="목록과 검색에 보일 한두 문장"></textarea><span class="cnt" id="wSumCnt">0 / 120</span></div>
-      <div class="fld"><label for="wSlug">주소</label><div class="url">…/notes/<input id="wSlug" value="note-title" spellcheck="false"></div></div>
+      <div class="fld"><label for="wSlug">주소</label><div class="url">…/#note-<input id="wSlug" value="" spellcheck="false"></div></div>
       <div class="fld"><label for="wDate">발행일</label><input class="inp" type="date" id="wDate"></div>
-      <div class="fld"><span>공개 범위</span>
-        <div class="radio">
-          <label><input type="radio" name="vis" value="public" checked> 공개</label>
-          <label><input type="radio" name="vis" value="link"> 링크가 있는 사람만</label>
-          <label><input type="radio" name="vis" value="draft"> 비공개 <small>(초안으로 보관)</small></label>
-        </div>
-      </div>
+      <p class="whint">발행하면 누구나 볼 수 있어요. 쓰는 중인 글은 이 브라우저에만 저장돼요.</p>
       <p class="wc-stat" id="wStat"></p>
     </aside>
   </div>
@@ -302,15 +312,16 @@
 
 <div class="toast" id="toast" role="status"></div>
 <div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgT">
-  <div class="box"><h3 class="t-h2" id="dlgT"></h3><p id="dlgP"></p><div class="row"><button class="btn a" id="dlgOk">확인</button></div></div>
+  <div class="box"><h3 class="t-h2" id="dlgT"></h3><p id="dlgP"></p><div class="row"><button class="btn g" id="dlgNo" hidden>취소</button><button class="btn a" id="dlgOk">확인</button></div></div>
 </div>
 
-<script src="assets/cases.js?v=202612231545"></script>
-<script src="assets/data.js?v=202612231545"></script>
-<script src="assets/halftone.js?v=202612231545"></script>
-<script src="assets/keep3d.js?v=202612231545"></script>
-<script src="assets/site.js?v=202612231545"></script>
-<script src="assets/stars.js?v=202612231545"></script>
-<script src="assets/cursor.js?v=202612231545"></script>
+<script src="assets/cases.js?v=202612242200"></script>
+<script src="content/notes.js"></script>
+<script src="assets/data.js?v=202612242200"></script>
+<script src="assets/halftone.js?v=202612242200"></script>
+<script src="assets/keep3d.js?v=202612242200"></script>
+<script src="assets/site.js?v=202612242200"></script>
+<script src="assets/stars.js?v=202612242200"></script>
+<script src="assets/cursor.js?v=202612242200"></script>
 </body>
 </html>

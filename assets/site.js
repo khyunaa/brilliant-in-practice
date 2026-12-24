@@ -16,10 +16,9 @@ const store = {
 };
 const hhmm = d => pad(d.getHours()) + ':' + pad(d.getMinutes());
 const today = () => { const d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
-/* Notes aren't open until there is something written (12.15). The menu and footer keep Notes; while this is false, #notes,
-   #note-xx and #write show the 'not open yet' page and the Home Notes section stays hidden. Set to true to open the real pages. */
-const NOTES_OPEN = false;
-if (NOTES_OPEN) $$('[data-notes]').forEach(e => { e.hidden = false; });
+/* Notes open by themselves with the first published note (content/notes.js); until then #notes shows the 'not open yet' page.
+   owner(): this browser is signed in to write. Only shows buttons — the server checks every write (api/_lib.js). */
+const owner = () => /(?:^|;\s*)bip_owner=1/.test(document.cookie);
 
 /* ---------- symbol ---------- */
 const DEG = Math.PI / 180, TAU = Math.PI * 2;
@@ -36,8 +35,12 @@ const ph = (o, label = '', no = '', cls = '') =>  /* empty image box — no 'IMA
 let toastT;
 function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2400); }
 function dialog(title, body) { $('#dlgT').textContent = title; $('#dlgP').textContent = body; $('#dlg').classList.add('on'); $('#dlgOk').focus(); }
-const closeDlg = () => $('#dlg').classList.remove('on');
-$('#dlgOk').addEventListener('click', closeDlg);
+let dlgAns = null;
+const closeDlg = ok => { $('#dlg').classList.remove('on'); $('#dlgNo').hidden = true; $('#dlgOk').textContent = '확인'; const f = dlgAns; dlgAns = null; if (f) f(ok === true); };
+/* a question with 취소 and a named action → true / false */
+const ask = (title, body, yes) => { closeDlg(); $('#dlgNo').hidden = false; $('#dlgOk').textContent = yes; dialog(title, body); return new Promise(ok => { dlgAns = ok; }); };
+$('#dlgOk').addEventListener('click', () => closeDlg(true));
+$('#dlgNo').addEventListener('click', () => closeDlg(false));
 $('#dlg').addEventListener('click', e => { if (e.target.id === 'dlg') closeDlg(); });
 async function copy(text, msg) {
   try { await navigator.clipboard.writeText(text); toast(msg); } catch (e) { toast('Copy is blocked · ' + text); }
@@ -476,7 +479,7 @@ $('#prows').innerHTML = D.CAT_ORDER.map(c => { const n = D.works.filter(w => w.c
 
 /* selected work — every project as a row of cards that keeps looping (pauses on hover/focus) */
 const wTrack = $('#wtrack');
-const wImg = w => w.thumb ? `<div class="ph has" style="--x:${w.x};--y:${w.y}"><img src="assets/works/${w.thumb}?v=202612231545" alt="" width="688" height="480" loading="lazy" decoding="async">${w.mini ? '<span class="mini">Mini project</span>' : ''}</div>` : ph(w);
+const wImg = w => w.thumb ? `<div class="ph has" style="--x:${w.x};--y:${w.y}"><img src="assets/works/${w.thumb}?v=202612242200" alt="" width="688" height="480" loading="lazy" decoding="async">${w.mini ? '<span class="mini">Mini project</span>' : ''}</div>` : ph(w);
 const wCard = (w, dup) => `<a class="wc" href="#project-${w.id}"${dup ? ' aria-hidden="true" tabindex="-1"' : ''}>${wImg(w)}<div lang="ko"><h3>${w.name}</h3><p class="ln">${esc(w.line)}</p><p>${D.meta(w)}</p></div></a>`;
 let wReps = 0;
 function buildMarquee() {
@@ -530,10 +533,6 @@ function tlScrub(root) {
 }
 $('#tlHome').innerHTML = tlAxis() + D.timeline.filter(t => t.home).map((t, i) => tlRow(t, i, false)).join('');  /* data is already in start order */
 tlScrub($('#tlHome'));
-
-/* notes — three latest as cards, only when there are three or more */
-if (!NOTES_OPEN || D.notes.length < 3) $('#homeNotes').hidden = true;
-$('#ncards').innerHTML = D.notes.slice(0, 3).map((n, i) => `<a class="ncd rv d${i}" href="#note-${n.id}"><span class="tg"><b>${n.type.toUpperCase()}</b>${n.topic}</span><h3>${esc(n.title)}</h3><ul class="tree"><li>${n.when} · ${n.min} min read</li></ul><span class="nft dash-t"><i class="sq" aria-hidden="true">→</i>Read note</span></a>`).join('');
 
 /* Self (57차) — Home stack: one card per piece in the Self tab. Each card comes in from the right as you scroll; with two or more
    the section pins (sticky) and every further card slides in from beyond the right edge over the one before, which keeps a
@@ -593,7 +592,7 @@ sMeasure();
 addEventListener('resize', () => { sMeasure(); sLayout(); }, { passive: true });
 
 /* notes list */
-const noteRow = n => `<a class="nr" href="#note-${n.id}"><span class="ty">${n.type.toUpperCase()}</span><span class="ti">${esc(n.title)}</span><span class="to">${n.topic}</span><span class="da">${n.when}</span></a>`;
+const noteRow = n => `<a class="nr" href="#note-${n.id}"><span class="ty">${n.type.toUpperCase()}</span><span class="ti">${esc(n.title)}</span><span class="to">${esc(n.topic)}</span><span class="da">${n.when}</span></a>`;
 
 /* ================= WORK ================= */
 let workFilter = 'all';
@@ -622,7 +621,7 @@ function renderProject(id) {
   const facts = [['기간', w.timeline], ['팀', w.team], ['역할', w.role], ['도구', w.tools]].filter(f => f[1]);
   const did = w.did || [], links = w.links || [], secs = (w.cs || []).filter(c => c.title);
   const gl = w.glance ? [['문제', w.glance.problem], ['해결', w.glance.solution], ['결과', w.glance.outcome]].filter(g => g[1]) : [];
-  const V = '?v=202612231545';
+  const V = '?v=202612242200';
   /* 12.17: a .webm file is a muted looping clip — WebM (VP9) first, the .mp4 beside it for older Safari, the -poster.jpg until it plays.
      Clips play only while on screen (vidIO below) and never autoplay when reduced motion is on — then they show controls instead. */
   /* entry [file, caption, alt, width, height] — width/height give the clip its shape before it loads; .fr is the frame the 'duo' layout draws */
@@ -746,79 +745,278 @@ $('#tlFull').addEventListener('click', e => {
   b.setAttribute('aria-expanded', String(open)); d.hidden = !open;
 });
 
-/* ================= NOTES ================= */
-const nf = D.notes[0];
-$('#nFeat').href = '#note-' + nf.id;
-$('#nFeat').innerHTML = `<canvas class="ht" data-ht="planet" data-glow="2.4" aria-hidden="true"></canvas><div class="txt"><h3 class="t-h">${esc(nf.title)}</h3><p>${esc(nf.sum)}</p><span class="meta">${nf.type} · ${nf.topic} · ${nf.when} · ${nf.min} min read</span></div>${ph(nf)}`;
+/* ================= NOTES =================
+   Published notes live in content/notes.js (list) and content/notes/<slug>.json (text). The owner's editor writes them through
+   api/notes.js as one commit, and Vercel redeploys. Until that deploy lands, the owner's own browser shows the change from PEND. */
+const PEND = 'bip-pending-v1', RAW = 'https://raw.githubusercontent.com/khyunaa/brilliant-in-practice/main/';
+const readTime = n => `${n.min} min read`;
+function getPending() {
+  const p = store.get(PEND) || {}, live = Object.fromEntries((window.BIP_NOTES || []).map(n => [n.id, n]));
+  Object.keys(p).forEach(id => {
+    const x = p[id], l = live[id];
+    if (Date.now() - x.t > 15 * 60e3 || (x.deleted ? !l : l && l.updated >= x.note.updated)) delete p[id];
+  });
+  return p;
+}
+function setPending(id, x) { const p = getPending(); p[id] = { ...x, t: Date.now() }; store.set(PEND, p); refreshNotes(); }
+function catLine(n) { return [n.type, ...n.topics].map(esc).join(' · '); }
 let nType = 'All', nTopicV = '';
-$('#nTabs').innerHTML = ['All', ...D.TYPES].map(t => `<button class="tab" role="tab" data-t="${t}" aria-selected="false">${t}${t === 'All' ? `<small>${D.notes.length}</small>` : ''}</button>`).join('');
-$('#nTopic').insertAdjacentHTML('beforeend', D.topics.map(t => `<option value="${t}">Topic: ${t}</option>`).join(''));
+function refreshNotes() {
+  const p = owner() ? getPending() : {}, all = (window.BIP_NOTES || []).filter(n => !p[n.id]).concat(Object.values(p).filter(x => !x.deleted).map(x => x.note));
+  D.notes = all.map(D.toNote).sort((a, b) => b.date.localeCompare(a.date) || b.created.localeCompare(a.created));
+  $$('[data-own]').forEach(e => { e.hidden = !owner(); });
+  $$('[data-guest]').forEach(e => { e.hidden = owner(); });
+  /* Home — three latest as cards, only when there are three or more */
+  $('#homeNotes').hidden = D.notes.length < 3;
+  $('#ncards').innerHTML = D.notes.slice(0, 3).map((n, i) => `<a class="ncd rv d${i}" href="#note-${n.id}"><span class="tg"><b>${n.type.toUpperCase()}</b>${esc(n.topic)}</span><h3>${esc(n.title)}</h3><ul class="tree"><li>${n.when} · ${readTime(n)}</li></ul><span class="nft dash-t"><i class="sq" aria-hidden="true">→</i>Read note</span></a>`).join('');
+  if (!D.notes.length) return;
+  const nf = D.notes[0], f = $('#nFeat');
+  f.href = '#note-' + nf.id; f.classList.toggle('solo', !nf.cover);
+  f.innerHTML = `<canvas class="ht" data-ht="planet" data-glow="2.4" aria-hidden="true"></canvas><div class="txt"><h3 class="t-h">${esc(nf.title)}</h3><p>${esc(nf.sum)}</p><span class="meta">${catLine(nf)} · ${nf.when} · ${readTime(nf)}</span></div>${nf.cover ? `<div class="ph has"><img src="${esc(nf.cover)}" alt="" decoding="async"></div>` : ''}`;
+  $('#nTabs').innerHTML = ['All', ...D.TYPES.filter(t => D.notes.some(n => n.type === t))].map(t => `<button class="tab" role="tab" data-t="${t}" aria-selected="false">${t}${t === 'All' ? `<small>${D.notes.length}</small>` : ''}</button>`).join('');
+  const tops = [...new Set(D.notes.flatMap(n => n.topics))];
+  if (!tops.includes(nTopicV)) nTopicV = '';
+  $('#nTopic').innerHTML = '<option value="">Topic: All</option>' + tops.map(t => `<option value="${esc(t)}">Topic: ${esc(t)}</option>`).join('');
+  $('#nTopic').value = nTopicV;
+  renderNotes(false);
+}
 function renderNotes(anim) {
-  const all = D.notes.slice(1).filter(n => (nType === 'All' || n.type === nType) && (!nTopicV || n.topic === nTopicV));
-  $('#nList').innerHTML = all.map(noteRow).join('') || '<p class="muted" style="padding:24px 12px">No notes here yet.</p>';
+  const any = nType !== 'All' || nTopicV;  /* with a filter on, the list covers every note; without one, the latest is already above */
+  const all = (any ? D.notes : D.notes.slice(1)).filter(n => (nType === 'All' || n.type === nType) && (!nTopicV || n.topics.includes(nTopicV)));
+  $('#nList').innerHTML = all.map(noteRow).join('') || (any ? '<p class="muted" style="padding:24px 12px">No notes here yet.</p>' : '');
   $('#nCount').textContent = all.length;
-  $('#nEmpty').hidden = D.notes.length >= 3 + 1;
+  $('#nList').parentNode.querySelector('.lh').hidden = !any && !all.length;
+  $('#nEmpty').hidden = D.notes.length >= 3;
   $$('#nTabs .tab').forEach(t => t.setAttribute('aria-selected', String(t.dataset.t === nType)));
   if (anim) $$('.nr', $('#nList')).forEach((r, k) => fadeIn(r, k * 30));
 }
 $('#nTabs').addEventListener('click', e => { const b = e.target.closest('.tab'); if (b) { nType = b.dataset.t; renderNotes(true); } });
 $('#nTopic').addEventListener('change', e => { nTopicV = e.target.value; renderNotes(true); });
-renderNotes(false);
+/* a picture published a moment ago isn't on the site yet — take it from the repo */
+document.addEventListener('error', e => {
+  const i = e.target, s = i.nodeName === 'IMG' && i.getAttribute('src');
+  if (s && s.startsWith('content/notes/img/')) i.src = RAW + s;
+}, true);
 
+/* the only markup a note can hold. Used on the way out (publish) and on the way in (reading) */
+const KEEP = { P: 1, H2: 1, H3: 1, STRONG: 1, EM: 1, U: 1, S: 1, A: 1, UL: 1, OL: 1, LI: 1, BLOCKQUOTE: 1, HR: 1, FIGURE: 1, IMG: 1, FIGCAPTION: 1, BR: 1 };
+const SAME = { B: 'STRONG', I: 'EM', STRIKE: 'S', DEL: 'S', DIV: 'P', H1: 'H2' };
+const webUrl = u => { try { const x = new URL(u); return /^https?:$/.test(x.protocol) ? x.href : ''; } catch (e) { return ''; } };
+function clean(html) {
+  const doc = new DOMParser().parseFromString('<body>' + html, 'text/html'), out = document.implementation.createHTMLDocument('').body;
+  const walk = (from, to) => from.childNodes.forEach(n => {
+    if (n.nodeType === 3) { to.append(n.data); return; }
+    if (n.nodeType !== 1 || /^(SCRIPT|STYLE|IFRAME|OBJECT|TEMPLATE|SVG|BUTTON|INPUT|NOSCRIPT)$/i.test(n.nodeName)) return;
+    const tag = SAME[n.nodeName] || n.nodeName;
+    if (!KEEP[tag]) { walk(n, to); return; }
+    const el = out.ownerDocument.createElement(tag);
+    if (tag === 'IMG') {
+      const s = n.getAttribute('src') || ''; if (!/^content\/notes\/img\/[a-z0-9-]+\/[0-9a-f]{40}\.(jpg|png|gif|webp)$/.test(s)) return;
+      el.setAttribute('src', s); el.setAttribute('alt', n.getAttribute('alt') || '');
+      ['width', 'height'].forEach(a => { if (/^\d{1,5}$/.test(n.getAttribute(a) || '')) el.setAttribute(a, n.getAttribute(a)); });
+    } else if (tag === 'A') {
+      const u = webUrl(n.getAttribute('href') || ''); if (!u) { walk(n, to); return; }
+      el.setAttribute('href', u); el.setAttribute('target', '_blank'); el.setAttribute('rel', 'noopener');
+    } else if (tag === 'FIGURE' && n.dataset.url) {
+      const u = webUrl(n.dataset.url); if (u) { el.setAttribute('data-url', u); to.append(el); } return;
+    }
+    if (n.classList.contains('center') && /^(P|H2|H3)$/.test(tag)) el.className = 'center';
+    walk(n, el); to.append(el);
+  });
+  walk(doc.body, out);
+  return out.innerHTML;
+}
+function embedHTML(url) {
+  const u = new URL(url), h = u.hostname.replace(/^(www|m)\./, '');
+  let m, src = '';
+  if (h === 'youtu.be') m = /^\/([\w-]{6,})/.exec(u.pathname);
+  else if (h === 'youtube.com') m = u.searchParams.get('v') ? [0, u.searchParams.get('v')] : /^\/(?:shorts|embed|live)\/([\w-]{6,})/.exec(u.pathname);
+  if (m && /^[\w-]+$/.test(m[1])) src = 'https://www.youtube-nocookie.com/embed/' + m[1];
+  else if (h === 'vimeo.com' && (m = /^\/(\d+)/.exec(u.pathname))) src = 'https://player.vimeo.com/video/' + m[1];
+  else if (h === 'figma.com' && /^\/(design|file|proto|board|slides|deck)\//.test(u.pathname)) src = 'https://www.figma.com/embed?embed_host=share&url=' + encodeURIComponent(url);
+  return src ? `<div class="fr"><iframe src="${esc(src)}" title="${esc(h)}" loading="lazy" allowfullscreen allow="fullscreen; picture-in-picture; encrypted-media" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>`
+    : `<a class="lk" href="${esc(url)}" target="_blank" rel="noopener"><b>${esc(h)}</b><span>${esc(url)}</span></a>`;
+}
+const embeds = root => $$('figure[data-url]', root).forEach(f => { f.classList.add('embed'); f.innerHTML = embedHTML(f.dataset.url); });
+async function noteBody(n) {
+  const p = owner() && getPending()[n.id]; if (p && p.body !== undefined) return p.body;
+  const r = await fetch(`content/notes/${n.id}.json?u=${encodeURIComponent(n.updated)}`);
+  if (!r.ok) throw new Error('note ' + r.status);
+  return (await r.json()).body;
+}
 function renderNote(id) {
   const k = D.notes.findIndex(n => n.id === id), n = D.notes[k], N = D.notes.length;
-  const older = D.notes[(k + 1) % N], newer = D.notes[(k - 1 + N) % N];
-  const more = [1, 2, 3].map(j => D.notes[(k + j) % N]).filter(m => m !== n);
+  const older = D.notes[k + 1], newer = D.notes[k - 1];
+  const more = D.notes.filter(m => m !== n).slice(0, 3);
   const el = $('#nDetail');
   el.innerHTML = `
   <article>
-    <header class="art art-hd"><a class="back rv" href="#notes">‹  All notes</a><span class="k rv">${n.topic} · ${n.type}</span><h1 class="t-t rv d1">${esc(n.title)}</h1><p class="m rv d1">${n.when} · ${n.min} min read</p></header>
-    <div class="rv d2">${ph(n, '', '', 'art-cover')}</div>
+    <header class="art art-hd"><a class="back rv" href="#notes">‹  All notes</a><span class="k rv">${catLine(n)}</span><h1 class="t-t rv d1">${esc(n.title)}</h1><p class="m rv d1">${n.when} · ${readTime(n)}</p>
+      ${owner() ? `<div class="own" lang="ko"><a class="btn w sm" href="#edit-${n.id}">수정</a><button class="btn g sm" data-del="${n.id}">삭제</button></div>` : ''}</header>
+    ${n.cover ? `<div class="ph has art-cover rv d2"><img src="${esc(n.cover)}" alt="" decoding="async"></div>` : ''}
     <div class="art">
-      <div class="prose rv" lang="ko">
-        <p>본문 첫 문단이 들어가는 자리예요. 한 문단은 3–5문장 정도로, 줄 길이는 720px을 넘지 않게 해서 읽기 편하게 만들어요.</p>
-        <p>두 번째 문단. 노트는 길게 쓰지 않아도 돼요. 배운 것 하나, 생각 하나를 분명하게 남기는 게 목표예요.</p>
-        <h2>소제목이 들어가는 자리</h2>
-        <p>소제목 아래 문단. 필요하면 이미지와 캡션, 인용, 목록을 섞어 써요.</p>
-        <figure>${ph(n)}<figcaption>이미지 설명 한 줄</figcaption></figure>
-        <blockquote>인용이나 강조하고 싶은 한 문장이 들어가는 자리.</blockquote>
-        <ul><li>목록 항목 하나</li><li>목록 항목 둘</li><li>목록 항목 셋</li></ul>
-        <p>마무리 문단. 이 노트에서 남기고 싶은 생각을 한두 문장으로 정리해요.</p>
-      </div>
-      <div class="tags"><div class="t"><span>#${n.topic}</span><span>#${n.type}</span></div><button class="btn d" data-copylink>Copy link</button></div>
-      <div class="pn" style="padding-bottom:0"><a href="#note-${older.id}"><small>‹ Previous</small><b>${esc(older.title)}</b></a><a href="#note-${newer.id}"><small>Next ›</small><b>${esc(newer.title)}</b></a></div>
+      <div class="prose" lang="ko" id="nBody" aria-busy="true"></div>
+      <div class="tags"><div class="t">${[...n.topics, n.type].map(t => `<span>#${esc(t)}</span>`).join('')}</div><button class="btn d" data-copylink>Copy link</button></div>
+      ${older || newer ? `<div class="pn" style="padding-bottom:0">${older ? `<a href="#note-${older.id}"><small>‹ Previous</small><b>${esc(older.title)}</b></a>` : '<span></span>'}${newer ? `<a href="#note-${newer.id}"><small>Next ›</small><b>${esc(newer.title)}</b></a>` : ''}</div>` : ''}
     </div>
   </article>
-  <div class="wrap more"><h2 class="t-h2">More notes</h2><div class="cards">${more.map(m => `<a href="#note-${m.id}"><small>${m.type} · ${m.topic}</small><b>${esc(m.title)}</b><span>${m.when}</span></a>`).join('')}</div></div>`;
+  ${more.length ? `<div class="wrap more"><h2 class="t-h2">More notes</h2><div class="cards">${more.map(m => `<a href="#note-${m.id}"><small>${catLine(m)}</small><b>${esc(m.title)}</b><span>${m.when}</span></a>`).join('')}</div></div>` : '<div class="more"></div>'}`;
+  const box = $('#nBody');
+  noteBody(n).then(b => { box.innerHTML = clean(b); embeds(box); }, () => { box.innerHTML = '<p class="muted" lang="en">This note couldn’t be loaded. Please refresh the page.</p>'; }).then(() => { box.removeAttribute('aria-busy'); onScroll(); });
   observe(el);
   document.title = `${n.title} — Hyuna Kim`;
 }
 
-/* ================= WRITE (editor demo) ================= */
-const E = { title: $('#eTitle'), sum: $('#eSum'), body: $('#eBody'), bm: $('#bm'), stb: $('#stb'), main: $('#wMain') };
-const DRAFT = 'bip-draft-v1';
-const BLOCKS = [['T', '텍스트', '일반 문단', 'p'], ['H', '소제목', '섹션 나누기', 'h2'], ['▣', '이미지', '사진·GIF + 캡션', 'img'], ['❝', '인용', '강조하고 싶은 문장', 'quote'], ['•', '목록', '글머리 기호 목록', 'ul'], ['—', '구분선', '내용 사이 쉼표', 'hr'], ['▶', '임베드', '영상·링크·Figma', 'embed']];
-const BODY0 = '<p>문단을 입력하세요. 단어를 선택하면 서식 도구가 떠요.</p><h2>소제목</h2><p>소제목 아래 문단이에요. 엔터를 치면 새 문단, \'/\'를 치면 블록 메뉴가 열려요.</p><p><br></p>';
-const figHTML = () => `<figure contenteditable="false"><div class="ph" style="--x:30%;--y:80%" data-pick><span>IMAGE · 눌러서 올리기</span></div><figcaption contenteditable="true" data-ph="캡션을 입력하세요"></figcaption></figure>`;
-let topicsOn = new Set(['Typography']), extraTopics = [], wType = '노트', slugTouched = false, saveT = 0, preview = false;
-const imgIn = Object.assign(document.createElement('input'), { type: 'file', accept: 'image/*', hidden: true });
-document.body.appendChild(imgIn);
-let imgTarget = null;
-try { document.execCommand('defaultParagraphSeparator', false, 'p'); } catch (e) { /* ignore */ }
+/* ================= OWNER (sign-in state, delete, deploy watch) ================= */
+const ERR = {
+  setup: '로그인 연결이 아직 안 됐어요. Vercel에 GitHub 앱 정보를 넣어야 해요.', permission: 'GitHub 앱에 이 저장소의 쓰기 권한이 없어요. 앱이 저장소에 설치됐는지 확인해 주세요.',
+  taken: '같은 주소의 글이 이미 있어요. 오른쪽 설정에서 주소를 바꿔 주세요.', slug: '주소는 영어 소문자, 숫자, 하이픈(-)만 쓸 수 있어요.', date: '발행일은 오늘까지만 고를 수 있어요.',
+  title: '제목을 먼저 적어 주세요.', image: '올릴 수 없는 사진이 있어요. JPG, PNG, GIF, WebP만 돼요.', gone: '이미 지워진 글이에요.', moved: '저장소가 방금 바뀌었어요. 잠시 뒤 다시 눌러 주세요.', net: '인터넷 연결을 확인하고 다시 눌러 주세요.'
+};
+async function api(name, body) {
+  let r; try { r = await fetch('/api/' + name, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); } catch (e) { throw new Error('net'); }
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || 'server');
+  return j;
+}
+async function failed(e, what) {
+  if (e.message === 'login') {
+    if (await ask('다시 로그인해 주세요', '로그인이 풀렸어요. 쓰던 글은 이 브라우저에 그대로 있어요.', '로그인하기')) { try { sessionStorage.setItem('bip-return', location.hash); } catch (x) { /* ignore */ } location.href = '/api/login'; }
+  } else dialog(what, ERR[e.message] || '잠시 뒤 다시 시도해 주세요. 쓰던 글은 이 브라우저에 그대로 있어요.');
+}
+function watchDeploy(done, msg) {
+  const t0 = Date.now();
+  const tick = async () => {
+    try { const s = await (await fetch('content/notes.js?t=' + Date.now(), { cache: 'no-store' })).text(); if (done(s)) { toast(msg); return; } } catch (e) { /* try again */ }
+    if (Date.now() - t0 < 5 * 60e3) setTimeout(tick, 5000); else toast('반영이 늦어지고 있어요. 잠시 뒤 새로고침해 주세요.');
+  };
+  setTimeout(tick, 8000);
+}
+document.addEventListener('click', async e => {
+  if (e.target.closest('[data-logout]')) { try { await api('logout', {}); refreshNotes(); route(); toast('로그아웃했어요'); } catch (x) { failed(x, '로그아웃하지 못했어요'); } return; }
+  const b = e.target.closest('[data-del]'); if (!b || b.disabled) return;
+  const n = D.notes.find(x => x.id === b.dataset.del); if (!n) return;
+  if (!await ask('이 글을 삭제할까요?', `‘${n.title}’ 글과 사진이 사이트에서 사라져요.`, '삭제')) return;
+  b.disabled = true; b.textContent = '삭제 중…';
+  try {
+    await api('notes', { action: 'delete', slug: n.id });
+    setPending(n.id, { deleted: true }); location.hash = '#notes'; toast('삭제했어요. 사이트에는 잠시 뒤 반영돼요.');
+    watchDeploy(s => !s.includes(`"id": "${n.id}"`), '삭제가 사이트에 반영됐어요');
+  } catch (x) { b.disabled = false; b.textContent = '삭제'; failed(x, '삭제하지 못했어요'); }
+});
+
+/* ================= WRITE (the owner's editor) ================= */
+const E = { title: $('#eTitle'), sum: $('#eSum'), body: $('#eBody'), bm: $('#bm'), stb: $('#stb'), bar: $('#wt'), main: $('#wMain') };
+const BLOCKS = [['T', '텍스트', '일반 문단', 'p'], ['H', '소제목', '섹션 나누기', 'h2'], ['▣', '사진', '사진·GIF + 설명', 'img'], ['❝', '인용', '강조하고 싶은 문장', 'quote'], ['•', '목록', '글머리 기호 목록', 'ul'], ['—', '구분선', '내용 사이 쉼표', 'hr'], ['▶', '영상·링크', 'YouTube·Figma·웹페이지', 'embed']];
+let editing = '', loadedFor = null, topicsOn = new Set(), extraTopics = [], wType = D.TYPES[0], slugTouched = false, saveT = 0, preview = false, busy = false, coverId = '';
+const draftKey = () => 'bip-draft-v2:' + (editing || 'new');
+try { document.execCommand('defaultParagraphSeparator', false, 'p'); document.execCommand('styleWithCSS', false, false); } catch (e) { /* ignore */ }
+
+/* pictures: made smaller here, kept in this browser (IndexedDB) until the note is published */
+const pics = new Map();  /* id → { blob, url, w, h, sha, ext } */
+const idb = (() => {
+  let p; const open = () => p || (p = new Promise((ok, no) => { const r = indexedDB.open('bip-pics', 1); r.onupgradeneeded = () => r.result.createObjectStore('p'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }));
+  const run = (mode, f) => open().then(db => new Promise((ok, no) => { const t = db.transaction('p', mode), q = f(t.objectStore('p')); t.oncomplete = () => ok(q.result); t.onerror = () => no(t.error); })).catch(() => null);
+  return { get: id => run('readonly', s => s.get(id)), put: (id, v) => run('readwrite', s => s.put(v, id)), del: id => run('readwrite', s => s.delete(id)) };
+})();
+async function addPic(file) {
+  if (!file || !/^image\//.test(file.type)) { toast('사진 파일만 넣을 수 있어요'); return null; }
+  let bmp; try { bmp = await createImageBitmap(file); } catch (e) { toast('이 브라우저에서 열 수 없는 사진이에요. JPG나 PNG로 바꿔 주세요.'); return null; }
+  let blob = file, w = bmp.width, h = bmp.height;
+  if (file.type === 'image/gif') { if (file.size > 3e6) { toast('GIF는 3MB까지 넣을 수 있어요'); return null; } }
+  else for (const [max, q] of [[1920, .86], [1600, .78], [1280, .7]]) {
+    const k = Math.min(1, max / Math.max(bmp.width, bmp.height)), c = document.createElement('canvas');
+    w = c.width = Math.max(1, Math.round(bmp.width * k)); h = c.height = Math.max(1, Math.round(bmp.height * k));
+    const x = c.getContext('2d'), alpha = /png|webp/.test(file.type), to = t => new Promise(ok => c.toBlob(ok, t, q));
+    x.drawImage(bmp, 0, 0, w, h);
+    blob = alpha ? await to('image/webp') : null;
+    if (!blob || (blob.type !== 'image/webp' && blob.size > 1.5e6)) { x.globalCompositeOperation = 'destination-over'; x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); blob = await to('image/jpeg'); }
+    if (blob.size < 3e6) break;
+  }
+  const id = 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  pics.set(id, { blob, w, h, url: URL.createObjectURL(blob) }); idb.put(id, { blob, w, h });
+  return id;
+}
+async function getPic(id) {
+  if (pics.has(id)) return pics.get(id);
+  const v = await idb.get(id); if (!v || !v.blob) return null;
+  const p = { ...v, url: URL.createObjectURL(v.blob) }; pics.set(id, p); return p;
+}
+async function sendPic(id, slug) {
+  const p = await getPic(id); if (!p) throw new Error('image');
+  if (!p.sha) {
+    const data = await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result.split(',')[1]); r.onerror = no; r.readAsDataURL(p.blob); });
+    Object.assign(p, await api('image', { data }));
+  }
+  return `content/notes/img/${slug}/${p.sha}.${p.ext}`;
+}
 
 function caret(el, atEnd) { const r = document.createRange(); r.selectNodeContents(el); r.collapse(!atEnd); const s = getSelection(); s.removeAllRanges(); s.addRange(r); }
-function curBlock() {
-  const s = getSelection(); if (!s.rangeCount) return null;
-  let n = s.anchorNode; if (!n || !E.body.contains(n) || n === E.body) return null;
-  while (n && n.parentNode !== E.body) n = n.parentNode;
-  return n;
+function topBlock(n) { if (!n || !E.body.contains(n) || n === E.body) return null; while (n && n.parentNode !== E.body) n = n.parentNode; return n; }
+function curBlock() { const s = getSelection(); return s.rangeCount ? topBlock(s.anchorNode) : null; }
+const newP = () => { const p = document.createElement('p'); p.innerHTML = '<br>'; return p; };
+function ensureBody() { if (!E.body.firstElementChild) { E.body.innerHTML = '<p><br></p>'; if (document.activeElement === E.body) caret(E.body.firstChild, false); } }
+/* lists made by the browser can end up inside a paragraph; lift them out, keeping the caret */
+function lift() {
+  const s = getSelection(), a = s.anchorNode, o = s.anchorOffset; let did = false;
+  $$(':scope > p > ul, :scope > p > ol', E.body).forEach(l => { const p = l.parentNode; if (p.parentNode) { p.replaceWith(...p.childNodes); did = true; } });
+  if (did && a && E.body.contains(a)) s.collapse(a, o);
 }
-function ensureBody() { if (!E.body.firstElementChild) E.body.innerHTML = '<p><br></p>'; }
 function markEmpty() {
   $$('p.empty', E.body).forEach(p => p.classList.remove('empty'));
-  const b = curBlock(); if (b && b.nodeName === 'P' && !b.textContent && document.activeElement === E.body) b.classList.add('empty');
+  const b = curBlock(), only = E.body.childElementCount === 1 && E.body.firstElementChild;
+  const t = b && document.activeElement === E.body ? b : only;
+  if (t && t.nodeName === 'P' && !t.textContent) t.classList.add('empty');
   E.title.classList.toggle('empty', !E.title.textContent);
   E.sum.classList.toggle('empty', !E.sum.textContent);
+}
+/* put a block where the caret is (or at the end), with a paragraph after it to go on writing */
+function putBlock(node, at) {
+  const b = at || curBlock() || E.body.lastElementChild;
+  if (b && b.nodeName === 'P' && !b.textContent && !b.querySelector('img')) b.replaceWith(node); else if (b) b.after(node); else E.body.append(node);
+  if (!node.nextElementSibling) node.after(newP());
+  return node;
+}
+const X = '<button type="button" class="fx" data-rm aria-label="이 블록 지우기">✕</button>';
+function picFig(id, p, cap = '') {
+  const f = document.createElement('figure'); f.contentEditable = 'false';
+  f.innerHTML = `<img data-id="${id}" alt="" width="${p.w}" height="${p.h}" src="${p.url}">${X}<figcaption contenteditable="true" data-ph="사진 설명을 입력하세요 (선택)"></figcaption>`;
+  f.lastChild.textContent = cap; return f;
+}
+async function addPics(files, at) {
+  let node = at || curBlock(), last = null;
+  for (const f of files) { const id = await addPic(f); if (!id) continue; node = last = putBlock(picFig(id, pics.get(id)), node && node.isConnected ? node : null); }
+  if (last) { E.body.focus(); caret(last.nextElementSibling, false); last.scrollIntoView({ block: 'nearest' }); markEmpty(); queueSave(); }
+}
+function embedFig(url) {
+  const f = document.createElement('figure'); f.contentEditable = 'false'; f.className = 'embed';
+  if (url) { f.dataset.url = url; f.innerHTML = embedHTML(url) + X; } else f.innerHTML = `<div class="ask"><input type="url" placeholder="YouTube, Figma, 웹페이지 주소를 붙여넣고 엔터" aria-label="영상 또는 링크 주소"><button type="button" class="btn w sm" data-emb>넣기</button></div>${X}`;
+  return f;
+}
+function embedDone(f) {
+  const v = $('input', f).value.trim(), u = webUrl(/^[\w-]+(\.[\w-]+)+/.test(v) ? 'https://' + v : v);
+  if (!u) { toast('https:// 로 시작하는 주소를 넣어 주세요'); return; }
+  const n = embedFig(u); f.replaceWith(n); E.body.focus(); caret(n.nextElementSibling || n.parentNode.appendChild(newP()), false); markEmpty(); queueSave();
+}
+const picIn = Object.assign(document.createElement('input'), { type: 'file', accept: 'image/*', multiple: true, hidden: true });
+document.body.appendChild(picIn);
+let picAt = null;
+picIn.addEventListener('change', () => { const fs = [...picIn.files]; picIn.value = ''; addPics(fs, picAt); });
+
+/* one place for every formatting command — the bar on top, the bar on a selection and the / menu */
+function run(c, at) {
+  if (preview || busy) return;
+  if (!at && !curBlock()) { E.body.focus(); ensureBody(); caret(E.body.lastElementChild, true); }
+  const blk = at || curBlock();
+  if (c === 'img') { picAt = blk; picIn.click(); return; }
+  if (c === 'embed') { const f = putBlock(embedFig(''), blk); $('input', f).focus(); return; }
+  if (c === 'hr') { const h = document.createElement('hr'); h.contentEditable = 'false'; putBlock(h, blk); caret(h.nextElementSibling, false); }
+  else if (c === 'h2' || c === 'h3' || c === 'quote') { const t = c === 'quote' ? 'blockquote' : c; document.execCommand('formatBlock', false, blk && blk.nodeName === t.toUpperCase() ? 'p' : t); }
+  else if (c === 'list') document.execCommand('insertUnorderedList');
+  else if (c === 'olist') document.execCommand('insertOrderedList');
+  else if (c === 'center') { const r = getSelection().getRangeAt(0), on = !blk.classList.contains('center'); [...E.body.children].filter(x => r.intersectsNode(x) && /^(P|H2|H3)$/.test(x.nodeName)).forEach(x => x.classList.toggle('center', on)); }
+  else document.execCommand(c);
+  lift(); stbPlace(); barState(); markEmpty(); queueSave();
 }
 /* slash menu */
 let bmOpen = false, bmSel = 0, bmItems = [], bmBlock = null;
@@ -835,50 +1033,70 @@ function bmShow(q) {
 function bmHide() { E.bm.classList.remove('on'); bmOpen = false; bmSel = 0; }
 function bmChoose(k) {
   const b = bmItems[k], blk = bmBlock; bmHide(); if (!b || !blk) return;
-  const after = () => { const p = document.createElement('p'); p.innerHTML = '<br>'; return p; };
-  let node, focus;
-  if (b[3] === 'p') { blk.innerHTML = '<br>'; focus = blk; }
-  else if (b[3] === 'h2' || b[3] === 'quote') { node = document.createElement(b[3] === 'h2' ? 'h2' : 'blockquote'); node.innerHTML = '<br>'; blk.replaceWith(node); focus = node; }
-  else if (b[3] === 'ul') { node = document.createElement('ul'); node.innerHTML = '<li><br></li>'; blk.replaceWith(node); focus = node.firstChild; }
-  else {
-    const tmp = document.createElement('div');
-    tmp.innerHTML = b[3] === 'hr' ? '<hr contenteditable="false">' : b[3] === 'img' ? figHTML() : '<div class="embed" contenteditable="false">▶  임베드 자리 — 영상·Figma·웹페이지 링크가 이 카드로 보여요 (데모)</div>';
-    node = tmp.firstChild; blk.replaceWith(node); const p = after(); node.after(p);
-    focus = b[3] === 'img' ? $('figcaption', node) : p;
-  }
-  E.body.focus(); caret(focus, true); markEmpty(); queueSave();
+  blk.innerHTML = '<br>'; E.body.focus(); caret(blk, false);
+  if (b[3] === 'p') { markEmpty(); queueSave(); } else run(b[3] === 'ul' ? 'list' : b[3], blk);
 }
 E.bm.addEventListener('mousedown', e => e.preventDefault());
 E.bm.addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b) bmChoose(+b.dataset.k); });
-E.body.addEventListener('input', () => {
+E.body.addEventListener('input', e => {
+  if (e.target.nodeName === 'INPUT') return;
   ensureBody();
   const b = curBlock();
   if (b && b.nodeName === 'P' && /^\/\S*$/.test(b.textContent)) { bmBlock = b; bmShow(b.textContent.slice(1)); } else if (bmOpen) bmHide();
   markEmpty(); queueSave();
 });
 E.body.addEventListener('keydown', e => {
-  if (!bmOpen) return;
-  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); bmSel = (bmSel + (e.key === 'ArrowDown' ? 1 : -1) + bmItems.length) % Math.max(1, bmItems.length); bmShow(bmBlock.textContent.slice(1)); }
-  else if (e.key === 'Enter') { e.preventDefault(); bmChoose(bmSel); }
-  else if (e.key === 'Escape') { e.preventDefault(); bmHide(); }
+  if (e.isComposing) return;
+  if (e.target.nodeName === 'INPUT') { if (e.key === 'Enter') { e.preventDefault(); embedDone(e.target.closest('figure')); } e.stopPropagation(); return; }
+  if (bmOpen) {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); bmSel = (bmSel + (e.key === 'ArrowDown' ? 1 : -1) + bmItems.length) % Math.max(1, bmItems.length); bmShow(bmBlock.textContent.slice(1)); }
+    else if (e.key === 'Enter') { e.preventDefault(); bmChoose(bmSel); }
+    else if (e.key === 'Escape') { e.preventDefault(); bmHide(); }
+    return;
+  }
+  if (e.key !== 'Enter' || e.shiftKey) return;
+  const cap = e.target.closest('figcaption'), b = cap ? cap.closest('figure') : curBlock();
+  if (cap || (b && b.nodeName === 'BLOCKQUOTE')) {  /* Enter leaves a caption or a quote */
+    e.preventDefault(); let p = cap && b.nextElementSibling; if (!p || p.nodeName !== 'P') { p = newP(); b.after(p); }
+    E.body.focus(); caret(p, false); markEmpty(); queueSave();
+  }
 });
-E.body.addEventListener('click', e => { const p = e.target.closest('[data-pick]'); if (p) { imgTarget = p; imgIn.click(); } });
-imgIn.addEventListener('change', () => {
-  const f = imgIn.files[0]; if (!f || !imgTarget) return;
-  const img = new Image(); img.src = URL.createObjectURL(f); img.alt = '';
-  imgTarget.innerHTML = ''; imgTarget.appendChild(img); imgIn.value = ''; queueSave();
+E.body.addEventListener('click', e => {
+  const f = e.target.closest('figure');
+  if (e.target.closest('[data-rm]')) { const n = f.nextElementSibling; f.remove(); ensureBody(); E.body.focus(); caret(n && n.isConnected && n.nodeName === 'P' ? n : E.body.lastElementChild, false); markEmpty(); queueSave(); }
+  else if (e.target.closest('[data-emb]')) embedDone(f);
+  else if (e.target.closest('a')) e.preventDefault();
 });
 [E.title, E.sum].forEach((el, k) => {
-  el.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); const nx = k ? E.body : E.sum; nx.focus(); caret(nx.firstElementChild || nx, false); } });
+  el.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); const nx = k ? E.body : E.sum; nx.focus(); caret(k ? nx.firstElementChild : nx, false); markEmpty(); } });
   el.addEventListener('input', () => { markEmpty(); if (!k) syncSlug(); queueSave(); });
 });
 [E.title, E.sum, E.body].forEach(el => el.addEventListener('paste', e => {
-  e.preventDefault(); const t = (e.clipboardData || window.clipboardData).getData('text/plain');
-  document.execCommand('insertText', false, el === E.body ? t : t.replace(/\s*\n\s*/g, ' '));
+  if (e.target.nodeName === 'INPUT') return;
+  e.preventDefault(); const cd = e.clipboardData, t = cd.getData('text/plain'), fs = [...cd.files].filter(f => /^image\//.test(f.type)), one = el !== E.body || e.target.closest('figcaption');
+  if (!one && fs.length && !t) { addPics(fs); return; }
+  document.execCommand('insertText', false, one ? t.replace(/\s*\n\s*/g, ' ') : t.replace(/\r/g, ''));
 }));
+E.body.addEventListener('dragover', e => { if ([...e.dataTransfer.types].includes('Files')) e.preventDefault(); });
+E.body.addEventListener('drop', e => { if (!e.dataTransfer.files.length) return; e.preventDefault(); addPics([...e.dataTransfer.files], topBlock(e.target)); });
 E.body.addEventListener('focus', markEmpty); E.body.addEventListener('blur', () => { setTimeout(() => { if (!E.bm.matches(':hover')) bmHide(); markEmpty(); }, 120); });
 
-/* selection toolbar */
+/* bar on top */
+E.bar.addEventListener('mousedown', e => { if (e.target.nodeName !== 'INPUT') e.preventDefault(); });
+E.bar.addEventListener('click', e => {
+  const b = e.target.closest('[data-cmd]'); if (!b) return;
+  if (b.dataset.cmd !== 'link') { run(b.dataset.cmd); return; }
+  const s = getSelection(); if (s.isCollapsed || !curBlock()) toast('링크를 걸 글자를 먼저 선택해 주세요'); else { stbPlace(); $('[data-cmd=link]', E.stb).click(); }
+});
+function barState() {
+  const b = curBlock(), n = b && b.nodeName;
+  $$('[data-cmd]', E.bar).forEach(x => {
+    const c = x.dataset.cmd; let on = false;
+    if (b) { if (c === 'h2' || c === 'h3') on = n === c.toUpperCase(); else if (c === 'quote') on = n === 'BLOCKQUOTE'; else if (c === 'list') on = n === 'UL'; else if (c === 'olist') on = n === 'OL'; else if (c === 'center') on = b.classList.contains('center'); else if (/^(bold|italic|underline|strikeThrough)$/.test(c)) { try { on = document.queryCommandState(c); } catch (e) { /* ignore */ } } }
+    x.classList.toggle('on', on);
+  });
+}
+/* bar on a selection */
 const stbHTML = E.stb.innerHTML;
 let linkRange = null;
 function stbPlace() {
@@ -889,141 +1107,198 @@ function stbPlace() {
   E.stb.classList.add('on');
   const w = E.stb.offsetWidth;
   E.stb.style.left = clamp(r.left + r.width / 2 - w / 2, 8, innerWidth - w - 8) + 'px';
-  E.stb.style.top = Math.max(68, r.top - 52) + 'px';
+  E.stb.style.top = Math.max(116, r.top - 52) + 'px';
   $$('[data-cmd]', E.stb).forEach(b => { try { b.classList.toggle('on', ['bold', 'italic', 'underline', 'strikeThrough'].includes(b.dataset.cmd) && document.queryCommandState(b.dataset.cmd)); } catch (e) { /* ignore */ } });
 }
-document.addEventListener('selectionchange', () => { if (current === 'write') { stbPlace(); } });
+document.addEventListener('selectionchange', () => { if (current === 'write') { stbPlace(); barState(); } });
 E.stb.addEventListener('mousedown', e => { if (e.target.nodeName !== 'INPUT') e.preventDefault(); });
 E.stb.addEventListener('click', e => {
+  if (e.target.closest('[data-ok]')) { linkDone(true); return; }
   const b = e.target.closest('[data-cmd]'); if (!b) return;
-  const c = b.dataset.cmd, blk = curBlock();
-  if (c === 'link') {
-    linkRange = getSelection().getRangeAt(0).cloneRange();
-    E.stb.innerHTML = '<input type="url" placeholder="https:// 링크 붙여넣기" aria-label="링크 주소"><button data-ok>적용</button>';
-    $('input', E.stb).focus(); return;
-  }
-  if (c === 'h2') document.execCommand('formatBlock', false, blk && blk.nodeName === 'H2' ? 'p' : 'h2');
-  else if (c === 'quote') document.execCommand('formatBlock', false, blk && blk.nodeName === 'BLOCKQUOTE' ? 'p' : 'blockquote');
-  else if (c === 'list') document.execCommand('insertUnorderedList');
-  else document.execCommand(c);
-  stbPlace(); queueSave();
+  if (b.dataset.cmd !== 'link') { run(b.dataset.cmd); return; }
+  linkRange = getSelection().getRangeAt(0).cloneRange();
+  E.stb.innerHTML = '<input type="url" placeholder="https:// 링크 붙여넣기" aria-label="링크 주소"><button data-ok>적용</button>';
+  $('input', E.stb).focus();
 });
 function linkDone(apply) {
-  const v = ($('input', E.stb) || {}).value || '';
-  E.stb.innerHTML = stbHTML;
-  const r = linkRange; linkRange = null;
+  const v = ($('input', E.stb) || {}).value || '', r = linkRange;
+  E.stb.innerHTML = stbHTML; linkRange = null;
   if (!r) return;
   E.body.focus(); const s = getSelection(); s.removeAllRanges(); s.addRange(r);
-  if (apply && /^https?:\/\/\S+$/.test(v.trim())) { document.execCommand('createLink', false, v.trim()); queueSave(); }
+  if (apply && webUrl(v.trim())) { document.execCommand('createLink', false, webUrl(v.trim())); queueSave(); }
   else if (apply && v.trim()) toast('https:// 로 시작하는 주소를 넣어 주세요');
   stbPlace();
 }
 E.stb.addEventListener('keydown', e => { if (e.target.nodeName !== 'INPUT') return; if (e.key === 'Enter') { e.preventDefault(); linkDone(true); } if (e.key === 'Escape') { e.preventDefault(); linkDone(false); } });
-E.stb.addEventListener('click', e => { if (e.target.closest('[data-ok]')) linkDone(true); });
+document.addEventListener('pointerdown', e => { if (linkRange && !E.stb.contains(e.target)) { E.stb.innerHTML = stbHTML; linkRange = null; E.stb.classList.remove('on'); } });
 
-/* cover */
-const cover = $('#wCover'), coverIn = $('#wCoverIn'), coverHTML = cover.innerHTML;
-function setCover(file) {
-  if (!file || !file.type.startsWith('image/')) return;
-  cover.classList.add('has');
-  cover.innerHTML = `<img alt="커버 이미지 미리보기" src="${URL.createObjectURL(file)}"><button class="btn d rm" type="button">커버 지우기</button>`;
-  toast('커버는 이 화면에서만 미리 보여요 (임시저장에는 포함되지 않아요)');
+/* cover — coverId is a picture in this browser (p…) or a published path (content/…) */
+const cover = $('#wCover'), coverHTML = cover.innerHTML;
+async function showCover(id) {
+  coverId = id || ''; const p = coverId && !coverId.startsWith('content/') ? await getPic(coverId) : null;
+  if (coverId && !p && !coverId.startsWith('content/')) coverId = '';
+  cover.classList.toggle('has', !!coverId);
+  cover.innerHTML = coverId ? `<img alt="커버 이미지" src="${p ? p.url : esc(coverId)}"><button class="btn d rm" type="button">커버 지우기</button>` : coverHTML;
 }
-cover.addEventListener('change', e => { if (e.target.id === 'wCoverIn') setCover(e.target.files[0]); });
-cover.addEventListener('click', e => { if (e.target.closest('.rm')) { e.preventDefault(); cover.classList.remove('has'); cover.innerHTML = coverHTML; } else if (cover.classList.contains('has')) e.preventDefault(); });
+async function setCover(file) { const id = await addPic(file); if (id) { await showCover(id); queueSave(); } }
+cover.addEventListener('change', e => { if (e.target.id === 'wCoverIn' && e.target.files[0]) setCover(e.target.files[0]); });
+cover.addEventListener('click', e => { if (e.target.closest('.rm')) { e.preventDefault(); showCover(''); queueSave(); } else if (cover.classList.contains('has')) e.preventDefault(); });
 cover.addEventListener('dragover', e => { e.preventDefault(); cover.classList.add('over'); });
 cover.addEventListener('dragleave', () => cover.classList.remove('over'));
-cover.addEventListener('drop', e => { e.preventDefault(); cover.classList.remove('over'); setCover(e.dataTransfer.files[0]); });
+cover.addEventListener('drop', e => { e.preventDefault(); cover.classList.remove('over'); if (e.dataTransfer.files[0]) setCover(e.dataTransfer.files[0]); });
 
 /* side panel */
+const allTopics = () => [...new Set([...D.topics, ...D.notes.flatMap(n => n.topics), ...extraTopics])];
 function renderTopics() {
-  $('#wTopics').innerHTML = [...D.topics, ...extraTopics].map(t => `<button type="button" data-t="${esc(t)}" aria-pressed="${topicsOn.has(t)}">${esc(t)}</button>`).join('') + '<button type="button" data-new>+ 새 주제</button>';
+  $('#wTopics').innerHTML = allTopics().map(t => `<button type="button" data-t="${esc(t)}" aria-pressed="${topicsOn.has(t)}">${esc(t)}</button>`).join('') + '<button type="button" data-new>+ 새 주제</button>';
 }
 $('#wTopics').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.hasAttribute('data-new')) {
     const inp = Object.assign(document.createElement('input'), { placeholder: '주제 이름', maxLength: 12 });
-    b.replaceWith(inp); inp.focus();
-    const done = ok => { const v = inp.value.trim(); if (ok && v && ![...D.topics, ...extraTopics].includes(v)) { extraTopics.push(v); topicsOn.add(v); } renderTopics(); queueSave(); };
-    inp.addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); done(true); } if (ev.key === 'Escape') done(false); });
+    b.replaceWith(inp); inp.focus(); let over = false;
+    const done = ok => { if (over) return; over = true; const v = inp.value.trim(); if (ok && v) { if (!allTopics().includes(v)) extraTopics.push(v); topicsOn.add(v); } renderTopics(); queueSave(); };
+    inp.addEventListener('keydown', ev => { if (ev.isComposing) return; if (ev.key === 'Enter') { ev.preventDefault(); done(true); } if (ev.key === 'Escape') done(false); });
     inp.addEventListener('blur', () => done(true));
     return;
   }
   const t = b.dataset.t; topicsOn.has(t) ? topicsOn.delete(t) : topicsOn.add(t); b.setAttribute('aria-pressed', String(topicsOn.has(t))); queueSave();
 });
-$('#wType').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; wType = b.textContent; $$('#wType button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); queueSave(); });
-$('#wSum').addEventListener('input', () => { $('#wSumCnt').textContent = `${$('#wSum').value.length} / 120`; queueSave(); });
+$('#wType').innerHTML = D.TYPES.map(t => `<button type="button" aria-pressed="false">${t}</button>`).join('');
+const showType = () => $$('#wType button').forEach(x => x.setAttribute('aria-pressed', String(x.textContent === wType)));
+$('#wType').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; wType = b.textContent; showType(); queueSave(); });
 $('#wSlug').addEventListener('input', () => { slugTouched = true; queueSave(); });
-$('#wDate').addEventListener('change', queueSave);
-$$('input[name=vis]').forEach(r => r.addEventListener('change', queueSave));
+$('#wDate').addEventListener('change', () => { syncSlug(); queueSave(); });
 function syncSlug() {
-  if (slugTouched) return;
-  const s = E.title.textContent.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-  $('#wSlug').value = s || 'note-' + ($('#wDate').value || today()).replace(/-/g, '');
+  if (slugTouched || editing) return;
+  const s = E.title.textContent.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 60).replace(/^-|-$/g, '');
+  /* a mostly Korean title leaves only scraps of Latin letters — use the date instead */
+  const base = s.length >= 4 && !/[가-힣]/.test(E.title.textContent) ? s : ($('#wDate').value || today()).replace(/-/g, '');
+  let v = base, k = 2; while (D.notes.some(n => n.id === v)) v = base + '-' + k++;
+  $('#wSlug').value = v;
 }
-function stats() {
-  const n = (E.title.textContent + E.sum.textContent + E.body.textContent).length;
-  $('#wStat').textContent = `${n.toLocaleString('ko-KR')}자 · 약 ${Math.max(1, Math.round(n / 500))}분 읽기 · 자동 저장 켜짐`;
+const minutes = () => Math.max(1, Math.round(E.body.textContent.length / 500));
+function stats() { $('#wStat').textContent = `${(E.title.textContent + E.body.textContent).length.toLocaleString('ko-KR')}자 · 약 ${minutes()}분 읽기`; }
+function draftBody() { const c = E.body.cloneNode(true); $$('img[data-id]', c).forEach(i => i.removeAttribute('src')); $$('figure[data-url]', c).forEach(f => { f.innerHTML = ''; }); $$('.empty', c).forEach(p => p.classList.remove('empty')); return c.innerHTML; }
+function saveNow() {
+  clearTimeout(saveT); saveT = 0;
+  const ok = store.set(draftKey(), { title: E.title.textContent, sum: E.sum.textContent, body: draftBody(), type: wType, topics: [...topicsOn], extra: extraTopics, slug: $('#wSlug').value, slugTouched, date: $('#wDate').value, cover: coverId, t: Date.now() });
+  $('#wSaved').textContent = ok ? `임시저장됨 · ${hhmm(new Date())}` : '이 브라우저에서는 임시저장이 꺼져 있어요';
 }
-function queueSave() {
-  stats(); clearTimeout(saveT);
-  saveT = setTimeout(() => {
-    const ok = store.set(DRAFT, {
-      title: E.title.textContent, sum: E.sum.textContent, body: E.body.innerHTML, type: wType, topics: [...topicsOn], extra: extraTopics,
-      summary: $('#wSum').value, slug: $('#wSlug').value, slugTouched, date: $('#wDate').value, vis: ($('input[name=vis]:checked') || {}).value, t: Date.now()
-    });
-    $('#wSaved').textContent = ok ? `임시저장됨 · ${hhmm(new Date())}` : '이 브라우저에서는 임시저장이 꺼져 있어요';
-  }, 600);
+function queueSave() { if (busy) return; stats(); clearTimeout(saveT); saveT = setTimeout(saveNow, 600); }
+addEventListener('pagehide', () => { if (saveT) saveNow(); });
+
+async function setBody(html) {
+  E.body.innerHTML = html || '<p><br></p>';
+  $$('figure', E.body).forEach(f => {
+    f.contentEditable = 'false';
+    if (f.dataset.url) { f.className = 'embed'; f.innerHTML = embedHTML(f.dataset.url) + X; return; }
+    if (!$('img', f)) { f.remove(); return; }
+    if (!$('.fx', f)) $('img', f).insertAdjacentHTML('afterend', X);
+    let c = $('figcaption', f); if (!c) { c = document.createElement('figcaption'); f.append(c); }
+    c.contentEditable = 'true'; c.dataset.ph = '사진 설명을 입력하세요 (선택)';
+  });
+  $$('hr', E.body).forEach(h => { h.contentEditable = 'false'; });
+  for (const i of $$('img[data-id]', E.body)) { const p = await getPic(i.dataset.id); if (p) i.src = p.url; else i.closest('figure').remove(); }
+  ensureBody();
+  if (/^(FIGURE|HR)$/.test(E.body.lastElementChild.nodeName)) E.body.append(newP());
 }
-function loadDraft() {
-  const d = store.get(DRAFT);
-  $('#wDate').value = today();
-  if (d && typeof d === 'object') {
-    E.title.textContent = d.title || ''; E.sum.textContent = d.sum || '';
-    E.body.innerHTML = d.body || BODY0;
-    $$('img', E.body).forEach(img => { if (/^blob:/.test(img.getAttribute('src') || '')) { const p = img.parentNode; p.innerHTML = '<span>IMAGE · 눌러서 다시 올리기</span>'; } });
-    wType = d.type === '에세이' ? '에세이' : '노트';
-    topicsOn = new Set(Array.isArray(d.topics) ? d.topics : []); extraTopics = Array.isArray(d.extra) ? d.extra : [];
-    $('#wSum').value = d.summary || ''; $('#wSlug').value = d.slug || 'note-title'; slugTouched = !!d.slugTouched;
-    if (d.date) $('#wDate').value = d.date;
-    const v = $(`input[name=vis][value="${d.vis}"]`); if (v) v.checked = true;
-    if (d.t) $('#wSaved').textContent = `임시저장됨 · ${hhmm(new Date(d.t))}`;
-  } else { E.body.innerHTML = BODY0; syncSlug(); }
-  $$('#wType button').forEach(x => x.setAttribute('aria-pressed', String(x.textContent === wType)));
-  $('#wSumCnt').textContent = `${$('#wSum').value.length} / 120`;
-  renderTopics(); markEmpty(); stats();
+/* open the editor on a new note ('') or on a published one */
+async function openEditor(id) {
+  if (loadedFor === id) return;
+  if (saveT) saveNow();
+  loadedFor = id; editing = id; if (preview) togglePreview();
+  const n = id && D.notes.find(x => x.id === id), d = store.get(draftKey());
+  $('#wDate').max = today(); $('#wCrumb').textContent = id ? '글 수정' : '새 글';
+  $('#wPublish').textContent = id ? '수정 발행' : '발행하기'; $('#wSlug').readOnly = !!id; $('#wDrop').hidden = !(id && d);
+  let v;
+  if (d && typeof d === 'object') { v = d; $('#wSaved').textContent = d.t ? `임시저장됨 · ${hhmm(new Date(d.t))}` : ''; }
+  else if (n) {
+    v = { title: n.title, sum: n.sum, type: n.type, topics: n.topics, slug: n.id, date: n.date, cover: n.cover };
+    $('#wSaved').textContent = '글을 불러오는 중…'; $('#wPublish').disabled = true;
+    try { v.body = clean(await noteBody(n)); } catch (e) { loadedFor = null; dialog('글을 불러오지 못했어요', '새로고침한 뒤 다시 열어 주세요.'); location.hash = '#note-' + id; return; }
+    if (loadedFor !== id) return;
+    $('#wSaved').textContent = '';
+  } else { v = { topics: [] }; $('#wSaved').textContent = ''; }
+  $('#wPublish').disabled = false;
+  E.title.textContent = v.title || ''; E.sum.textContent = v.sum || '';
+  wType = D.TYPES.includes(v.type) ? v.type : D.TYPES[0]; topicsOn = new Set(v.topics || []); extraTopics = v.extra || [];
+  slugTouched = !!v.slugTouched; $('#wDate').value = v.date && v.date <= today() ? v.date : today(); $('#wSlug').value = v.slug || '';
+  await setBody(v.body); await showCover(v.cover);
+  if (!slugTouched) syncSlug();
+  showType(); renderTopics(); markEmpty(); stats();
+  if (!E.title.textContent) E.title.focus();
 }
-$('#wPreview').addEventListener('click', () => {
-  preview = !preview; E.main.classList.toggle('pv', preview);
-  [E.title, E.sum, E.body].forEach(el => el.setAttribute('contenteditable', String(!preview)));
-  $$('figcaption', E.body).forEach(el => el.setAttribute('contenteditable', String(!preview)));
+function dropDraft() {
+  clearTimeout(saveT); saveT = 0;
+  $$('img[data-id]', E.body).forEach(i => idb.del(i.dataset.id)); if (coverId && !coverId.startsWith('content/')) idb.del(coverId);
+  try { localStorage.removeItem(draftKey()); } catch (e) { /* ignore */ }
+  loadedFor = null;
+}
+$('#wDrop').addEventListener('click', async () => { if (await ask('고친 내용을 버릴까요?', '발행되어 있는 글로 되돌려요.', '버리기')) { const id = editing; dropDraft(); openEditor(id); } });
+function togglePreview() {
+  preview = !preview; E.main.classList.toggle('pv', preview); E.bar.classList.toggle('off', preview);
+  [E.title, E.sum, E.body, ...$$('figcaption', E.body)].forEach(el => el.setAttribute('contenteditable', String(!preview)));
   $('#wPreview').textContent = preview ? '편집으로 돌아가기' : '미리보기';
   $('#wPreview').setAttribute('aria-pressed', String(preview));
   bmHide(); E.stb.classList.remove('on');
+}
+$('#wPreview').addEventListener('click', togglePreview);
+$('#wPublish').addEventListener('click', async () => {
+  if (busy) return;
+  const title = E.title.textContent.trim(), slug = $('#wSlug').value.trim().toLowerCase();
+  if (!title) { toast('제목을 먼저 적어 주세요'); E.title.focus(); return; }
+  if (!E.body.textContent.trim() && !$('figure', E.body)) { toast('본문을 적어 주세요'); E.body.focus(); return; }
+  if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) { toast(ERR.slug); $('#wSlug').focus(); return; }
+  if ($('#wDate').value > today() || !$('#wDate').value) { toast(ERR.date); $('#wDate').focus(); return; }
+  saveNow(); busy = true; const btn = $('#wPublish'), label = btn.textContent; btn.disabled = true; btn.textContent = '발행 중…'; E.main.inert = true;
+  try {
+    const c = E.body.cloneNode(true), images = [];
+    $$('figure', c).forEach(f => { if (!f.dataset.url && !$('img', f)) { f.remove(); return; } const k = $('figcaption', f); if (k && !k.textContent.trim()) k.remove(); else if (k) $('img', f).alt = k.textContent.trim(); });
+    while (c.lastElementChild && c.lastElementChild.nodeName === 'P' && !c.lastElementChild.textContent.trim()) c.lastElementChild.remove();
+    const local = $$('img[data-id]', c), all = local.length + (coverId && !coverId.startsWith('content/') ? 1 : 0); let k = 0;
+    const up = async id => { btn.textContent = `사진 ${++k}/${all}`; const p = await sendPic(id, slug); return p; };
+    for (const i of local) i.setAttribute('src', await up(i.dataset.id));
+    $$('img', c).forEach(i => i.setAttribute('src', i.getAttribute('src').replace(RAW, '')));
+    const cov = coverId.startsWith('content/') ? coverId : coverId ? await up(coverId) : ''; if (cov) images.push(cov);
+    btn.textContent = '발행 중…';
+    const body = clean(c.innerHTML).replace(/<p><\/p>/g, '');
+    images.push(...[...body.matchAll(/<img src="([^"]+)"/g)].map(m => m[1]));  /* what is really in the text, pictures from an earlier version included */
+    const { note } = await api('notes', { action: editing ? 'edit' : 'create', slug, title, sum: E.sum.textContent.trim(), type: wType, topics: [...topicsOn], date: $('#wDate').value, min: minutes(), cover: cov, images: [...new Set(images)], body });
+    dropDraft(); setPending(note.id, { note, body });
+    toast('발행했어요. 1분쯤 뒤면 누구나 볼 수 있어요.'); location.hash = '#note-' + note.id;
+    watchDeploy(s => s.includes(note.updated), '이제 누구나 이 글을 볼 수 있어요');
+  } catch (e) { failed(e, '발행하지 못했어요'); } finally { busy = false; btn.disabled = false; btn.textContent = label; E.main.inert = false; }
 });
-$('#wPublish').addEventListener('click', () => {
-  if (!E.title.textContent.trim()) { toast('제목을 먼저 적어 주세요'); E.title.focus(); return; }
-  dialog('아직 발행할 곳이 연결되지 않았어요', '이 화면은 글쓰기 흐름을 확인하는 데모예요. 쓴 내용은 이 브라우저에만 임시저장되고, 사이트에 실제로 올라가지는 않아요.');
-});
-loadDraft();
+refreshNotes();
 
 /* ================= ROUTER ================= */
 const pages = Object.fromEntries($$('[data-page]').map(p => [p.dataset.page, p]));
-const TITLES = { home: 'brilliant.in.practice', work: 'Work — brilliant.in.practice', about: 'About — brilliant.in.practice', self: 'Self — brilliant.in.practice', notes: 'Notes — brilliant.in.practice', 'notes-soon': 'Notes — brilliant.in.practice', write: '새 글 — brilliant.in.practice' };
+const TITLES = { home: 'brilliant.in.practice', work: 'Work — brilliant.in.practice', about: 'About — brilliant.in.practice', self: 'Self — brilliant.in.practice', notes: 'Notes — brilliant.in.practice', 'notes-soon': 'Notes — brilliant.in.practice', write: '글쓰기 — brilliant.in.practice', login: '로그인 — brilliant.in.practice' };
+const LOGIN = { none: 'GitHub 계정으로 로그인하면 글을 쓰고 발행할 수 있어요.', failed: '로그인을 마치지 못했어요. 다시 눌러 주세요.', denied: '이 계정으로는 글을 쓸 수 없어요. khyunaa 계정으로 로그인해 주세요.', setup: '로그인 연결이 아직 안 됐어요. Vercel에 GitHub 앱 정보를 넣으면 열려요.' };
 let current = null;
 function route() {
   const h = location.hash.slice(1);
   let page = 'home', arg = null, m, anchor = null;
-  if (!NOTES_OPEN && (h === 'notes' || h === 'note' || h === 'write' || /^note-\d\d$/.test(h))) { page = 'notes-soon'; if (h !== 'notes') history.replaceState(null, '', '#notes'); }
+  const open = D.notes.length > 0;
+  if (/^(write|edit-)/.test(h)) {
+    let back = ''; if (h === 'write' && owner()) try { back = sessionStorage.getItem('bip-return') || ''; sessionStorage.removeItem('bip-return'); } catch (e) { /* ignore */ }
+    if (/^#edit-/.test(back)) { location.replace(back); return; }
+    m = /^edit-([a-z0-9-]+)$/.exec(h);
+    if (!owner() || /^write-/.test(h)) { page = 'login'; $('#loginMsg').textContent = LOGIN[h.slice(6)] || LOGIN.none; }
+    else if (m && !D.notes.some(n => n.id === m[1])) { page = open ? 'notes' : 'notes-soon'; history.replaceState(null, '', '#notes'); }
+    else { page = 'write'; arg = m ? m[1] : ''; }
+  }
+  else if (h === 'notes' || (!open && /^note(-|$)/.test(h))) { page = open ? 'notes' : 'notes-soon'; if (h !== 'notes') history.replaceState(null, '', '#notes'); }
   else if (h === 'contact') anchor = 'cta';
-  else if (pages[h] && h !== 'project' && h !== 'note' && h !== 'notes-soon') page = h;
+  else if (pages[h] && h !== 'project' && !/^(note|notes-soon|login)$/.test(h)) page = h;
   else if ((m = /^project-(\d\d)$/.exec(h)) && D.works.some(w => w.id === m[1])) { page = 'project'; arg = m[1]; }
-  else if ((m = /^note-(\d\d)$/.exec(h)) && D.notes.some(n => n.id === m[1])) { page = 'note'; arg = m[1]; }
+  else if ((m = /^note-([a-z0-9-]+)$/.exec(h)) && D.notes.some(n => n.id === m[1])) { page = 'note'; arg = m[1]; }
   else if ((m = /^self-([a-z0-9-]+)$/.exec(h)) && D.selfs.some(s => s.key === m[1])) { page = 'self'; anchor = h; }
   current = page;
   Object.values(pages).forEach(p => p.classList.toggle('on', p.dataset.page === page));
   document.body.classList.toggle('writing', page === 'write');
-  const navKey = { project: 'work', note: 'notes', write: 'notes', 'notes-soon': 'notes' }[page] || page;
+  const navKey = { project: 'work', note: 'notes', write: 'notes', login: 'notes', 'notes-soon': 'notes' }[page] || page;
   $$('[data-nav]').forEach(a => a.dataset.nav === navKey ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   bmHide(); E.stb.classList.remove('on');
   if (spy && page !== 'project') { spy.disconnect(); spy = null; }
@@ -1034,7 +1309,7 @@ function route() {
   if (page === 'work') applyWork(true);
   if (page === 'project') renderProject(arg);
   if (page === 'note') renderNote(arg);
-  if (page === 'write' && !E.title.textContent) setTimeout(() => E.title.focus(), 60);
+  if (page === 'write') openEditor(arg); else if (saveT) saveNow();
   if (pendingGoto) { const g = $('#' + pendingGoto); pendingGoto = null; if (g) setTimeout(() => g.scrollIntoView({ behavior: 'auto' }), 80); }
   observe(pages[page]);
   if (window.HTF) { HTF.scan(pages[page]); HTF.scan($('#ft')); }

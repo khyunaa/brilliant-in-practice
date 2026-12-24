@@ -1,6 +1,6 @@
 # brilliant.in.practice
 
-김현아의 개인 포트폴리오·아카이브 사이트. 빌드 과정이 없는 정적 사이트(HTML·CSS·JS)이고, Vercel로 배포합니다.
+김현아의 개인 포트폴리오·아카이브 사이트. 빌드 과정이 없는 정적 사이트(HTML·CSS·JS)에 글쓰기용 Vercel 함수(api/)가 붙어 있고, Vercel로 배포합니다.
 
 ## 구조
 
@@ -17,12 +17,19 @@ assets/site.js      동작 — 화면 이동, 심볼 인트로, 캐러셀, 인�
 ## 콘텐츠 바꾸기
 
 - 작업·노트·인터뷰·활동 이력은 `assets/data.js`만 고치면 됩니다. 작업 상세(케이스 스터디)는 `assets/cases.js`, 이미지는 `assets/works/<작업>/`. 작업에 `band: false`를 넣으면 Work 페이지에만 보이고 Home의 Selected work 띠에는 안 나옵니다.
-- 작업 12개와 노트 18개는 아직 자리 표시 내용입니다.
-- 화면 주소: `#home` `#work` `#about` `#notes` `#write` `#project-01`~`12` `#note-01`~`18`, `#contact`(Home 하단 연락 카드로 이동)
+- 화면 주소: `#home` `#work` `#about` `#notes` `#write` `#project-01`~ `#note-<글 주소>` `#edit-<글 주소>`, `#contact`(Home 하단 연락 카드로 이동)
 - Home 구성(2026.12.13 밤): 하프톤 포털 히어로 → Experience 타임라인 축약판 → Selected work(작업 카드가 한 줄로 계속 흐름, 마우스·포커스에서 멈춤) → What I do → A few sides of me(가챠) → Notes(3편 이상일 때) → Let’s talk → 푸터
 - 색: sui.io 무채색 체계(검정 · 흰색 · 회색 #F4F5F7–#131518), 포인트 파랑 없음. 색 토큰은 site.css :root(어두움)와 .light(밝음)
-- 콘텐츠는 assets/data.js: works(후보 6개 — 연도·역할은 비어 있음), notes(자리 표시), interviews(질문 영어 · 답변 한국어), timeline(시작·끝 월, 분류, home 순서)
+- 콘텐츠는 assets/data.js: works(후보 6개 — 연도·역할은 비어 있음), interviews(질문 영어 · 답변 한국어), timeline(시작·끝 월, 분류, home 순서)
 - 밝은 구간은 `.light` 클래스가 색 변수를 흰 배경용으로 바꿔요
+
+## 노트 쓰기
+
+- `#write`에서 GitHub(khyunaa)로 로그인해 쓰고 발행합니다. 발행 · 수정 · 삭제는 각각 main 커밋 하나이고, Vercel이 다시 배포하면 공개됩니다.
+- 글은 `content/notes.js`(목록) · `content/notes/<주소>.json`(본문) · `content/notes/img/<주소>/`(사진). 손으로 고치지 말고 에디터를 쓰세요. 첫 글이 생기면 Notes가 저절로 열립니다.
+- 함수: `api/login` · `callback` · `logout`(로그인), `image`(사진), `notes`(발행 · 수정 · 삭제), `_lib.js`(공통 — 모든 쓰기 권한 확인)
+- Vercel 환경 변수: `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` — 이 저장소에만 설치한 GitHub 앱(Contents: Read and write, 콜백 `https://<도메인>/api/callback`). 도메인을 바꾸면 앱에 콜백 주소를 추가하세요.
+- 사이트에서 글이 발행되면 main이 앞서 나가므로, 로컬에서 푸시하기 전에 항상 pull(rebase) 하세요.
 
 ## 로컬에서 보기
 

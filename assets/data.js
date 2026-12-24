@@ -26,17 +26,11 @@ window.BIP = (() => {
     x: [22, 70, 34, 80, 18, 52, 60, 44, 26][i] + '%', y: [86, 20, 70, 90, 30, 54, 78, 40, 62][i] + '%' }));  /* 12.15: detail content comes from cases.js by name */
   const meta = w => [CAT[w.cat], w.year, ...w.tags].filter(Boolean).join(' · ');
 
-  /* notes — placeholders until real notes exist (body language: decision ⑪) */
+  /* notes — written in the site's own editor (#write), kept in content/notes.js. Here: the types and the first topics to pick from */
   const TYPES = ['Study note', 'Essay', 'Process'];
   const topics = ['Typography', 'UX', 'AI'];
-  const notes = [
-    ['Essay', 'Typography', 'Title of the latest note', '2026-12-12', 5],
-    ['Study note', 'Typography', 'Note title — one thing I learned, in a sentence', '2026-12-08', 5],
-    ['Essay', 'UX', 'Note title — one thought, in a sentence', '2026-11-24', 4],
-    ['Process', 'AI', 'Note title — one thing I made, and how', '2026-11-10', 6]
-  ].map(([type, topic, title, date, min], i) => ({ id: pad(i + 1), type, topic, title, date, when: fmtDate(date), min,
-    sum: 'A two- or three-sentence summary — what I learned, and what changed.',
-    x: (20 + (i * 37) % 60) + '%', y: (15 + (i * 53) % 70) + '%' }));
+  const toNote = n => ({ ...n, topics: n.topics || [], topic: (n.topics || [])[0] || '', when: fmtDate(n.date) });
+  const notes = (window.BIP_NOTES || []).map(toNote);
 
   /* interview — questions in English, answers in the original Korean with spelling fixed (decision ⑪) */
   const interviews = [
@@ -142,5 +136,5 @@ window.BIP = (() => {
     return t.s[0] === t.e[0] ? `${MON[t.s[1] - 1]} – ${MON[t.e[1] - 1]} ${t.e[0]}` : `${f(t.s)} – ${f(t.e)}`;
   };
 
-  return { pad, CAT, CAT_ORDER, meta, works, notes, TYPES, topics, interviews, selfs, timeline, press, TL_CATS, period, fmtDate, ivDate: 'Sep 20, 2026' };
+  return { pad, CAT, CAT_ORDER, meta, works, notes, toNote, TYPES, topics, interviews, selfs, timeline, press, TL_CATS, period, fmtDate, ivDate: 'Sep 20, 2026' };
 })();
