@@ -714,7 +714,10 @@ body.writing .hd,body.writing .ft{display:none}
 /* notes: owner's buttons, real pictures and embeds, editor bar (12.24) */
 .own{display:flex;gap:8px;margin-top:20px}.own[hidden]{display:none}
 .art-hd .own{margin-top:4px}
-.olog{display:inline-block;margin-top:40px;padding:8px 0;font-size:13px;color:var(--line2)}.olog:hover{color:var(--muted)}.olog[hidden]{display:none}
+.olog{position:absolute;right:0;top:calc(var(--hd) + clamp(56px,7vw,96px));padding:8px 0;font-size:14px;font-weight:700;color:var(--muted)}.olog:hover{color:var(--ink)}.olog[hidden]{display:none}
+.hr{justify-self:end;display:flex;align-items:center;gap:4px}.hr [hidden]{display:none}
+@media(max-width:640px){.hr{display:none}}
+.fr2{display:flex;align-items:center;gap:20px}.fr2 a:hover{color:var(--ink)}.fr2 [hidden]{display:none}
 .nt .lh[hidden]{display:none!important}
 .nf.solo{grid-template-columns:1fr;min-height:280px}
 .nf .ph,.art-cover{position:relative;overflow:hidden}
