@@ -754,7 +754,7 @@ body.writing .hd,body.writing .ft{display:none}
 .btn:disabled{opacity:.5;cursor:default}
 .wb .btn[hidden],.dlg .btn[hidden]{display:none}
 .e-body span{font-weight:inherit!important}
-/* the editor is light (12.26); its preview goes dark like the published note */
+/* the editor and the published note are light (12.26); the notes list stays dark */
 [data-page=write]{background:var(--bg);color:var(--ink);min-height:100svh}
 [data-page=write].light{color-scheme:light}
 .light .wb,.light .wt{background:rgb(255 255 255 / .92)}
@@ -764,3 +764,9 @@ body.writing .hd,body.writing .ft{display:none}
 .light .stb button:hover,.light .stb button.on{background:rgb(255 255 255 / .18)}.light .stb .sep{background:rgb(255 255 255 / .25)}.light .stb input{background:rgb(255 255 255 / .14)}
 .light .seg button[aria-pressed=true]{background:#fff}
 .light .bm{box-shadow:0 8px 28px rgb(0 0 0 / .12)}
+[data-page=note].light{padding-bottom:1px}
+.light .prose{color:#222529}
+.light .more .cards a:hover,.light .pn a:hover{background:var(--raised)}
+body.reading .prog{mix-blend-mode:difference}
+body.writing .toast,body.reading .toast{background:#000;color:#fff}
+.pv .drop .rm{display:none}

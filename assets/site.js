@@ -479,7 +479,7 @@ $('#prows').innerHTML = D.CAT_ORDER.map(c => { const n = D.works.filter(w => w.c
 
 /* selected work — every project as a row of cards that keeps looping (pauses on hover/focus) */
 const wTrack = $('#wtrack');
-const wImg = w => w.thumb ? `<div class="ph has" style="--x:${w.x};--y:${w.y}"><img src="assets/works/${w.thumb}?v=202612260020" alt="" width="688" height="480" loading="lazy" decoding="async">${w.mini ? '<span class="mini">Mini project</span>' : ''}</div>` : ph(w);
+const wImg = w => w.thumb ? `<div class="ph has" style="--x:${w.x};--y:${w.y}"><img src="assets/works/${w.thumb}?v=202612260035" alt="" width="688" height="480" loading="lazy" decoding="async">${w.mini ? '<span class="mini">Mini project</span>' : ''}</div>` : ph(w);
 const wCard = (w, dup) => `<a class="wc" href="#project-${w.id}"${dup ? ' aria-hidden="true" tabindex="-1"' : ''}>${wImg(w)}<div lang="ko"><h3>${w.name}</h3><p class="ln">${esc(w.line)}</p><p>${D.meta(w)}</p></div></a>`;
 let wReps = 0;
 function buildMarquee() {
@@ -621,7 +621,7 @@ function renderProject(id) {
   const facts = [['기간', w.timeline], ['팀', w.team], ['역할', w.role], ['도구', w.tools]].filter(f => f[1]);
   const did = w.did || [], links = w.links || [], secs = (w.cs || []).filter(c => c.title);
   const gl = w.glance ? [['문제', w.glance.problem], ['해결', w.glance.solution], ['결과', w.glance.outcome]].filter(g => g[1]) : [];
-  const V = '?v=202612260020';
+  const V = '?v=202612260035';
   /* 12.17: a .webm file is a muted looping clip — WebM (VP9) first, the .mp4 beside it for older Safari, the -poster.jpg until it plays.
      Clips play only while on screen (vidIO below) and never autoplay when reduced motion is on — then they show controls instead. */
   /* entry [file, caption, alt, width, height] — width/height give the clip its shape before it loads; .fr is the frame the 'duo' layout draws */
@@ -857,7 +857,7 @@ function renderNote(id) {
     <div class="art">
       <div class="prose" lang="ko" id="nBody" aria-busy="true"></div>
       <div class="tags"><div class="t">${[...n.topics, n.type].map(t => `<span>#${esc(t)}</span>`).join('')}</div><button class="btn d" data-copylink>Copy link</button></div>
-      ${older || newer ? `<div class="pn" style="padding-bottom:0">${older ? `<a href="#note-${older.id}"><small>‹ Previous</small><b>${esc(older.title)}</b></a>` : '<span></span>'}${newer ? `<a href="#note-${newer.id}"><small>Next ›</small><b>${esc(newer.title)}</b></a>` : ''}</div>` : ''}
+      ${older || newer ? `<div class="pn" style="padding-bottom:0">${older ? `<a href="#note-${older.id}"><small>‹ Previous</small><b>${esc(older.title)}</b></a>` : '<span></span>'}${newer ? `<a href="#note-${newer.id}"><small>Next ›</small><b>${esc(newer.title)}</b></a>` : '<span></span>'}</div>` : ''}
     </div>
   </article>
   ${more.length ? `<div class="wrap more"><h2 class="t-h2">More notes</h2><div class="cards">${more.map(m => `<a href="#note-${m.id}"><small>${catLine(m)}</small><b>${esc(m.title)}</b><span>${m.when}</span></a>`).join('')}</div></div>` : '<div class="more"></div>'}`;
@@ -1237,7 +1237,7 @@ function dropDraft() {
 }
 $('#wDrop').addEventListener('click', async () => { if (await ask('고친 내용을 버릴까요?', '발행되어 있는 글로 되돌려요.', '버리기')) { const id = editing; dropDraft(); openEditor(id); } });
 function togglePreview() {
-  preview = !preview; E.main.classList.toggle('pv', preview); E.main.closest('.page').classList.toggle('light', !preview);  /* preview = the dark page readers see */ E.bar.classList.toggle('off', preview);
+  preview = !preview; E.main.classList.toggle('pv', preview); E.bar.classList.toggle('off', preview);
   [E.title, E.sum, E.body, ...$$('figcaption', E.body)].forEach(el => el.setAttribute('contenteditable', String(!preview)));
   $('#wPreview').textContent = preview ? '편집으로 돌아가기' : '미리보기';
   $('#wPreview').setAttribute('aria-pressed', String(preview));
@@ -1298,6 +1298,7 @@ function route() {
   current = page;
   Object.values(pages).forEach(p => p.classList.toggle('on', p.dataset.page === page));
   document.body.classList.toggle('writing', page === 'write');
+  document.body.classList.toggle('reading', page === 'note');
   const navKey = { project: 'work', note: 'notes', write: 'notes', login: 'notes', 'notes-soon': 'notes' }[page] || page;
   $$('[data-nav]').forEach(a => a.dataset.nav === navKey ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   bmHide(); E.stb.classList.remove('on');
