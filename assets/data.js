@@ -11,7 +11,7 @@ window.BIP = (() => {
      The detail page draws only what is filled in (site.js renderProject): timeline · team · role · tools, did, links, cover, glance, cs. */
   const works = [
     { name: 'BOLT', cat: 'product', line: '대동물 수의사를 위한 차량 탑재형 현장 진료 시스템', tags: ['Robotics', 'Team'], year: '2026', thumb: 'bolt.jpg', selected: true },
-    { name: 'AXIIS', cat: 'product', line: 'VR 조작 인터페이스를 갖춘 원격 협업 로봇', tags: ['Robotics'], year: '', selected: true, thumb: 'axiis.jpg' },
+    { name: 'AXIIS', cat: 'product', line: 'VR 조작 인터페이스를 갖춘 원격 협업 로봇', tags: ['Robotics'], year: '2026', selected: true, thumb: 'axiis.jpg' },
     { name: 'TOKY', cat: 'uxui', line: '고려대-연세대 정기전 승부예측 서비스', tags: ['Team'], year: '2023–2025', selected: true, thumb: 'toky.jpg',
       links: [['인스타그램', 'https://www.instagram.com/official.toky/']] },
     { name: 'flAsk', cat: 'uxui', line: 'SKY 대학생 커뮤니티 앱', tags: [], year: '', thumb: 'flask.jpg' },
@@ -22,7 +22,7 @@ window.BIP = (() => {
     { name: 'Nikeypoint', cat: 'uxui', line: '정답 데이터 기반 러닝 자세 분석 서비스', tags: ['AI', 'Team'], year: '2024', thumb: 'nikeypoint.jpg', mini: true, band: false },
     { name: '성재네 초밥집', cat: 'product', line: '강화학습 에이전트와 대결하는 3D 턴제 게임', tags: ['AI', '3D', 'Team'], year: '2024', thumb: 'sushi.jpg', mini: true },
     { name: 'Foodragon', cat: 'uxui', line: '다음 식사로 균형을 맞추는 음식 궁합 서비스', tags: ['AI', 'Team'], year: '2024', thumb: 'foodragon.jpg', mini: true, band: false }
-  ].map((w, i) => ({ timeline: '', team: '', role: '', tools: '', ...w, ...((window.BIP_CASES || {})[w.name] || {}), id: pad(i + 1),
+  ].map((w, i) => ({ context: '', timeline: '', team: '', role: '', tools: '', ...w, ...((window.BIP_CASES || {})[w.name] || {}), id: pad(i + 1),
     x: [22, 70, 34, 80, 18, 52, 60, 44, 26][i] + '%', y: [86, 20, 70, 90, 30, 54, 78, 40, 62][i] + '%' }));  /* 12.15: detail content comes from cases.js by name */
   const meta = w => [CAT[w.cat], w.year, ...w.tags].filter(Boolean).join(' · ');
 

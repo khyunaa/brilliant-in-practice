@@ -2,6 +2,9 @@
    the English version is kept in git history, commit before 50차). TOKY · flAsk follow the wording of the user's own 2026 portfolio PDF.
    Tone: paragraphs (about, intro, glance) end in 평서체 '~다'; cards, steps, bullets and captions are short 개조식 lines, as in the PDF.
    data.js merges this into works by name. The detail page draws only what is here (site.js renderProject).
+   Facts row (12.26): context · timeline · team · role · tools, shown as Context / Timeline / Team / Role / Tools.
+   timeline is a year (or year range) unless the months are known; role uses field names (Product Design, UX/UI Design, PM).
+   Anything not known is left out, not guessed.
    Sections: { key, label, title, intro, blocks: [...] } — block types:
    chain   items [[kicker, text]]                       cause → cause, the last one highlighted
    cards   cols, head, items [[kicker, title, text]]
@@ -21,7 +24,7 @@
 window.BIP_CASES = {
   BOLT: {
     about: 'BOLT(Boundless Operational Livestock Technology)는 한우 농가를 방문하는 대동물 수의사를 위한 차량 탑재형 현장 진료 시스템이다. 차량이 진료에 필요한 케어 모듈을 꺼내 주고, 작업대를 겸하는 자율주행 모빌리티 베이스가 모듈을 소 곁까지 옮긴다. 하드웨어를 중심으로 두 개의 앱이 방문 전부터 사후 관리까지 수의사와 농장주를 잇는다.',
-    timeline: '캡스톤 디자인 · 2026', team: '2인 팀', tools: 'Rhino · Figma',
+    context: 'KIID 졸업전시', timeline: '2026', team: '2명', role: 'Product Design · UX/UI Design', tools: 'Rhino · Figma',
     did: [
       '수의사 · 농장주 · 인공수정사와 한우 농가 현장 리서치를 진행하고, 14개의 페인 포인트로 종합함.',
       '콜드체인 장비, 약품 요건, 보정 장비를 조사하고, 시스템이 대형 차량 트렁크에 들어가는지 검증함.',
@@ -97,7 +100,7 @@ window.BIP_CASES = {
 
   AXIIS: {
     about: 'AXIIS는 멀리 있는 전문가의 눈과 손을 현장으로 가져오는 원격 협업 플랫폼이다. 화상 통화는 말과 화면을 전하지만, AXIIS는 행동을 전한다. 전문가는 VR과 컨트롤러로 현장의 로봇에 접속해 주변을 살피고, 대상에 손을 뻗고, 작업에 직접 개입한다. 일이 이루어지기 위해 전문가가 이동할 필요가 없다.',
-    team: '4인 팀', tools: 'Rhino · Midjourney · Figma',
+    context: 'KIID 졸업전시', timeline: '2026', team: '4명', role: 'Product Design', tools: 'Rhino · Midjourney · Figma',
     did: [
       '원격 조종 시스템과 햅틱 글러브를 조사하고, 현장 리서치를 바탕으로 항공 정비 시나리오를 구성함.',
       '캡슐형 · 피스톨 그립형 · 외골격 글러브형 컨트롤러 형태를 탐색하고, Rhino 서피스 모델링을 계획함.',
@@ -169,7 +172,7 @@ window.BIP_CASES = {
 
   TOKY: {
     about: 'TOKY는 3년 동안 매년 천 명이 넘는 사람이 이용한 고려대-연세대 정기전 승부예측 서비스다. 콘텐츠로 쓸 데이터가 없던 서비스에 데이터 수급 구조를 만들고, 이를 선수 콘텐츠와 디자이너가 운영하는 어드민으로 확장했다.',
-    timeline: '2023–2025 · 세 시즌', team: 'DevKor', role: 'PM · 프로덕트 디자이너', tools: 'Figma · Amplitude · Excel',
+    context: 'DevKor 학회', timeline: '2023 – 2025 · 세 시즌', role: 'UX/UI Design · PM', tools: 'Figma · Amplitude · Excel',
     did: [
       '교내 스포츠 방송국과 교육 방송국(KUBS)에 홍보 혜택을 제공하고 선수 데이터를 확보하는 제휴를 진행함.',
       '선수 좋아요 · 상세 프로필 · 성과 배지 · 활동 점수 등 선수 콘텐츠를 기획하고 디자인함.',
@@ -245,7 +248,7 @@ window.BIP_CASES = {
      (from the '플라스크 개인 아카이빙용' Figma 5qa3WbtK6BPOp4gj1TfP5s), then the AI proposals and validation. */
   flAsk: {
     about: 'flAsk는 서울대 · 고려대 · 연세대 재학생과 졸업생만 쓰는 커뮤니티 앱이다. 고파스 · 세연넷 · 스누라이프에 쌓인 기존 게시글을 바탕으로 시작해, 처음부터 읽을거리가 가득하다. 고파스를 운영하는 캠퍼스프렌즈와 함께 초기 기획과 디자인을 이끌었다.',
-    team: '개발 2명 · 디자인 3명', role: 'PM · 프로덕트 디자이너', tools: 'Figma · Claude',
+    context: '캠퍼스프렌즈 협업', team: '5명 · 디자인 3, 개발 2', role: 'UX/UI Design · PM', tools: 'Figma · Claude',
     did: [
       '홈, 대연회장, 글쓰기, 시간표 · 강의평, 소모임까지 앱 전반의 정보 구조와 화면 디자인을 이끎.',
       '게시판 대신 주제로 글을 찾는 AI 태깅과 트렌드 퀵메뉴 운영 규칙을 제안하고, 아이콘 생성 도구 프로토타입을 만듦.',
@@ -377,7 +380,7 @@ window.BIP_CASES = {
      PICK · chat sections) and the launch posters, not the QA screenshots or reference captures. */
   Repicka: {
     about: 'Repicka는 고려대 학생들이 레플리카 유니폼을 서로 빌리거나 사고파는 마켓플레이스다. 입실렌티와 고연전, 그 사이의 모든 경기를 위한 서비스다. 매물에는 대여료, 보증금, 판매가를 함께 표시할 수 있고, 채팅 속 PICK으로 날짜 · 장소 · 가격을 정하면 앱이 거래 인증과 후기까지 이어 준다.',
-    team: 'DevKor', role: '프로덕트 디자이너',
+    context: 'DevKor 학회', timeline: '2025', role: 'UX/UI Design', tools: 'Figma',
     did: [
       '레플리카 대여 · 판매를 위한 핵심 흐름(탐색, 등록, 채팅, PICK, 후기)을 디자인함.',
       '날짜 · 장소 · 가격을 담아 한곳에서 거래를 합의하는 채팅 속 카드, PICK을 설계함.',
@@ -458,7 +461,7 @@ window.BIP_CASES = {
      12.16 42차: four screens in each of the two (no loading screen, shelf as a list only). */
   VERi: {
     about: 'VERi는 기억하고 싶은 문장을 모으는 독서 앱이다. 읽고 있는 책과 다 읽은 책이 한 책장에 모인다. 페이지를 찍으면 앱이 텍스트를 인식해 문장이 독서카드가 되고, 독서카드는 책별로 모여 나만 보거나 다른 독자와 나눌 수 있다. 슬로건은 “나만의 문장을 수확하다.”',
-    role: 'UI 디자인 · 기획', tools: 'Figma',
+    timeline: '2025', role: 'UX/UI Design · Planning', tools: 'Figma',
     did: [
       '온보딩과 홈부터 책장, 독서카드, 커뮤니티까지 서비스를 기획하고 앱을 디자인함.',
       'VERi만의 기능인 독서카드를 온보딩의 중심에 둠.',
@@ -525,7 +528,7 @@ window.BIP_CASES = {
      Content follows the final demo-day panel (export page) and the final UI, not the references or early screens. */
   Nikeypoint: {
     about: 'Nikeypoint는 익숙한 이야기에서 시작했다. 건강해지려고 달리기를 시작했는데, 달리는 자세 때문에 무릎이 아파진다. 달리는 모습을 짧게 찍어 올리면 앱이 자세를 읽고, 보폭을 설명하는 세 가지 지표를 측정해 전문가의 달리기로 만든 정답 데이터(ground truth)와 비교한 뒤, 무엇을 바꾸면 좋을지 쉬운 말로 알려 준다.',
-    team: '프로메테우스 AI 학회 · 5인 팀', role: 'UX/UI 디자이너',
+    context: '프로메테우스 AI 학회', timeline: '2024', team: '5명', role: 'UX/UI Design', tools: 'Figma',
     did: [
       '온보딩, 영상 업로드, 분석, 결과까지 앱 전체를 디자인함.',
       '촬영 규칙(5–10초, 측면, 한 명, 달리는 모습만, 전신)을 업로드 전 4단계 가이드로 정리함.',
@@ -580,7 +583,7 @@ window.BIP_CASES = {
 
   '성재네 초밥집': {
     about: '성재네 초밥집은 강화학습으로 훈련한 AI 봇과 대결하는 3D 턴제 전략 게임이다. 벅샷 룰렛의 규칙을 초밥집으로 재해석했고, Unity로 만들었다. 에이전트는 D3QN으로 학습한 뒤 셀프 플레이로 실력을 다듬었다. 나는 게임의 3D 비주얼을 디자인했다.',
-    team: '프로메테우스 AI 학회 · 5인 팀', role: '3D 디자이너',
+    context: '프로메테우스 AI 학회', timeline: '2024', team: '5명', role: '3D Design',
     did: [
       'AI와 마주 앉는 초밥집, 게임의 3D 세계를 디자인함.',
       '새우, 연어, 참치, 계란, 롤, 연어알 초밥 세트를 모델링하고 렌더링함.'
@@ -644,7 +647,7 @@ window.BIP_CASES = {
 
   Foodragon: {
     about: 'Foodragon은 단순한 생각에서 출발했다. 방금 먹은 식사는 되돌릴 수 없지만, 다음 식사로 균형은 맞출 수 있다. 먹고 있는 음식을 찍으면 음식을 인식하고, 고른 카테고리에서 다음에 먹을 음식을 추천하며, 두 음식이 어떻게 어우러지는지, 무엇을 얻고 무엇이 여전히 부족할 수 있는지 설명한다.',
-    team: '프로메테우스 AI 학회 · 5인 팀', role: 'UX/UI 디자이너',
+    context: '프로메테우스 AI 학회', timeline: '2024', team: '5명', role: 'UX/UI Design', tools: 'Figma',
     did: [
       '식사 기록, 사진, 선호 카테고리, 추천, 궁합 등급의 5단계로 서비스 흐름을 설계함.',
       '초록 포인트의 다크 화면과 음식 카테고리별 아이콘으로, 신선하고 믿을 수 있는 UI 콘셉트를 정함.',
