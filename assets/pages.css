@@ -754,7 +754,7 @@ body.writing .hd,body.writing .ft{display:none}
 .btn:disabled{opacity:.5;cursor:default}
 .wb .btn[hidden],.dlg .btn[hidden]{display:none}
 .e-body span{font-weight:inherit!important}
-/* the editor and the published note are light (12.26); the notes list stays dark */
+/* everything under Notes is light (12.26): list, not-open-yet, log in, note, editor */
 [data-page=write]{background:var(--bg);color:var(--ink);min-height:100svh}
 [data-page=write].light{color-scheme:light}
 .light .wb,.light .wt{background:rgb(255 255 255 / .92)}
@@ -770,3 +770,7 @@ body.writing .hd,body.writing .ft{display:none}
 body.reading .prog{mix-blend-mode:difference}
 body.writing .toast,body.reading .toast{background:#000;color:#fff}
 .pv .drop .rm{display:none}
+.light .nf p{color:#343940}
+.light .nr:hover{background:var(--surface)}
+.light .tsel select{background-color:var(--surface)}
+.nsoon.light{padding-bottom:1px}
