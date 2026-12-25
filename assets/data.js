@@ -14,7 +14,7 @@ window.BIP = (() => {
     { name: 'AXIIS', cat: 'product', line: 'VR 조작 인터페이스를 갖춘 원격 협업 로봇', tags: ['Robotics'], year: '2026', selected: true, thumb: 'axiis.jpg' },
     { name: 'TOKY', cat: 'uxui', line: '고려대-연세대 정기전 승부예측 서비스', tags: ['Team'], year: '2023–2025', selected: true, thumb: 'toky.jpg',
       links: [['인스타그램', 'https://www.instagram.com/official.toky/']] },
-    { name: 'flAsk', cat: 'uxui', line: 'SKY 대학생 커뮤니티 앱', tags: [], year: '', thumb: 'flask.jpg' },
+    { name: 'flAsk', cat: 'uxui', line: 'SKY 대학생 커뮤니티 앱', tags: [], year: '2026', thumb: 'flask.jpg' },
     { name: 'Repicka', cat: 'uxui', line: '고려대 레플리카 유니폼을 사고 빌리는 중고거래 플랫폼', tags: ['Team'], year: '2025', thumb: 'repicka.jpg' },
     { name: 'VERi', cat: 'uxui', line: '모은 문장을 독서카드로 만드는 독서 앱', tags: ['Team'], year: '2025', thumb: 'veri.jpg' },
     /* 12.15 — Prometheus AI club team projects, kept at the end of the list. mini → a MINI PROJECT chip on the thumbnail.

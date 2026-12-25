@@ -172,7 +172,7 @@ window.BIP_CASES = {
 
   TOKY: {
     about: 'TOKY는 3년 동안 매년 천 명이 넘는 사람이 이용한 고려대-연세대 정기전 승부예측 서비스다. 콘텐츠로 쓸 데이터가 없던 서비스에 데이터 수급 구조를 만들고, 이를 선수 콘텐츠와 디자이너가 운영하는 어드민으로 확장했다.',
-    context: 'DevKor 학회', timeline: '2023 – 2025 · 세 시즌', role: 'UX/UI Design · PM', tools: 'Figma · Amplitude · Excel',
+    context: 'DevKor 학회', timeline: '2023 – 2025 · 세 시즌', role: 'UX/UI Design · PM', tools: 'Figma · Amplitude',
     did: [
       '교내 스포츠 방송국과 교육 방송국(KUBS)에 홍보 혜택을 제공하고 선수 데이터를 확보하는 제휴를 진행함.',
       '선수 좋아요 · 상세 프로필 · 성과 배지 · 활동 점수 등 선수 콘텐츠를 기획하고 디자인함.',
@@ -248,7 +248,7 @@ window.BIP_CASES = {
      (from the '플라스크 개인 아카이빙용' Figma 5qa3WbtK6BPOp4gj1TfP5s), then the AI proposals and validation. */
   flAsk: {
     about: 'flAsk는 서울대 · 고려대 · 연세대 재학생과 졸업생만 쓰는 커뮤니티 앱이다. 고파스 · 세연넷 · 스누라이프에 쌓인 기존 게시글을 바탕으로 시작해, 처음부터 읽을거리가 가득하다. 고파스를 운영하는 캠퍼스프렌즈와 함께 초기 기획과 디자인을 이끌었다.',
-    context: '캠퍼스프렌즈 협업', team: '5명 · 디자인 3, 개발 2', role: 'UX/UI Design · PM', tools: 'Figma · Claude',
+    context: '캠퍼스프렌즈 협업', timeline: '2026', team: '5명 · 디자인 3, 개발 2', role: 'UX/UI Design · PM', tools: 'Figma',
     did: [
       '홈, 대연회장, 글쓰기, 시간표 · 강의평, 소모임까지 앱 전반의 정보 구조와 화면 디자인을 이끎.',
       '게시판 대신 주제로 글을 찾는 AI 태깅과 트렌드 퀵메뉴 운영 규칙을 제안하고, 아이콘 생성 도구 프로토타입을 만듦.',
