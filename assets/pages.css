@@ -754,3 +754,13 @@ body.writing .hd,body.writing .ft{display:none}
 .btn:disabled{opacity:.5;cursor:default}
 .wb .btn[hidden],.dlg .btn[hidden]{display:none}
 .e-body span{font-weight:inherit!important}
+/* the editor is light (12.26); its preview goes dark like the published note */
+[data-page=write]{background:var(--bg);color:var(--ink);min-height:100svh}
+[data-page=write].light{color-scheme:light}
+.light .wb,.light .wt{background:rgb(255 255 255 / .92)}
+.light .e-body{color:#222529}
+.light [contenteditable]:empty::before,.light [data-ph].empty::before,.light .e-body p.empty::before{color:#89919F}
+.light .drop:hover,.light .drop.over{background:var(--surface)}
+.light .stb button:hover,.light .stb button.on{background:rgb(255 255 255 / .18)}.light .stb .sep{background:rgb(255 255 255 / .25)}.light .stb input{background:rgb(255 255 255 / .14)}
+.light .seg button[aria-pressed=true]{background:#fff}
+.light .bm{box-shadow:0 8px 28px rgb(0 0 0 / .12)}
