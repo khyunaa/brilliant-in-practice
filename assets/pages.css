@@ -890,7 +890,7 @@ body.writing .toast,body.reading .toast{background:#1C1C1E;color:#fff}
 .b-w1:has(>:nth-child(5)){grid-template-columns:repeat(5,minmax(0,1fr))}
 .b-w1 dt{font-weight:400;font-size:14px;line-height:1.5;color:var(--muted)}.b-w1 dd{margin:6px 0 0;font-size:16px;line-height:1.5;font-weight:500}
 .dk .stabs{margin-top:0;border-top:1px solid var(--line)}.dk .stabs .wrap{padding-block:14px}
-.bs{scroll-margin-top:calc(var(--hd) + 32px)}
+.bs{scroll-margin-top:-60px} /* on top of the page scroll-padding: the section label lands just under the menu bar */
 .b-w3{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px 40px;padding-block:40px}
 .b-w3>div{border-top:1px solid var(--line);padding-top:20px;display:grid;gap:8px;align-content:start}
 .b-w3 h3{margin:0;font-size:18px;line-height:1.45;font-weight:700;letter-spacing:-.015em}.b-w3 .b-body{text-align:left;word-break:keep-all}
