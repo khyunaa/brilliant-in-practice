@@ -487,7 +487,7 @@ $('#prows').innerHTML = D.CAT_ORDER.map(c => { const n = D.works.filter(w => w.c
 
 /* selected work — every project as a row of cards that keeps looping (pauses on hover/focus) */
 const wTrack = $('#wtrack');
-const wImg = w => w.thumb ? `<div class="ph has" style="--x:${w.x};--y:${w.y}"><img src="assets/works/${w.thumb}?v=202612261625" alt="" width="688" height="480" loading="lazy" decoding="async">${w.mini ? '<span class="mini">Mini project</span>' : ''}</div>` : ph(w);
+const wImg = w => w.thumb ? `<div class="ph has" style="--x:${w.x};--y:${w.y}"><img src="assets/works/${w.thumb}?v=202612261700" alt="" width="688" height="480" loading="lazy" decoding="async">${w.mini ? '<span class="mini">Mini project</span>' : ''}</div>` : ph(w);
 const wCard = (w, dup) => `<a class="wc" href="#project-${w.id}"${dup ? ' aria-hidden="true" tabindex="-1"' : ''}>${wImg(w)}<div lang="ko"><h3>${w.name}</h3><p class="ln">${esc(w.line)}</p><p>${D.meta(w)}</p></div></a>`;
 let wReps = 0;
 function buildMarquee() {
@@ -629,7 +629,7 @@ function renderProject(id) {
   const facts = [['Context', w.context], ['Timeline', w.timeline], ['Team', w.team], ['Role', w.role], ['Tools', w.tools]].filter(f => f[1]);  /* 12.26: same five, English labels */
   const did = w.did || [], links = w.links || [], secs = (w.cs || []).filter(c => c.title);
   const gl = w.glance ? [['문제', w.glance.problem], ['해결', w.glance.solution], ['결과', w.glance.outcome]].filter(g => g[1]) : [];
-  const V = '?v=202612261625';
+  const V = '?v=202612261700';
   /* 12.17: a .webm file is a muted looping clip — WebM (VP9) first, the .mp4 beside it for older Safari, the -poster.jpg until it plays.
      Clips play only while on screen (vidIO below) and never autoplay when reduced motion is on — then they show controls instead. */
   /* entry [file, caption, alt, width, height] — width/height give the clip its shape before it loads; .fr is the frame the 'duo' layout draws */
@@ -663,7 +663,30 @@ function renderProject(id) {
   const block = b => BL[b.t] ? `<div class="blk rv">${BL[b.t](b)}</div>` : '';
   const legacy = c => (c.imgs || []).length ? `<div class="media${c.imgs.length === 2 ? ' h' : c.imgs.length > 2 ? ' t' : ''} rv">${c.imgs.map(([f, cap]) => img(f, cap)).join('')}</div>` : '';
   const el = $('#pDetail');
-  el.innerHTML = `
+  /* 12.26 (84차): projects with `bk: true` are a stack of note blocks (blocks.js) plus six work-only ones — Figma page WORK.
+     W-1 facts · W-2 section tabs · W-3 four columns (three items leave the last cell empty) · W-4 four-cell flow · W-5 / W-6 phone clip left / right + steps.
+     cs blocks map to them by type: cards → W-3, flow → W-4, demo → W-5 / W-6 in turn, img → G-1; anything else keeps its old look. */
+  const stacked = () => {
+    const X = n => B.html({ t: 'X-' + n }), P = t => `<p>${esc(t)}</p>`, still = (f, alt, pos, eager) => `<figure class="b-img"><img src="assets/works/${f}${V}" alt="${esc(alt || '')}"${pos ? ` style="object-position:${pos}"` : ''}${eager ? '' : ' loading="lazy"'} decoding="async"></figure>`;
+    const w3 = items => `<section class="b b-w3" data-t="W-3">${items.map(([k, t, p]) => `<div>${k ? `<p class="b-cap">${esc(k)}</p>` : ''}${t ? `<h3>${esc(t)}</h3>` : ''}${p ? `<p class="b-body">${esc(p)}</p>` : ''}</div>`).join('')}</section>`;
+    const w4 = b => `<section class="b b-w4" data-t="W-4">${b.head ? `<p class="b-cap">${esc(b.head)}</p>` : ''}<ol>${b.items.map((x, i) => `<li${i === b.on ? ' class="on"' : ''}>${esc(x)}</li>`).join('')}</ol></section>`;
+    let side = 0;
+    const w5 = b => { const rev = side++ % 2; return `<section class="b b-w5${rev ? ' is-rev' : ''}" data-t="${rev ? 'W-6' : 'W-5'}"><div class="demo"><div class="media">${vid(b.video, '', b.alt, 780, 1688)}</div><div class="b-tx">${b.who ? `<div class="b-hd"><p class="b-cap">${esc(b.who[0])}</p><h3 class="b-sub">${esc(b.who[1])}</h3></div>` : ''}<ol>${b.steps.map(([t0, t, p], i) => `<li><button type="button" data-t="${t0}"><i>${pad(i + 1)}</i><b>${esc(t)}</b><span>${esc(p)}</span></button></li>`).join('')}</ol></div></div></section>`; };
+    const one = b => b.t === 'cards' ? w3(b.items) : b.t === 'flow' ? w4(b) : b.t === 'demo' ? w5(b) : b.t === 'img' ? b.imgs.map(([f, , alt]) => `<section class="b b-g is-g43" data-t="G-1">${still(f, alt, b.pos)}</section>`).join('') : `<div class="b">${block(b)}</div>`;
+    const many = bs => bs.map((b, i) => (i && b.t === 'demo' && bs[i - 1].t === 'demo' ? X(3) : '') + one(b)).join('');
+    return `<div class="bk dk">
+    ${w.cover ? `<section class="b b-hero" data-t="Z-1">${still(w.cover, w.coverAlt, w.coverPos, true)}</section>` : ''}
+    <div class="b-meta${w.cover ? '' : ' top'}"><a class="back" href="#work">‹  전체 작업</a><span class="k" lang="en">${D.CAT[w.cat]}</span>${w.year ? `<span class="m">${w.year}</span>` : ''}</div>
+    ${B.html({ t: 'Z-2', title: w.name, sum: w.line, en: w.en, body: w.about ? P(w.about) : '' })}
+    ${facts.length ? `<dl class="b b-w1" data-t="W-1">${facts.map(([t, v]) => `<div><dt>${t}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : ''}
+    ${did.length ? B.html({ t: 'A-2', cap: 'What I did', body: `<ul>${did.map(d => `<li>${esc(d)}</li>`).join('')}</ul>` }) : ''}
+    ${links.map(([l, u]) => B.html({ t: 'A-5', btn: l, url: u })).join('')}
+    ${gl.length ? w3(gl.map(([k, v]) => [k, '', v])) : ''}
+    ${secs.length > 1 ? `${X(3)}<nav class="stabs" data-t="W-2" aria-label="섹션"><div class="wrap">${secs.map(c => `<button data-sec="${c.key}">${esc(c.label)}</button>`).join('')}</div></nav>${X(3)}` : ''}
+    ${secs.map((c, i) => `<section class="bs" id="cs-${c.key}">${B.html({ t: 'A-2', cap: `${pad(i + 1)} · ${c.label}`, sub: c.title, body: c.intro ? P(c.intro) : '' })}${many(c.blocks || [])}</section>`).join(X(2))}
+  </div>`;
+  };
+  el.innerHTML = `${w.bk ? stacked() : `
   <div class="wrap dt-hd">
     <a class="back rv" href="#work">‹  전체 작업</a>
     <p class="t-c rv kick">${D.CAT[w.cat].toUpperCase()}${w.year ? ' · ' + w.year : ''}</p>
@@ -676,7 +699,7 @@ function renderProject(id) {
   </div>
   ${w.cover || gl.length ? `<div class="wrap">${w.cover ? `<div class="dt-cover rv">${img(w.cover, '', w.coverAlt)}</div>` : ''}${gl.length ? `<div class="sum rv" aria-label="문제, 해결, 결과">${gl.map(([t, v]) => `<div><b>${t}</b><p>${esc(v)}</p></div>`).join('')}</div>` : ''}</div>` : ''}
   ${secs.length > 1 ? `<nav class="stabs" aria-label="섹션"><div class="wrap">${secs.map(c => `<button data-sec="${c.key}">${esc(c.label)}</button>`).join('')}</div></nav>` : ''}
-  ${secs.length ? `<div class="wrap">${secs.map((c, i) => `<section class="cs" id="cs-${c.key}"><span class="no rv">${pad(i + 1)} · ${esc(c.label).toUpperCase()}</span><h2 class="t-h rv">${esc(c.title)}</h2>${c.intro ? `<p class="intro rv">${esc(c.intro)}</p>` : ''}${(c.blocks || []).map(block).join('')}${legacy(c)}</section>`).join('')}</div>` : ''}
+  ${secs.length ? `<div class="wrap">${secs.map((c, i) => `<section class="cs" id="cs-${c.key}"><span class="no rv">${pad(i + 1)} · ${esc(c.label).toUpperCase()}</span><h2 class="t-h rv">${esc(c.title)}</h2>${c.intro ? `<p class="intro rv">${esc(c.intro)}</p>` : ''}${(c.blocks || []).map(block).join('')}${legacy(c)}</section>`).join('')}</div>` : ''}`}
   <div class="wrap pn"><a href="#project-${prev.id}"><small>‹ 이전</small><b>${prev.name}</b></a><a href="#project-${next.id}"><small>다음 ›</small><b>${next.name}</b></a></div>
   <div class="wrap c"><a class="btn d" href="#work">전체 작업 보기 →</a></div>`;
   if (spy) { spy.disconnect(); spy = null; }
@@ -688,7 +711,7 @@ function renderProject(id) {
       if (on) bar.scrollTo({ left: b.offsetLeft - 24, behavior: RM ? 'auto' : 'smooth' });
     });
     spy = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) setOn(e.target.id.slice(3)); }), { rootMargin: '-40% 0px -55% 0px' });
-    $$('.cs', el).forEach(c => spy.observe(c));
+    $$('.cs, .bs', el).forEach(c => spy.observe(c));
   }
   observe(el);
   if (vidIO) vidIO.disconnect();

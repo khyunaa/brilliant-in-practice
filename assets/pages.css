@@ -854,3 +854,39 @@ body.writing .toast,body.reading .toast{background:#000;color:#fff}
   .ws.open{transform:none;visibility:visible}.pbg{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 @media(max-width:640px){.pbg{grid-template-columns:repeat(2,minmax(0,1fr))}.wb{padding:0 8px;gap:4px}.wb .saved{margin:0;flex:1;font-size:12px;line-height:1.3}.wb .sp{display:none}.eb-bar select{max-width:96px}}
+
+/* ================= WORK BLOCKS (12.26) — Figma WORK page =================
+   A project with bk:true stacks the note blocks above on the dark page (.bk.dk), plus W-1–W-6. Everything sits on the two-column grid:
+   W-1, W-3 and W-4 halve it into four (1080 → 240 + 40), so a W-3 with three items leaves the last cell empty instead of using three columns. */
+.bk.dk{color:var(--ink)}.trade .ln .bk{container:none;background:none} /* .bk there is only a label in TOKY's diagram */
+.dk .b-cap,.dk .b-meta,.dk .b-meta .back{color:var(--muted)}.dk .b-meta .back:hover,.dk .b-meta .k{color:var(--ink)}
+.dk .b-body ul{list-style:disc}.dk .b-body{overflow-wrap:break-word}
+.b-w1{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:40px;padding-block:24px;border-block:1px solid var(--line)}
+.b-w1 dt{font-weight:400;font-size:14px;line-height:1.5;color:var(--muted)}.b-w1 dd{margin:6px 0 0;font-size:16px;line-height:1.5;font-weight:500}
+.dk .stabs{margin-top:0;border-top:1px solid var(--line)}.dk .stabs .wrap{padding-block:14px}
+.bs{scroll-margin-top:calc(var(--hd) + 32px)}
+.b-w3{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px 40px;padding-block:40px}
+.b-w3>div{border-top:1px solid var(--line);padding-top:20px;display:grid;gap:8px;align-content:start}
+.b-w3 h3{margin:0;font-size:18px;line-height:1.45;font-weight:700;letter-spacing:-.015em}.b-w3 .b-body{text-align:left;word-break:keep-all}
+.b-w4{padding-block:20px;display:grid;gap:20px}
+.b-w4 ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:40px}
+.b-w4 li{position:relative;min-height:72px;display:grid;place-items:center;text-align:center;padding:8px 12px;border-radius:var(--rc);background:var(--surface);font-size:16px;line-height:1.5;font-weight:700;word-break:keep-all}
+.b-w4 li.on{background:var(--accent);color:var(--on-accent)}
+.b-w4 li+li::before{content:"→";position:absolute;right:100%;width:40px;text-align:center;font-size:14px;font-weight:500;color:var(--muted)}
+.b-w5 .demo{gap:40px}.b-w5 .demo .media{border-radius:0;padding:48px}
+.b-w5 .demo li{border-bottom:1px solid var(--line)}.b-w5 .demo li+li{border-top:0}
+.b-w5 .demo button b{font-size:18px}.b-w5 .demo button span{color:inherit;font-weight:500;font-size:16px;line-height:1.5;word-break:keep-all}
+.b-w5.is-rev .media{order:2}
+@container note (max-width:899px){
+  .b-w1{gap:24px}
+  .b-w3{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .b-w4 li{font-size:14px;padding-inline:4px}
+  .b-w5 .demo{grid-template-columns:minmax(0,1fr);gap:28px}.b-w5.is-rev .media{order:0}
+}
+@container note (max-width:599px){
+  .b-w1{grid-auto-flow:row;gap:12px}.b-w1>div{display:grid;grid-template-columns:88px minmax(0,1fr);gap:16px}.b-w1 dt{line-height:24px}.b-w1 dd{margin:0}
+  .b-w3{grid-template-columns:minmax(0,1fr)}
+  .b-w4 ol{grid-template-columns:minmax(0,1fr);gap:34px}.b-w4 li{min-height:56px;font-size:16px}
+  .b-w4 li+li::before{content:"↓";right:auto;left:0;width:100%;bottom:100%;line-height:34px}
+  .b-w5 .demo .media{padding:36px}
+}

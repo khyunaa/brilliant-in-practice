@@ -20,7 +20,9 @@
    icons   rows [{ k, items: [[file, label]] }]
    demo    who, video, alt, steps [[start second, title, text]]   phone clip beside its steps; the step on screen lights up, a click jumps to it
    qmenu   fixed, items [[file, label, note]]
-   list    head, items [...] */
+   list    head, items [...]
+   bk: true (12.26, Repicka first) draws the page as a stack of note blocks + the work-only W blocks (site.js stacked()). With it: en = the English summary
+   under the title, coverPos / img pos = object-position of the crop, demo who = [label, subtitle], cards up to four, flow exactly four items. */
 window.BIP_CASES = {
   BOLT: {
     about: 'BOLT(Boundless Operational Livestock Technology)는 한우 농가를 방문하는 대동물 수의사를 위한 차량 탑재형 현장 진료 시스템이다. 차량이 진료에 필요한 케어 모듈을 꺼내 주고, 작업대를 겸하는 자율주행 모빌리티 베이스가 모듈을 소 곁까지 옮긴다. 하드웨어를 중심으로 두 개의 앱이 방문 전부터 사후 관리까지 수의사와 농장주를 잇는다.',
@@ -379,6 +381,7 @@ window.BIP_CASES = {
   /* 12.15 — from the team's 'repicka' Figma file: final screens (the '목업용' mock-up frames, the latest
      PICK · chat sections) and the launch posters, not the QA screenshots or reference captures. */
   Repicka: {
+    bk: true, en: 'A second-hand marketplace for buying and renting Korea University replica jerseys', coverPos: '0 100%',
     about: 'Repicka는 고려대 학생들이 레플리카 유니폼을 서로 빌리거나 사고파는 마켓플레이스다. 입실렌티와 고연전, 그 사이의 모든 경기를 위한 서비스다. 매물에는 대여료, 보증금, 판매가를 함께 표시할 수 있고, 채팅 속 PICK으로 날짜 · 장소 · 가격을 정하면 앱이 거래 인증과 후기까지 이어 준다.',
     context: 'DevKor 학회', timeline: '2025', role: 'UX/UI Design', tools: 'Figma',
     did: [
@@ -400,7 +403,7 @@ window.BIP_CASES = {
             ['대여', '하루만 빌리기', '매물에 일일 대여료와 보증금을 표시할 수 있음.'],
             ['판매', '또는 팔기', '같은 매물에 판매가도 함께. 대여, 판매, 둘 다 가능.'],
             ['신뢰', '학생끼리만', '학교 인증 배지로 거래 상대를 확인함.']] },
-          { t: 'flow', head: '유니폼 한 벌이 거래되는 흐름', on: 2, items: ['매물 탐색', '매물 등록', 'PICK으로 합의', '거래 인증', '후기'] }
+          { t: 'flow', head: '유니폼 한 벌이 거래되는 흐름', on: 1, items: ['매물 탐색 · 등록', 'PICK으로 합의', '거래 인증', '후기'] }
         ] },
       { key: 'find', label: '탐색', title: '일반 물품이 아니라 유니폼에 맞춘 구조',
         intro: '유니폼은 사진이 마음에 들어도 빌릴 수 없거나 사이즈가 다르면 소용이 없다. 그래서 필터를 대여 · 판매, 종목, 사이즈, 색상, 가격, 품질, 거래 방식처럼 유니폼을 고를 때 따지는 기준으로 나눴다.',
@@ -424,12 +427,12 @@ window.BIP_CASES = {
       { key: 'pick', label: 'PICK', title: 'PICK: 채팅 안에서 거래 조건 정하기',
         intro: '대여에는 받는 날과 돌려주는 날, 장소, 금액까지 합의할 것이 많다. 여러 메시지에 흩어지기 쉬운 이 조건을 PICK 카드 한 장에 모았다. 빌리는 사람이 채워서 보내면, 빌려주는 사람은 한 화면에서 확인하고 답한다.',
         blocks: [
-          { t: 'demo', who: '빌리는 사람: PICK 보내기', video: 'repicka/pick.webm', alt: '프로토타입: 직거래를 고르고 대여일과 반납일, 시간을 정해 PICK을 저장하면 채팅에 카드로 전송되는 화면', steps: [
+          { t: 'demo', who: ['빌리는 사람', 'PICK 보내기'], video: 'repicka/pick.webm', alt: '프로토타입: 직거래를 고르고 대여일과 반납일, 시간을 정해 PICK을 저장하면 채팅에 카드로 전송되는 화면', steps: [
             [0, '거래 방법 선택', '매물 상세에서 직거래와 택배 중 하나를 고르면 그에 맞는 양식이 열림.'],
             [3.4, '받는 날과 시간', '날짜를 고르면 시간 선택이 바로 이어짐.'],
             [7.5, '돌려주는 날과 시간', '반납 일정까지 채워야 저장 버튼이 켜짐.'],
             [11.8, '채팅으로 전송', '저장한 PICK이 대화 속 카드로 들어감.']] },
-          { t: 'demo', who: '빌려주는 사람: 확인하고 수락하기', video: 'repicka/respond.webm', alt: '프로토타입: 채팅 목록에서 도착한 PICK을 열어 기간, 장소, 총 가격을 확인하고 수락하면 채팅 위에 진행 중인 PICK이 고정되는 화면', steps: [
+          { t: 'demo', who: ['빌려주는 사람', '확인하고 수락하기'], video: 'repicka/respond.webm', alt: '프로토타입: 채팅 목록에서 도착한 PICK을 열어 기간, 장소, 총 가격을 확인하고 수락하면 채팅 위에 진행 중인 PICK이 고정되는 화면', steps: [
             [0, 'PICK 도착', '대여 정보가 도착했다는 메시지가 채팅 목록에 표시됨.'],
             [3.1, '조건을 한 화면에서 확인', '기간, 대여 · 반납 장소와 시간, 총 가격을 보고 수락하거나 거절함.'],
             [6.1, '진행 중인 거래 고정', '수락하면 채팅 맨 위에 진행 중인 PICK이 남아, 대화가 길어져도 조건을 다시 찾지 않음.']] },
@@ -450,7 +453,7 @@ window.BIP_CASES = {
       { key: 'launch', label: '런칭', title: '“입실렌티부터 고연전까지”',
         intro: '런칭 포스터와 배너에는 한 문장을 담았다. 입실렌티부터 고연전까지, 레플리카 대여는 리피카에서. 오렌지색 별표 로고, 부드러운 3D 의류 오브제, 앱 화면으로 오렌지 포인트의 다크한 룩을 만들었다.',
         blocks: [
-          { t: 'img', imgs: [['repicka/poster.jpg', '런칭 포스터.']] }
+          { t: 'img', pos: '50% 20%', imgs: [['repicka/poster.jpg', '', 'Repicka 런칭 포스터: “입실렌티부터 고연전까지, 레플리카 대여는 리피카에서” 문구와 두 대의 폰에 담긴 앱 화면']] }
         ] }
     ]
   },
