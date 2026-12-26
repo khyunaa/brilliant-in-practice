@@ -487,7 +487,7 @@ $('#prows').innerHTML = D.CAT_ORDER.map(c => { const n = D.works.filter(w => w.c
 
 /* selected work — every project as a row of cards that keeps looping (pauses on hover/focus) */
 const wTrack = $('#wtrack');
-const wImg = w => w.thumb ? `<div class="ph has" style="--x:${w.x};--y:${w.y}"><img src="assets/works/${w.thumb}?v=202612262215" alt="" width="688" height="480" loading="lazy" decoding="async">${w.mini ? '<span class="mini">Mini project</span>' : ''}</div>` : ph(w);
+const wImg = w => w.thumb ? `<div class="ph has" style="--x:${w.x};--y:${w.y}"><img src="assets/works/${w.thumb}?v=202612262230" alt="" width="688" height="480" loading="lazy" decoding="async">${w.mini ? '<span class="mini">Mini project</span>' : ''}</div>` : ph(w);
 const wCard = (w, dup) => `<a class="wc" href="#project-${w.id}"${dup ? ' aria-hidden="true" tabindex="-1"' : ''}>${wImg(w)}<div lang="ko"><h3>${w.name}</h3><p class="ln">${esc(w.line)}</p><p>${D.meta(w)}</p></div></a>`;
 let wReps = 0;
 function buildMarquee() {
@@ -629,11 +629,11 @@ function renderProject(id) {
   const facts = [['Context', w.context], ['Timeline', w.timeline], ['Team', w.team], ['Role', w.role], ['Tools', w.tools]].filter(f => f[1]);  /* 12.26: same five, English labels */
   const links = w.links || [], secs = (w.cs || []).filter(c => c.title);
   const gl = w.glance ? [['문제', w.glance.problem], ['해결', w.glance.solution], ['결과', w.glance.outcome]].filter(g => g[1]) : [];
-  const V = '?v=202612262215';
+  const V = '?v=202612262230';
   /* 12.17: a .webm file is a muted looping clip — WebM (VP9) first, the .mp4 beside it for older Safari, the -poster.jpg until it plays.
      Clips play only while on screen (vidIO below) and never autoplay when reduced motion is on — then they show controls instead. */
   /* entry [file, caption, alt, width, height] — width/height give the clip its shape before it loads; .fr is the frame the 'duo' layout draws */
-  const vid = (f, cap, alt, w, h) => { const b = `assets/works/${f.replace(/\.webm$/, '')}`; return `<figure class="vid${h > w ? ' tall' : ''}"><div class="fr"><video ${RM ? 'controls' : 'muted loop playsinline data-auto'} preload="none"${w ? ` width="${w}" height="${h}"` : ''} poster="${b}-poster.jpg${V}" aria-label="${esc(alt || cap || '')}"><source src="${b}.webm${V}" type="video/webm"><source src="${b}.mp4${V}" type="video/mp4"></video></div>${cap ? `<figcaption>${esc(cap)}</figcaption>` : ''}</figure>`; };
+  const vid = (f, cap, alt, w, h, poster) => { const b = `assets/works/${f.replace(/\.webm$/, '')}`; return `<figure class="vid${h > w ? ' tall' : ''}"><div class="fr"><video ${RM ? 'controls' : 'muted loop playsinline data-auto'} preload="none"${w ? ` width="${w}" height="${h}"` : ''} poster="${poster ? `assets/works/${poster}` : `${b}-poster.jpg`}${V}"${poster ? ` style="background:url(assets/works/${poster}${V}) center/100% 100%"` : ''} aria-label="${esc(alt || cap || '')}"><source src="${b}.webm${V}" type="video/webm"><source src="${b}.mp4${V}" type="video/mp4"></video></div>${cap ? `<figcaption>${esc(cap)}</figcaption>` : ''}</figure>`; };
   const img = (f, cap, alt, w, h) => /\.webm$/.test(f) ? vid(f, cap, alt, w, h) : `<figure><img src="assets/works/${f}${V}" alt="${esc(alt || cap || '')}" loading="lazy" decoding="async">${cap ? `<figcaption>${esc(cap)}</figcaption>` : ''}</figure>`;
   const head = b => b.head ? `<p class="bh">${esc(b.head)}</p>` : '';
   const arrow = '<span class="ar" aria-hidden="true">→</span>';
@@ -674,7 +674,7 @@ function renderProject(id) {
     let side = 0;
     const w5 = b => { const rev = side++ % 2; return `<section class="b b-w5${rev ? ' is-rev' : ''}" data-t="${rev ? 'W-6' : 'W-5'}"><div class="demo"><div class="media">${vid(b.video, '', b.alt, 780, 1688)}</div><div class="b-tx">${b.who ? `<div class="b-hd"><p class="b-cap">${esc(b.who[0])}</p><h3 class="b-sub">${esc(b.who[1])}</h3></div>` : ''}<ol>${b.steps.map(([t0, t, p], i) => `<li><button type="button" data-t="${t0}"><i>${pad(i + 1)}</i><b>${esc(t)}</b><span>${esc(p)}</span></button></li>`).join('')}</ol></div></div></section>`; };
     /* W-18 — a landscape clip across the text column, steps under it on the four-column grid; same .demo wiring as W-5 */
-    const w18 = b => `<section class="b b-w18" data-t="W-18"><div class="demo"><div class="media">${vid(b.video, '', b.alt, b.w, b.h)}</div><ol>${b.steps.map(([t0, t, p], i) => `<li><button type="button" data-t="${t0}"><i>${pad(i + 1)}</i><b>${esc(t)}</b><span>${esc(p)}</span></button></li>`).join('')}</ol></div></section>`;
+    const w18 = b => `<section class="b b-w18" data-t="W-18"><div class="demo"${b.range ? ` data-range="${b.range}"` : ''}><div class="media">${vid(b.video, '', b.alt, b.w, b.h, b.poster)}</div><ol>${b.steps.map(([t0, t, p], i) => `<li><button type="button" data-t="${t0}"><i>${pad(i + 1)}</i><b>${esc(t)}</b><span>${esc(p)}</span></button></li>`).join('')}</ol></div></section>`;
     const hd = b => b.head ? `<p class="b-cap b-top">${esc(b.head)}</p>` : '';
     const words = (k, t, p) => `${k || t ? `<div class="b-hd">${k ? `<p class="b-cap">${esc(k)}</p>` : ''}${t ? `<h3 class="b-sub">${esc(t)}</h3>` : ''}</div>` : ''}${p ? `<p class="b-body">${esc(p)}</p>` : ''}`;
     /* a .webm cover: a muted loop behind the menu bar; the poster (its first frame) alone when reduced motion is on */
@@ -748,6 +748,12 @@ function renderProject(id) {
   $$('.demo', el).forEach(d => {
     const v = $('video', d), bs = $$('button', d), ts = bs.map(b => +b.dataset.t);
     const sync = () => { let k = 0; ts.forEach((t, i) => { if (v.currentTime >= t - .05) k = i; }); bs.forEach((b, i) => { b.classList.toggle('on', i === k); if (i === k) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); }); };
+    /* data-range: one part of a longer clip — start there and loop inside it (with reduced motion the viewer scrubs freely) */
+    const [from, to] = (d.dataset.range || '').split(',').map(Number);
+    if (to) {
+      v.addEventListener('loadedmetadata', () => { if (v.currentTime < from) v.currentTime = from; });
+      if (!RM) v.addEventListener('timeupdate', () => { if (v.currentTime >= to || v.currentTime < from - .5) v.currentTime = from; });
+    }
     v.addEventListener('timeupdate', sync); v.addEventListener('seeked', sync); sync();
     bs.forEach((b, i) => b.addEventListener('click', () => {
       const go = () => { v.currentTime = ts[i] + (i ? 0 : .3); sync(); if (!RM) v.play().catch(() => {}); };
