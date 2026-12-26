@@ -20,6 +20,7 @@
    shots   head, w, h, items [[file, text]]              W-10, up to four pictures or phone screens
    pair    mode img | panel, items [[file, label, title, text, width, height]]   W-11, two per row; panel centres a phone, screen or clip
    icons   head, items [[file, label, note, on]] ×6      W-12
+   top: [blocks] on a work = blocks between the hero shot and the flow (VERi)
    art     f (name, no .webp), size [PC, tablet or null, phone], alt, cap  W-17 — one graphic, three files: f · f-t · f-m
    pic     r 43 | 169 | 219, f, pos, cap                 G-1 / G-2 / G-3 + W-13 caption
    side    f, cap, sub, body                             E-3 / E-4 in turn
@@ -531,11 +532,9 @@ window.BIP_CASES = {
       '앱이 텍스트를 인식하고, 직접 고칠 수도 있어요.',
       '문장이 한 장의 독서카드가 돼요.',
       '읽은 책과 카드는 책장에 차곡차곡 모입니다.'] },
-    glance: {
-      problem: '책 속 문장을 남기려면 직접 타이핑해야 하고, 메모는 그 문장이 나온 책과 따로 남아요.',
-      solution: '페이지를 찍으면 텍스트 인식으로 문장이 독서카드가 되고, 카드는 책과 함께 남아 공유할 수 있습니다.',
-      outcome: '책장, 사진으로 만드는 독서카드, 책 · 카드 단위 공개 범위, 커뮤니티와 인스타그램 공유를 갖춘 앱을 디자인했어요.'
-    },
+    top: [
+      { t: 'art', f: 'veri/share', size: [[2160, 1560], null, [1080, 2060]], cap: '독서카드 배경은 직접 찍은 사진이나 앱이 준비한 사진 · 단색 중에서 골라요. 카드의 문장은 예시입니다.',
+        alt: 'SHARE YOUR LINES. 가운데 폰에는 독서카드가 완성된 화면, 양옆에는 빨간 우산, 안갯길, 봄꽃, 민트색 배경에 문장을 올린 독서카드가 놓인 그래픽' }],
     cs: [
       { key: 'concept', label: '콘셉트', title: 'Read. Record. Share.',
         intro: 'VERi는 마음에 남는 문장을 모으는 습관 하나를 중심으로 만들었어요. 온보딩은 세 가지를 약속하고, 앱의 나머지는 그 약속을 따릅니다.',
@@ -566,9 +565,7 @@ window.BIP_CASES = {
             ['veri/ocr.webp', '인식된 텍스트는 다음으로 넘어가기 전에 고칠 수 있어요.'],
             ['veri/done.webp', '완성된 독서카드예요.'],
             ['veri/public.webp', '나만 보거나 커뮤니티에 공개합니다.'],
-            ['veri/story.webp', '인스타그램 스토리에 공유한 독서카드예요.']] },
-          { t: 'art', f: 'veri/share', size: [[2160, 1560], null, [1080, 2060]], cap: '독서카드 배경은 직접 찍은 사진이나 앱이 준비한 사진 · 단색 중에서 골라요. 카드의 문장은 예시입니다.',
-            alt: 'SHARE YOUR LINES. 가운데 폰에는 독서카드가 완성된 화면, 양옆에는 빨간 우산, 안갯길, 봄꽃, 민트색 배경에 문장을 올린 독서카드가 놓인 그래픽' }
+            ['veri/story.webp', '인스타그램 스토리에 공유한 독서카드예요.']] }
         ] },
       { key: 'cards', label: '카드', title: '책과 함께 남는 카드',
         intro: '모든 독서카드는 책에 속해요. 카드 탭은 문장, 책, 날짜와 함께 카드를 보여 주고, 카드는 바로 인스타그램 스토리로 공유할 수 있습니다. 공개 범위도 책과 카드의 연결을 따라요.',
