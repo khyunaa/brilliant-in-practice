@@ -17,7 +17,7 @@
    ac      the project colour used by W-19–W-22 when there is no steps.ac
    flow    head, on, items (exactly four)                W-4
    demo    who [label, subtitle], video, alt, steps [[start second, title, text]]   W-5 / W-6 in turn; a click on a step jumps to it
-           w, h for a landscape clip (shown small in the same panel); range [from, to] plays and loops only that part of the clip, poster = its own first picture
+           w, h for a dashboard clip cut to 4:5 (800 x 1000, camera moves in on each card); range [from, to] plays and loops only that part of the clip, poster = its own first picture
    two     head, items [[label, title, text]] ×2         W-7
    nums    head, items [[value, text]]                   W-8
    table   head, cols, rows, hi (row index)              W-9, two to four columns
@@ -107,10 +107,10 @@ window.BIP_CASES = {
       { key: 'prepare', label: '준비 · 대시보드', title: '수의사 대시보드: 도착 전에 끝내는 준비',
         intro: '농장주가 보낸 요청은 수의사 대시보드로 바로 이어져요. 호출에 답하고, 하루 동선을 정하고, 방문 전 브리핑에서 안전 경고와 필요한 모듈을 확인합니다. 여기서 정한 모듈 세트는 BOLT의 배출 대기열로 넘어가 현장으로 이어져요.',
         blocks: [
-          { t: 'demo', who: ['프로토타입', '호출 응답부터 방문 전 브리핑까지'], video: 'bolt/vet-dashboard.webm', w: 1600, h: 1080, range: [2.7, 12.2], poster: 'bolt/vet-before-poster.jpg', alt: '프로토타입: 긴급 호출에 응답하고 오늘 동선을 확인한 뒤, 방문 전 브리핑에서 권장 모듈을 보는 수의사 대시보드 화면', steps: [
-            [2.7, '호출 응답', '증상, 사진, 음성, 자가처치 이력을 보고 수락, 정보 요청, 거절, 이관 중에 골라요. 수락하면 바뀔 동선도 미리 보여 줍니다.'],
-            [6.2, '오늘 동선', '방문할 농장을 시간표와 지도로 봐요. 긴급 호출이 들어오면 순서를 다시 제안하고, 적용할지는 수의사가 정합니다.'],
-            [9.4, '방문 전 브리핑', '안전 경고와 개체 이력, 정차 위치를 확인해요. 권장 모듈 세트에서 부족한 약품은 대체 모듈로 채웁니다.']] }
+          { t: 'demo', who: ['프로토타입', '호출 응답부터 방문 전 브리핑까지'], video: 'bolt/vet-before.webm', w: 800, h: 1000, alt: '프로토타입: 긴급 호출에 응답하고 오늘 동선을 확인한 뒤, 방문 전 브리핑에서 권장 모듈을 보는 수의사 대시보드 화면', steps: [
+            [0, '호출 응답', '증상, 사진, 음성, 자가처치 이력을 보고 수락, 정보 요청, 거절, 이관 중에 골라요. 수락하면 바뀔 동선도 미리 보여 줍니다.'],
+            [9.8, '오늘 동선', '방문할 농장을 시간표와 지도로 봐요. 긴급 호출이 들어오면 순서를 다시 제안하고, 적용할지는 수의사가 정합니다.'],
+            [18, '방문 전 브리핑', '안전 경고와 개체 이력, 정차 위치를 확인해요. 권장 모듈 세트에서 부족한 약품은 대체 모듈로 채웁니다.']] }
         ] },
       { key: 'modules', label: '현장 · 모듈', title: '14종 케어 모듈과 모듈을 내어 주는 덱',
         intro: '케어 모듈은 대동물 진료에 맞춰 시술별로 구성돼요. 공통 모듈 5종(C1–C5)과 산과 등 시술 모듈 9종(P1–P9)입니다. 반투명 패널로 열지 않고도 내용물을 확인할 수 있고, 하단 트레이가 운반 베이스를 겸해 물품을 다시 옮겨 담을 필요가 없어요.',
@@ -135,11 +135,11 @@ window.BIP_CASES = {
       { key: 'aftercare', label: '마무리 · 대시보드', title: '수의사 대시보드: 기록에서 재방문까지',
         intro: '진료가 끝나면 사용한 물품을 반납하고 채워 넣어요. 반납 내역과 진료 중에 남긴 음성이 그대로 진료 기록과 처방의 초안이 됩니다. 처방을 보낸 뒤에는 경과를 지켜보다가, 필요하면 다음 방문으로 이어 가요.',
         blocks: [
-          { t: 'demo', who: ['프로토타입', '진료 기록부터 사후 관리까지'], video: 'bolt/vet-dashboard.webm', w: 1600, h: 1080, range: [12.9, 39], poster: 'bolt/vet-after-poster.jpg', alt: '프로토타입: 진료 기록 초안과 반납 수량을 확인하고, 처방을 보낸 뒤 경과를 관찰하는 수의사 대시보드 화면', steps: [
-            [12.9, '진료 기록', '음성과 모듈 배출 기록으로 SOAP 초안을 만들고, 배출과 반납 수량을 대조해 실제 사용량을 확정해요.'],
-            [15.7, '처방', '농장주가 먼저 투여한 약과 충돌하는지 확인하고, 휴약 기간과 출하 제한일을 자동으로 계산합니다.'],
-            [18.8, '농장 대화와 개체 이력', '처방과 경과 관찰을 채팅 안에서 카드로 보내요. 농장과 개체별 지난 진료도 이어서 찾아볼 수 있습니다.'],
-            [36.3, '사후 관리', '농장주의 경과 보고와 이어태그 수치를 함께 보고, AI가 재방문이 필요한지 권해요.']] },
+          { t: 'demo', who: ['프로토타입', '진료 기록부터 사후 관리까지'], video: 'bolt/vet-after.webm', w: 800, h: 1000, alt: '프로토타입: 진료 기록 초안과 반납 수량을 확인하고, 처방을 보낸 뒤 경과를 관찰하는 수의사 대시보드 화면', steps: [
+            [0, '진료 기록', '음성과 모듈 배출 기록으로 SOAP 초안을 만들고, 배출과 반납 수량을 대조해 실제 사용량을 확정해요.'],
+            [10, '처방', '농장주가 먼저 투여한 약과 충돌하는지 확인하고, 휴약 기간과 출하 제한일을 자동으로 계산합니다.'],
+            [19.4, '농장 대화와 개체 이력', '처방과 경과 관찰을 채팅 안에서 카드로 보내요. 농장과 개체별 지난 진료도 이어서 찾아볼 수 있습니다.'],
+            [39.3, '사후 관리', '농장주의 경과 보고와 이어태그 수치를 함께 보고, AI가 재방문이 필요한지 권해요.']] },
           { t: 'side', f: 'bolt/loop.jpg', cap: '하나로 이어진 진료', sub: '농장주와 수의사 사이의 BOLT', body: '농장주의 요청에서 시작한 진료가 수의사의 준비, 현장 장비, 사후 관리를 거쳐 다시 농장주에게 돌아가요. 두 사람이 진료 일정과 개체 상태를 함께 확인합니다.' }
         ] }
     ]

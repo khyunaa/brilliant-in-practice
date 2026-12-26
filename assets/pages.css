@@ -989,13 +989,13 @@ body.writing .toast,body.reading .toast{background:#1C1C1E;color:#fff}
 @container note (max-width:599px){
   .b-w16{grid-template-columns:minmax(0,1fr)}.b-w16 figure:first-of-type{grid-column:auto}.b-w16 figure .im{aspect-ratio:5/6}
 }
-/* W-5 / W-6 with a landscape clip (dashboard): same two columns, the clip small in a panel as tall as the words (W-18 dropped 12.27) */
-.b-w5.is-wide .demo{align-items:stretch}.b-w5.is-wide .b-tx{align-self:center}
-.b-w5.is-wide .demo .media{align-items:center;padding:24px}
-.b-w5.is-wide .demo figure{width:100%}
-.b-w5.is-wide .demo .media video{display:block;width:100%;height:auto;aspect-ratio:1600/1080;border-radius:10px}
-@container note (max-width:899px){.b-w5.is-wide .demo .media{padding:40px}.b-w5.is-wide .demo figure{width:min(480px,100%)}}
-@container note (max-width:599px){.b-w5.is-wide .demo .media{padding:16px}.b-w5.is-wide .demo .media video{border-radius:8px}}
+/* W-5 / W-6 with a 4:5 clip (dashboard, camera close on one card at a time); the panel is at least as tall as the words */
+.b-w5.is-crop .demo{align-items:stretch}.b-w5.is-crop .b-tx{align-self:center}
+.b-w5.is-crop .demo .media{align-items:center;padding:24px}
+.b-w5.is-crop .demo figure{width:100%}
+.b-w5.is-crop .demo .media video{display:block;width:100%;height:auto;aspect-ratio:4/5;border-radius:10px}
+@container note (max-width:899px){.b-w5.is-crop .demo .media{padding:40px}.b-w5.is-crop .demo figure{width:min(480px,100%)}}
+@container note (max-width:599px){.b-w5.is-crop .demo .media{padding:16px}.b-w5.is-crop .demo .media video{border-radius:8px}}
 /* W-19–W-22 (12.27, 110차) — diagram blocks in place of the W-3 text columns. --ac = the project colour, set on .bk. */
 .b-w19,.b-w20,.b-w21,.b-w22{padding-block:40px;display:grid;gap:20px}
 .b-w20 ul,.b-w20 ol,.b-w21 ol,.b-w22 ul{list-style:none;margin:0;padding:0}
