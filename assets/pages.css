@@ -954,3 +954,15 @@ body.writing .toast,body.reading .toast{background:#000;color:#fff}
   .b-w15 ol::-webkit-scrollbar{display:none}
   .b-w15 li{flex:0 0 78%;scroll-snap-align:start}
 }
+/* W-16 one wide + two narrow picture cards with a short text (12.26, 91차). The wide one spans two of the four columns. */
+.b-w16{padding-block:40px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px 40px}
+.b-w16 figure{margin:0;display:grid;grid-row:span 2;grid-template-rows:subgrid;row-gap:20px}.b-w16 figure:first-of-type{grid-column:span 2}
+.b-w16 .im{position:relative;aspect-ratio:3/4;border-radius:16px;overflow:hidden}.b-w16 figure:first-of-type .im{aspect-ratio:auto}
+.b-w16 .im img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.b-w16 h3{margin:0 0 6px;font-size:18px;line-height:1.45;font-weight:700;letter-spacing:-.015em}.b-w16 .b-body{text-align:left;word-break:keep-all}
+@container note (max-width:899px){
+  .b-w16{grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 16px}.b-w16 figure:first-of-type .im{aspect-ratio:13/8}
+}
+@container note (max-width:599px){
+  .b-w16{grid-template-columns:minmax(0,1fr)}.b-w16 figure:first-of-type{grid-column:auto}.b-w16 figure .im{aspect-ratio:5/6}
+}
