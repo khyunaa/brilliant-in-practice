@@ -298,11 +298,23 @@
 .sum>div{padding:28px;border-radius:6px;background:var(--surface);display:grid;gap:8px;align-content:start}
 .sum b{font-size:14px;color:var(--accent-ink)}
 @media(max-width:720px){.sum{grid-template-columns:1fr}}
-.stabs{position:sticky;top:var(--hd);z-index:30;margin-top:56px;background:rgb(13 13 15 / .86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.stabs{margin-top:56px;border-bottom:1px solid var(--line)}
 .stabs .wrap{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding-block:8px}
 .stabs .wrap::-webkit-scrollbar{display:none}
 .stabs button{flex:none;min-height:40px;display:inline-flex;align-items:center;padding:0 18px;border-radius:4px;font-size:14px;font-weight:700;color:var(--muted);transition:background .25s,color .25s}
 .stabs button.on{background:var(--surface);color:var(--ink)}
+/* W-2 on PC (106차): the pinned tabs became bare lines at the left edge of the window — 2px, 4px apart. Tablet, phone and touch screens keep the tabs, not pinned */
+.srail{display:none}
+@media(min-width:900px) and (pointer:fine){
+  .stabs{display:none}
+  .srail{--on:16px;--off:10px;position:fixed;left:0;top:50%;z-index:20;display:grid;padding:14px 0 14px 8px;width:32px;transform:translateY(-50%);opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}
+  .srail.show{opacity:1;visibility:visible}
+  .srail button{display:flex;align-items:center;height:6px;padding:0;border-radius:2px}
+  .srail button::before{content:"";width:var(--off);height:2px;border-radius:1px;background:var(--muted);opacity:.6;transition:width .25s,opacity .25s,background .25s}
+  .srail button.on::before,.srail button.hov::before,.srail button:focus-visible::before{width:var(--on);background:var(--ink);opacity:1}
+}
+@media(min-width:1240px) and (pointer:fine){.srail{--on:24px;--off:14px;padding-left:12px;width:48px}}
+@media(prefers-reduced-motion:reduce){.srail,.srail button::before{transition:none}}
 .cs{padding-top:clamp(72px,8vw,112px);display:grid;gap:18px}
 .cs .no{font-size:14px;font-weight:700;color:var(--accent)}
 .cs .intro{color:rgba(255,255,255,.8);max-width:60ch}

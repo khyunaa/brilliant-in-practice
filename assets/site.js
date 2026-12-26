@@ -487,7 +487,7 @@ $('#prows').innerHTML = D.CAT_ORDER.map(c => { const n = D.works.filter(w => w.c
 
 /* selected work — every project as a row of cards that keeps looping (pauses on hover/focus) */
 const wTrack = $('#wtrack');
-const wImg = w => w.thumb ? `<div class="ph has" style="--x:${w.x};--y:${w.y}"><img src="assets/works/${w.thumb}?v=202612262231" alt="" width="688" height="480" loading="lazy" decoding="async">${w.mini ? '<span class="mini">Mini project</span>' : ''}</div>` : ph(w);
+const wImg = w => w.thumb ? `<div class="ph has" style="--x:${w.x};--y:${w.y}"><img src="assets/works/${w.thumb}?v=202612262245" alt="" width="688" height="480" loading="lazy" decoding="async">${w.mini ? '<span class="mini">Mini project</span>' : ''}</div>` : ph(w);
 const wCard = (w, dup) => `<a class="wc" href="#project-${w.id}"${dup ? ' aria-hidden="true" tabindex="-1"' : ''}>${wImg(w)}<div lang="ko"><h3>${w.name}</h3><p class="ln">${esc(w.line)}</p><p>${D.meta(w)}</p></div></a>`;
 let wReps = 0;
 function buildMarquee() {
@@ -621,7 +621,7 @@ function applyWork(anim) {
 $('#wTabs').addEventListener('click', e => { const b = e.target.closest('.tab'); if (b) { workFilter = b.dataset.f; applyWork(true); } });
 
 /* ================= WORK DETAIL ================= */
-let spy = null, vidIO = null;
+let spy = null, railIO = null, vidIO = null;
 function renderProject(id) {
   const N = D.works.length, k = Math.max(0, D.works.findIndex(w => w.id === id)), w = D.works[k], prev = D.works[(k + N - 1) % N], next = D.works[(k + 1) % N];
   /* 12.15: only blocks with real content are drawn — no placeholder text or IMAGE boxes. Content per project lives in cases.js
@@ -629,7 +629,7 @@ function renderProject(id) {
   const facts = [['Context', w.context], ['Timeline', w.timeline], ['Team', w.team], ['Role', w.role], ['Tools', w.tools]].filter(f => f[1]);  /* 12.26: same five, English labels */
   const links = w.links || [], secs = (w.cs || []).filter(c => c.title || c.bare);
   const gl = w.glance ? [['문제', w.glance.problem], ['해결', w.glance.solution], ['결과', w.glance.outcome]].filter(g => g[1]) : [];
-  const V = '?v=202612262231';
+  const V = '?v=202612262245';
   /* 12.17: a .webm file is a muted looping clip — WebM (VP9) first, the .mp4 beside it for older Safari, the -poster.jpg until it plays.
      Clips play only while on screen (vidIO below) and never autoplay when reduced motion is on — then they show controls instead. */
   /* entry [file, caption, alt, width, height] — width/height give the clip its shape before it loads; .fr is the frame the 'duo' layout draws */
@@ -664,7 +664,7 @@ function renderProject(id) {
   const legacy = c => (c.imgs || []).length ? `<div class="media${c.imgs.length === 2 ? ' h' : c.imgs.length > 2 ? ' t' : ''} rv">${c.imgs.map(([f, cap]) => img(f, cap)).join('')}</div>` : '';
   const el = $('#pDetail');
   /* 12.26 (84차): projects with `bk: true` are a stack of note blocks (blocks.js) plus six work-only ones — Figma page WORK.
-     W-1 facts · W-2 section tabs · W-3 four columns (three items leave the last cell empty) · W-4 four-cell flow · W-5 / W-6 phone clip left / right + steps ·
+     W-1 facts · W-2 section lines at the left edge (PC) / tabs in the page (tablet, phone) · W-3 four columns (three items leave the last cell empty) · W-4 four-cell flow · W-5 / W-6 phone clip left / right + steps ·
      W-7 two columns · W-8 numbers · W-9 table · W-10 four pictures · W-11 two pictures with words · W-12 six icons · W-13 caption · W-14 hero shot · W-15 four-picture flow. Never three columns.
      The block types are listed at the top of cases.js. */
   const stacked = () => {
@@ -731,16 +731,32 @@ function renderProject(id) {
   ${w.cover || gl.length ? `<div class="wrap">${w.cover ? `<div class="dt-cover rv">${img(w.cover, '', w.coverAlt)}</div>` : ''}${gl.length ? `<div class="sum rv" aria-label="문제, 해결, 결과">${gl.map(([t, v]) => `<div><b>${t}</b><p>${esc(v)}</p></div>`).join('')}</div>` : ''}</div>` : ''}
   ${secs.length > 1 ? `<nav class="stabs" aria-label="섹션"><div class="wrap">${secs.map(c => `<button data-sec="${c.key}">${esc(c.label)}</button>`).join('')}</div></nav>` : ''}
   ${secs.length ? `<div class="wrap">${secs.map((c, i) => `<section class="cs" id="cs-${c.key}"><span class="no rv">${pad(i + 1)} · ${esc(c.label).toUpperCase()}</span><h2 class="t-h rv">${esc(c.title)}</h2>${c.intro ? `<p class="intro rv">${esc(c.intro)}</p>` : ''}${(c.blocks || []).map(block).join('')}${legacy(c)}</section>`).join('')}</div>` : ''}`}
+  ${secs.length > 1 ? `<nav class="srail" aria-label="섹션 바로가기">${secs.map(c => `<button type="button" data-rail="${c.key}" aria-label="${esc(c.label)}"></button>`).join('')}</nav>` : ''}
   <div class="wrap pn"><a href="#project-${prev.id}"><small>‹ 이전</small><b>${prev.name}</b></a><a href="#project-${next.id}"><small>다음 ›</small><b>${next.name}</b></a></div>
   <div class="wrap c"><a class="btn d" href="#work">전체 작업 보기 →</a></div>`;
   if (spy) { spy.disconnect(); spy = null; }
+  if (railIO) { railIO.disconnect(); railIO = null; }
   if (secs.length > 1) {
-    const bar = $('.stabs .wrap', el), btns = $$('[data-sec]', el);
-    bar.addEventListener('click', e => { const b = e.target.closest('[data-sec]'); if (b) $('#cs-' + b.dataset.sec).scrollIntoView({ behavior: RM ? 'auto' : 'smooth' }); });
-    const setOn = s => btns.forEach(b => {
-      const on = b.dataset.sec === s; b.classList.toggle('on', on);
-      if (on) bar.scrollTo({ left: b.offsetLeft - 24, behavior: RM ? 'auto' : 'smooth' });
-    });
+    const bar = $('.stabs .wrap', el), btns = $$('[data-sec]', el), rail = $('.srail', el), lines = $$('[data-rail]', rail);
+    const go = k => $('#cs-' + k).scrollIntoView({ behavior: RM ? 'auto' : 'smooth' });
+    bar.addEventListener('click', e => { const b = e.target.closest('[data-sec]'); if (b) go(b.dataset.sec); });
+    /* W-2 on PC: lines only, 4px apart. The whole strip takes the pointer and picks the nearest line, which lengthens before the click */
+    const near = e => lines.reduce((a, b) => { const d = x => { const q = x.getBoundingClientRect(); return Math.abs(q.top + q.height / 2 - e.clientY); }; return d(b) < d(a) ? b : a; });
+    const hov = t => lines.forEach(b => b.classList.toggle('hov', b === t));
+    rail.addEventListener('pointermove', e => hov(near(e)));
+    rail.addEventListener('pointerleave', () => hov(null));
+    rail.addEventListener('click', e => go((e.detail ? near(e) : e.target).dataset.rail)); /* detail 0 = keyboard */
+    const setOn = s => {
+      btns.forEach(b => {
+        const on = b.dataset.sec === s; b.classList.toggle('on', on);
+        if (on) bar.scrollTo({ left: b.offsetLeft - 24, behavior: RM ? 'auto' : 'smooth' });
+      });
+      lines.forEach(b => { const on = b.dataset.rail === s; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
+    };
+    /* shown from the first section to the end of the last one; the middle band is taller than the gap between sections */
+    const seen = new Set();
+    railIO = new IntersectionObserver(es => { es.forEach(e => seen[e.isIntersecting ? 'add' : 'delete'](e.target)); rail.classList.toggle('show', seen.size > 0); }, { rootMargin: '-35% 0px -35% 0px' });
+    $$('.cs, .bs', el).forEach(c => railIO.observe(c));
     spy = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) setOn(e.target.id.slice(3)); }), { rootMargin: '-40% 0px -55% 0px' });
     $$('.cs, .bs', el).forEach(c => spy.observe(c));
   }
