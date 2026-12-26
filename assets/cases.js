@@ -661,7 +661,7 @@ window.BIP_CASES = {
 
   '성재네 초밥집': {
     bk: true, en: 'A 3D turn-based game against a reinforcement-learning agent', coverFit: true,
-    about: '성재네 초밥집은 강화학습으로 훈련한 AI 봇과 대결하는 3D 턴제 전략 게임입니다. 벅샷 룰렛의 규칙을 초밥집으로 재해석했고, Unity로 만들었어요. 에이전트는 D3QN으로 학습한 뒤 셀프 플레이로 실력을 다듬었습니다. 저는 게임의 3D 비주얼을 디자인했어요.',
+    about: '성재네 초밥집은 강화학습으로 훈련한 AI 봇과 대결하는 3D 턴제 전략 게임입니다. 벅샷 룰렛의 규칙을 초밥집으로 재해석했고, Unity로 만들었어요. 에이전트는 D3QN으로 학습한 뒤 셀프 플레이로 실력을 다듬었습니다. 게임의 3D 비주얼을 디자인했어요.',
     context: '프로메테우스 AI 학회', timeline: '2024', team: '5명', role: '3D Design',
     cover: 'sushi/plates.webm', coverAlt: '왼쪽으로 흘러가는 흰 접시들: 롤 · 연어 · 연어알 · 계란 · 새우 · 김밥 · 참치 · 광어 초밥이 두 점씩 올라가 있어요',
     shot: '성재네 초밥집 히어로 샷: 초밥집에서 벌어지는 AI와의 한판 승부',
