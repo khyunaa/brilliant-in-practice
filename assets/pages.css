@@ -1018,16 +1018,13 @@ body.writing .toast,body.reading .toast{background:#1C1C1E;color:#fff}
 .b-w19>div:first-child{grid-column:1/-1;background:color-mix(in srgb,var(--ac) 16%,var(--surface));color:var(--ink);padding-block:36px}
 .b-w19>div:first-child p{color:var(--accent-ink)}.b-w19>div:first-child .dg-c{background:rgb(255 255 255 / .14);color:#fff}
 .b-w19>div:first-child::after{content:"";position:absolute;top:calc(100% - 1px);left:50%;width:32px;height:18px;margin-left:-16px;background:inherit;clip-path:polygon(0 0,100% 0,56% 92%,50% 100%,44% 92%)}
-/* W-20: picture cards (drawn scenes); with icons it is a plain list, one item a row (111차) */
+/* W-20: picture cards (drawn scenes); with icons it is a plain row, items side by side, no lines (112차) */
 .b-w20 :is(ul,ol){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}.b-w20.is-n4 :is(ul,ol){grid-template-columns:repeat(2,minmax(0,1fr))}
 .b-w20 li{position:relative;display:grid;align-content:start;justify-items:center;gap:24px;padding:36px 24px;border-radius:20px;background:var(--surface);text-align:center}
 .b-w20 li>div{display:grid;gap:4px;justify-items:center}.b-w20 h3{font-size:20px;line-height:1.4}.b-w20 li p{margin-top:8px}
 .b-w20 .ic{width:30px;height:30px;color:var(--ac)}.b-w20 .ic svg{width:30px;height:30px;display:block}
-.b-w20.is-list :is(ul,ol){grid-template-columns:minmax(0,1fr);gap:0}
-.b-w20.is-list li{grid-template-columns:30px minmax(0,1fr);gap:20px;align-items:center;justify-items:start;padding:24px 0;border-radius:0;background:none;text-align:left;border-top:1px solid var(--line)}
-.b-w20.is-list li:last-child{border-bottom:1px solid var(--line)}
-.b-w20.is-list li>div{width:100%;grid-template-columns:minmax(0,1fr) 430px;column-gap:40px;row-gap:2px;align-items:center;justify-items:start}
-.b-w20.is-list li p{grid-column:2;grid-row:1/3;margin:0}.b-w20.is-list small{align-self:end}.b-w20.is-list h3{align-self:start;font-size:18px}
+.b-w20.is-list :is(ul,ol){gap:36px 40px}.b-w20.is-list.is-c4 :is(ul,ol){grid-template-columns:repeat(4,minmax(0,1fr))}
+.b-w20.is-list li{gap:16px;padding:0;border-radius:0;background:none}.b-w20.is-list h3{font-size:18px}
 .b-w20.is-list.is-flow li+li::before{content:none}
 .b-w20 .has-sc{padding:12px 12px 32px}.b-w20 .has-sc>div{padding-inline:12px}
 .b-w20 .sc{width:100%;border-radius:12px;background:color-mix(in srgb,var(--ac) 10%,#232325);padding:20px 12px}.b-w20 .sc svg{display:block;width:100%;height:150px}
@@ -1053,14 +1050,14 @@ body.writing .toast,body.reading .toast{background:#1C1C1E;color:#fff}
   .b-w20.is-n3 li{grid-template-columns:88px minmax(0,1fr);gap:24px;align-items:center;justify-items:start;text-align:left;padding:28px}.b-w20.is-n3 li>div{justify-items:start}
   .b-w20.is-n3 .has-sc{grid-template-columns:240px minmax(0,1fr);padding:12px 24px 12px 12px}.b-w20.is-n3 .has-sc>div{padding-inline:0}
   .b-w20.is-n3.is-flow li+li::before{left:50%;top:-8px;rotate:90deg}
-  .b-w20.is-list li>div{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px}
+  .b-w20.is-list :is(ul,ol){column-gap:24px}.b-w20.is-list.is-c4 :is(ul,ol){grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @container note (max-width:599px){
   .b-w19,.b-w21>ol,.b-w22 ul,.b-w20.is-n4 :is(ul,ol){grid-template-columns:minmax(0,1fr)}
   .b-w19{gap:16px}.b-w19>div:first-child{margin-bottom:16px}.b-w19>div,.b-w22 li{padding:32px 20px}.b-w19 h3{font-size:20px}
   .b-w20 :is(ul,ol),.b-w22 ul{gap:12px}
   .b-w20 li{justify-items:start;text-align:left}
-  .b-w20.is-list li{gap:16px;align-items:start;padding:20px 0}.b-w20.is-list li>div{grid-template-columns:minmax(0,1fr)}.b-w20.is-list li p{grid-column:1;grid-row:auto;margin-top:4px}
+  .b-w20.is-list :is(ul,ol),.b-w20.is-list.is-c4 :is(ul,ol){grid-template-columns:minmax(0,1fr);gap:28px}.b-w20.is-list li{grid-template-columns:30px minmax(0,1fr)}
   .b-w21 li ol{grid-auto-rows:auto}.b-w20 li>div{justify-items:start}
   .b-w20 h3{font-size:18px}.b-w20 .has-sc p{margin-top:4px}
   .b-w20 .has-sc,.b-w20.is-n3 .has-sc{grid-template-columns:minmax(0,1fr);padding:12px 12px 28px;gap:20px}.b-w20.is-n3 .has-sc>div,.b-w20 .has-sc>div{padding-inline:12px}

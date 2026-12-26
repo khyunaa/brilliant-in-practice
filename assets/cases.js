@@ -10,7 +10,7 @@
    shot = alt text of the hero shot: hero-l.webp + hero-r.webp (1080 x 1236 each, side by side = W-14) next to the cover file.
    steps = { ac: badge colour, items: four captions } under flow-1..4.webp (783 x 960) = W-15, drawn below the glance row.
    Sections: { key, label, title, intro, blocks: [...] } — block types:
-   icards  head, flow, items [[icon, label, title, text]]   W-20. icon = a name in wicons.js → a list, one item a row; '@name' = a drawn scene → picture cards, three across or two by two, flow puts arrows between them
+   icards  head, flow, items [[icon, label, title, text]]   W-20. icon = a name in wicons.js → a plain row, three or four side by side; '@name' = a drawn scene → picture cards, three across or two by two, flow puts arrows between them
    phase   head, panels [[name, [[label, title, text]]]] ×2   W-21, steps grouped in two tinted panels
    pain    head, items [[chip, title, text]]               W-22, 2 x 2 (a third alone runs across); the last one is the highlighted answer
    glance  problem · solution · outcome, each [title, text]   W-19, on the work itself, above the flow (W-3 text columns were removed 12.27)
