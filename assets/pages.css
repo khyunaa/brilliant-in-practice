@@ -757,7 +757,7 @@ body.writing .hd,body.writing .ft{display:none}
 /* everything under Notes is light (12.26): list, not-open-yet, log in, note, editor */
 [data-page=write]{background:var(--bg);color:var(--ink);min-height:100svh}
 [data-page=write].light{color-scheme:light}
-.light .wb,.light .wt{background:rgb(255 255 255 / .92)}
+.light .wb,.light .wt{background:#fff}
 .light .e-body{color:#222529}
 .light [contenteditable]:empty::before,.light [data-ph].empty::before,.light .e-body p.empty::before{color:#89919F}
 .light .drop:hover,.light .drop.over{background:var(--surface)}
