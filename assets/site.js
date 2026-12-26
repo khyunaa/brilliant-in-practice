@@ -487,7 +487,7 @@ $('#prows').innerHTML = D.CAT_ORDER.map(c => { const n = D.works.filter(w => w.c
 
 /* selected work — every project as a row of cards that keeps looping (pauses on hover/focus) */
 const wTrack = $('#wtrack');
-const wImg = w => w.thumb ? `<div class="ph has" style="--x:${w.x};--y:${w.y}"><img src="assets/works/${w.thumb}?v=202612262225" alt="" width="688" height="480" loading="lazy" decoding="async">${w.mini ? '<span class="mini">Mini project</span>' : ''}</div>` : ph(w);
+const wImg = w => w.thumb ? `<div class="ph has" style="--x:${w.x};--y:${w.y}"><img src="assets/works/${w.thumb}?v=202612262228" alt="" width="688" height="480" loading="lazy" decoding="async">${w.mini ? '<span class="mini">Mini project</span>' : ''}</div>` : ph(w);
 const wCard = (w, dup) => `<a class="wc" href="#project-${w.id}"${dup ? ' aria-hidden="true" tabindex="-1"' : ''}>${wImg(w)}<div lang="ko"><h3>${w.name}</h3><p class="ln">${esc(w.line)}</p><p>${D.meta(w)}</p></div></a>`;
 let wReps = 0;
 function buildMarquee() {
@@ -629,7 +629,7 @@ function renderProject(id) {
   const facts = [['Context', w.context], ['Timeline', w.timeline], ['Team', w.team], ['Role', w.role], ['Tools', w.tools]].filter(f => f[1]);  /* 12.26: same five, English labels */
   const links = w.links || [], secs = (w.cs || []).filter(c => c.title || c.bare);
   const gl = w.glance ? [['문제', w.glance.problem], ['해결', w.glance.solution], ['결과', w.glance.outcome]].filter(g => g[1]) : [];
-  const V = '?v=202612262225';
+  const V = '?v=202612262228';
   /* 12.17: a .webm file is a muted looping clip — WebM (VP9) first, the .mp4 beside it for older Safari, the -poster.jpg until it plays.
      Clips play only while on screen (vidIO below) and never autoplay when reduced motion is on — then they show controls instead. */
   /* entry [file, caption, alt, width, height] — width/height give the clip its shape before it loads; .fr is the frame the 'duo' layout draws */
@@ -702,7 +702,7 @@ function renderProject(id) {
       text: b => B.html({ t: 'A-2', cap: b.cap, body: `<ul>${b.list.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` })
     };
     const one = b => W[b.t] ? W[b.t](b) : b.t === 'cards' ? w3(b.items) : b.t === 'flow' ? w4(b) : b.t === 'demo' ? w5(b) : b.t === 'dash' ? w18(b) : b.t === 'img' ? b.imgs.map(([f, , alt]) => `<section class="b b-g is-g43" data-t="G-1">${still(f, alt, b.pos)}</section>`).join('') : `<div class="b">${block(b)}</div>`;
-    const many = bs => bs.map((b, i) => (i && b.t === 'demo' && bs[i - 1].t === 'demo' ? X(3) : '') + one(b)).join('');
+    const many = bs => bs.map((b, i) => (i && ((b.t === 'demo' && bs[i - 1].t === 'demo') || (b.t === 'pic' && bs[i - 1].t === 'pic' && !bs[i - 1].cap)) ? X(3) : '') + one(b)).join('');
     const dir = (w.cover || '').split('/')[0];
     return `<div class="bk dk">
     ${w.cover ? `<section class="b b-hero${w.coverFit ? ' is-fit' : ''}" data-t="Z-1">${/\.webm$/.test(w.cover) ? loopCover(w.cover, w.coverAlt) : still(w.cover, w.coverAlt, w.coverPos, true)}</section>` : ''}
