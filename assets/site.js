@@ -487,7 +487,7 @@ $('#prows').innerHTML = D.CAT_ORDER.map(c => { const n = D.works.filter(w => w.c
 
 /* selected work — every project as a row of cards that keeps looping (pauses on hover/focus) */
 const wTrack = $('#wtrack');
-const wImg = w => w.thumb ? `<div class="ph has" style="--x:${w.x};--y:${w.y}"><img src="assets/works/${w.thumb}?v=202612270150" alt="" width="688" height="480" loading="lazy" decoding="async">${w.mini ? '<span class="mini">Mini project</span>' : ''}</div>` : ph(w);
+const wImg = w => w.thumb ? `<div class="ph has" style="--x:${w.x};--y:${w.y}"><img src="assets/works/${w.thumb}?v=202612270205" alt="" width="688" height="480" loading="lazy" decoding="async">${w.mini ? '<span class="mini">Mini project</span>' : ''}</div>` : ph(w);
 const wCard = (w, dup) => `<a class="wc" href="#project-${w.id}"${dup ? ' aria-hidden="true" tabindex="-1"' : ''}>${wImg(w)}<div lang="ko"><h3>${w.name}</h3><p class="ln">${esc(w.line)}</p><p>${D.meta(w)}</p></div></a>`;
 let wReps = 0;
 function buildMarquee() {
@@ -630,7 +630,7 @@ function renderProject(id) {
   const links = w.links || [], secs = (w.cs || []).filter(c => c.title || c.bare);
   const gl = w.glance ? [['Problem', w.glance.problem], ['Solution', w.glance.solution], ['Result', w.glance.outcome]].filter(g => g[1]) : [];
   const ICO = window.BIP_ICONS;
-  const V = '?v=202612270150';
+  const V = '?v=202612270205';
   /* 12.17: a .webm file is a muted looping clip — WebM (VP9) first, the .mp4 beside it for older Safari, the -poster.jpg until it plays.
      Clips play only while on screen (vidIO below) and never autoplay when reduced motion is on — then they show controls instead. */
   /* entry [file, caption, alt, width, height] — width/height give the clip its shape before it loads; .fr is the frame the 'duo' layout draws */
@@ -681,6 +681,8 @@ function renderProject(id) {
     const words = (k, t, p) => `${k || t ? `<div class="b-hd">${k ? `<p class="b-cap">${esc(k)}</p>` : ''}${t ? `<h3 class="b-sub">${esc(t)}</h3>` : ''}</div>` : ''}${p ? `<p class="b-body">${esc(p)}</p>` : ''}`;
     /* a .webm cover: a muted loop behind the menu bar; the poster (its first frame) alone when reduced motion is on */
     const loopCover = (f, alt) => { const b = `assets/works/${f.replace(/\.webm$/, '')}`; return RM ? still(f.replace(/\.webm$/, '-poster.jpg'), alt, '', true) : `<figure class="b-img"><video muted loop playsinline data-auto preload="auto" width="2160" height="840" poster="${b}-poster.jpg${V}" role="img" aria-label="${esc(alt || '')}"><source src="${b}.webm${V}" type="video/webm"><source src="${b}.mp4${V}" type="video/mp4"></video></figure>`; };
+    /* a clip in a picture block: plays only on screen (vidIO), shows controls when reduced motion is on */
+    const loopPic = (f, alt) => { const b = `assets/works/${f.replace(/\.webm$/, '')}`; return `<figure class="b-img"><video ${RM ? 'controls' : 'muted loop playsinline data-auto'} preload="none" poster="${b}-poster.jpg${V}" aria-label="${esc(alt || '')}"><source src="${b}.webm${V}" type="video/webm"><source src="${b}.mp4${V}" type="video/mp4"></video></figure>`; };
     const media = (f, alt, mw, mh) => /\.webm$/.test(f) ? vid(f, '', alt, mw, mh) : `<img src="assets/works/${f}${V}" alt="${esc(alt || '')}"${mw ? ` width="${mw}" height="${mh}"` : ''} loading="lazy" decoding="async">`;
     const sec = (cls, t, inner) => `<section class="b ${cls}" data-t="${t}">${inner}</section>`;
     let flip = 0;
@@ -699,7 +701,7 @@ function renderProject(id) {
       icons: b => sec('b-w12', 'W-12', `${hd(b)}<ul>${b.items.map(([f, l, note, on]) => `<li${on ? ' class="on"' : ''}><span class="ic"><img src="assets/works/flask/ic-${f}.png${V}" alt="" width="64" height="64" loading="lazy"></span><b>${esc(l)}</b>${note ? `<small>${esc(note)}</small>` : ''}</li>`).join('')}</ul>`),
       /* W-17 — a graphic drawn as one image, laid out per width (PC, tablet ≤ 899 — null uses the PC file — and phone ≤ 640), optional caption */
       art: b => { const u = x => `assets/works/${b.f}${x}.webp${V}`, [p, t, m] = b.size; return sec('b-w17', 'W-17', `<picture><source media="(max-width:640px)" srcset="${u('-m')}" width="${m[0]}" height="${m[1]}">${t ? `<source media="(max-width:899px)" srcset="${u('-t')}" width="${t[0]}" height="${t[1]}">` : ''}<img src="${u('')}" alt="${esc(b.alt)}" width="${p[0]}" height="${p[1]}" loading="lazy" decoding="async"></picture>`) + (b.cap ? sec('b-w13', 'W-13', `<p>${esc(b.cap)}</p>`) : ''); },
-      pic: b => sec(`b-g is-g${b.r}`, { 43: 'G-1', 169: 'G-2', 219: 'G-3' }[b.r], still(b.f, b.alt || b.cap, b.pos)) + (b.cap ? sec('b-w13', 'W-13', `<p>${esc(b.cap)}</p>`) : ''),
+      pic: b => sec(`b-g is-g${b.r}`, { 43: 'G-1', 169: 'G-2', 219: 'G-3' }[b.r], (/\.webm$/.test(b.f) ? loopPic(b.f, b.alt || b.cap) : still(b.f, b.alt || b.cap, b.pos))) + (b.cap ? sec('b-w13', 'W-13', `<p>${esc(b.cap)}</p>`) : ''),
       side: b => { const rev = flip++ % 2; return sec(`b-e${rev ? ' is-rev' : ''}`, rev ? 'E-4' : 'E-3', `${still(b.f, b.sub, b.pos)}<div class="b-tx">${words(b.cap, b.sub, b.body)}</div>`); },
       quote: b => B.html({ t: 'B-2', cap: b.k, sub: b.q, body: b.s ? P(b.s) : '' }),
       btn: b => B.html({ t: 'A-5', btn: b.label, url: b.url }),
