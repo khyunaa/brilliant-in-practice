@@ -3,7 +3,7 @@
 window.BIP_BLOCKS = ({ esc, clean, embedHTML, webUrl, picUrl }) => {
   /* k: layout family · f: text fields in order · n: pictures [min, max] · r: picture ratio · v: a video link · h: when to use it */
   const T = {
-    'Z-1': { g: 'z', name: '대표 사진', k: 'hero', f: [], n: [0, 1], r: '16:9' },
+    'Z-1': { g: 'z', name: '대표 사진', k: 'hero', f: [], n: [0, 1], r: '8:3' },
     'Z-2': { g: 'z', name: '글 소개', k: 'over', f: ['title', 'sum', 'en', 'team', 'body'] },
     'A-1': { g: 't', name: '부제목', k: 't l', f: ['sub'], h: '부제목을 왼쪽에 놓아요' },
     'A-2': { g: 't', name: '라벨+부제목+본문', k: 't l', f: ['cap', 'sub', 'body'], h: '영문 라벨, 부제목, 본문을 왼쪽에 놓아요' },
