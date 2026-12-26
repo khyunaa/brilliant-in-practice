@@ -19,6 +19,7 @@
    shots   head, w, h, items [[file, text]]              W-10, up to four pictures or phone screens
    pair    mode img | panel, items [[file, label, title, text, width, height]]   W-11, two per row; panel centres a phone, screen or clip
    icons   head, items [[file, label, note, on]] ×6      W-12
+   art     f (name, no .webp), size [PC, tablet, phone], alt  W-17 — one graphic, three files: f · f-t · f-m
    pic     r 43 | 169 | 219, f, pos, cap                 G-1 / G-2 / G-3 + W-13 caption
    side    f, cap, sub, body                             E-3 / E-4 in turn
    quote   k, q, s                                       B-2
@@ -389,20 +390,8 @@ window.BIP_CASES = {
             ['02 · 자동', '생성', '키워드, 규칙, 기존 아이콘을 넣으면 Claude가 SVG로 그립니다.'],
             ['03 · 자동', '자동 검사', '6개 항목을 코드로 확인하고, 어긋나면 한 번 더 그려요.'],
             ['04 · 디자이너', '승인', '퀵메뉴 미리보기로 확인한 뒤 SVG를 Figma로 가져갑니다.']] },
-          { t: 'icons', head: '기존 아이콘: 디자이너 수작업', items: [
-            ['campus', '학교생활'],
-            ['career', '취업-진로'],
-            ['courses', '수강신청'],
-            ['dating', '연애'],
-            ['hobby', '취미생활'],
-            ['calendar', '학사일정']] },
-          { t: 'icons', head: '규칙으로 생성한 트렌드 아이콘', items: [
-            ['exams', '족보'],
-            ['clubs', '동아리'],
-            ['cafeteria', '학식'],
-            ['finals', '기말고사'],
-            ['ipselenti', '입실렌티'],
-            ['shuttle', '셔틀버스']] }
+          { t: 'art', f: 'flask/icons', size: [[2160,778], [1328,1390], [1080,2161]],
+            alt: '아이콘 그리드. 디자이너가 그린 기존 아이콘 여섯 개(학교생활, 취업-진로, 수강신청, 연애, 취미생활, 학사일정), 규칙으로 생성한 트렌드 아이콘 여섯 개(족보, 동아리, 학식, 기말고사, 입실렌티, 셔틀버스), 네이비와 파랑 네 단계로 이루어진 색 규칙' }
         ] },
       { key: 'validation', label: '검증', title: '설치부터 재방문까지 8단계, 핵심 액션은 첫 글 · 댓글',
         intro: '새 커뮤니티는 글이 쌓여야 살아나므로, 베타에서 볼 행동을 8단계 이벤트로 정의했어요. 일정이 밀려 베타 테스트는 아직 설계 단계이며, 앞으로 진행할 예정입니다.',

@@ -940,6 +940,7 @@ body.writing .toast,body.reading .toast{background:#000;color:#fff}
   .b-w12 ul{grid-template-columns:repeat(3,minmax(0,1fr));gap:24px 16px}
 }
 /* W-14 hero shot, W-15 four-picture flow (12.26, 88차). W-14 is one picture in two halves so a phone can stack them. */
+.b-w17{padding-block:40px}.b-w17 img{display:block;width:100%;height:auto}
 .b-w14{padding-block:40px;display:flex}.b-w14 img{display:block;width:50%;height:auto;flex:none}
 .b-w15{padding-block:40px}
 .b-w15 ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
