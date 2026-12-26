@@ -28,7 +28,7 @@
    hero    alt                                         W-14, the hero shot inside a section instead of `shot` (BOLT)
    top: [blocks] on a work = blocks between the hero shot and the flow (VERi)
    art     f (name, no .webp), size [PC, tablet or null, phone], alt, cap  W-17 — one graphic, three files: f · f-t · f-m
-   pic     r 43 | 169 | 219, f, pos, cap                 G-1 / G-2 / G-3 + W-13 caption
+   pic     r 43 | 169 | 219, f, pos, alt, cap               G-1 / G-2 / G-3 + W-13 caption
    side    f, cap, sub, body                             E-3 / E-4 in turn
    quote   k, q, s                                       B-2
    text    cap, list                                     A-2
@@ -78,7 +78,7 @@ window.BIP_CASES = {
             ['files', '01', '도착 전 준비', '농장주가 공유한 정보로 방문 전부터 준비를 시작해요.'],
             ['van', '02', '현장 마찰 줄이기', '수의사가 물품을 찾아가는 대신, 물품이 수의사에게 옵니다.'],
             ['arrows-clockwise', '03', '진료 루프 완성', '사용한 내역이 사후 관리로 이어져요.']] },
-          { t: 'pic', r: '43', f: 'bolt/system.jpg', pos: '75% 50%', cap: 'BOLT 시스템: 트렁크에 적재된 케어 모듈, 센트럴 덱과 램프, 모듈을 소 곁까지 옮기는 모빌리티 베이스예요.' },
+          { t: 'pic', r: '43', f: 'bolt/system.jpg', pos: '75% 50%', alt: 'BOLT 시스템: 트렁크에 적재된 케어 모듈, 센트럴 덱과 램프, 모듈을 소 곁까지 옮기는 모빌리티 베이스예요.' },
           { t: 'phase', head: '진료가 진행되는 순서', panels: [
             ['Before arrival', [
               ['요청', '농장주 앱', '증상과 센서 기록을 담아 진료를 요청해요.'],
@@ -120,7 +120,7 @@ window.BIP_CASES = {
             ['first-aid-kit', 'C1–C5', '공통 모듈', '모든 방문에 필요한 기본 물품을 담았어요.'],
             ['syringe', 'P1–P9', '시술 모듈', 'P1 산과처럼 특정 시술을 위한 키트입니다.'],
             ['chat-circle-text', '음성', '핸즈프리 기록', '두 손이 바쁠 때 음성 인터페이스로 개체 기록을 찾고 구두 메모를 저장해요.']] },
-          { t: 'pic', r: '169', f: 'bolt/deck.jpg', cap: '센트럴 덱: 가운데 통로 양옆의 3단 랙에 모듈이 놓여 있어요.' },
+          { t: 'pic', r: '169', f: 'bolt/deck.jpg', alt: '센트럴 덱: 가운데 통로 양옆의 3단 랙에 모듈이 놓여 있어요.' },
           { t: 'icards', head: '승인한 모듈만 차량 밖으로', flow: true, items: [
             ['@approve', '01', '승인', '수의사가 앱에서 모듈을 승인해요.'],
             ['@pull', '02', '인출', '덱이 해당 랙 높이로 올라가고, 셀 바닥의 벨트가 모듈을 덱 위로 밀어냅니다.'],
@@ -130,8 +130,8 @@ window.BIP_CASES = {
       { key: 'mobility', label: '현장 · 모빌리티', title: '모빌리티 베이스: 스스로 움직이는 작업대',
         intro: '모빌리티 베이스는 센트럴 덱에서 내려온 모듈을 받아 진료 위치까지 이동해요. 모듈의 크기를 인식하고 상판의 옴니휠이 모듈을 정렬해 고정하므로, 여러 개를 한 번에 실을 수 있습니다. 소 곁에 도착하면 상판을 작업 높이로 올리고, 수술 중에 물품이 떨어지면 필요한 모듈을 스스로 가져와요.',
         blocks: [
-          { t: 'pic', r: '219', f: 'bolt/base-top.jpg', cap: '모듈이 크기에 따라 자리를 잡고, 옴니휠 상판이 모듈을 제자리로 옮겨요.' },
-          { t: 'pic', r: '219', f: 'bolt/modes.jpg', cap: '모빌리티 모드는 주행을 위해 상판을 낮추고, 워크스테이션 모드는 작업 높이로 올립니다.' }
+          { t: 'pic', r: '219', f: 'bolt/base-top.jpg', alt: '모듈이 크기에 따라 자리를 잡고, 옴니휠 상판이 모듈을 제자리로 옮겨요.' },
+          { t: 'pic', r: '219', f: 'bolt/modes.jpg', alt: '모빌리티 모드는 주행을 위해 상판을 낮추고, 워크스테이션 모드는 작업 높이로 올립니다.' }
         ] },
       { key: 'aftercare', label: '마무리 · 대시보드', title: '수의사 대시보드: 기록에서 재방문까지',
         intro: '진료가 끝나면 사용한 물품을 반납하고 채워 넣어요. 반납 내역과 진료 중에 남긴 음성이 그대로 진료 기록과 처방의 초안이 됩니다. 처방을 보낸 뒤에는 경과를 지켜보다가, 필요하면 다음 방문으로 이어 가요.',
