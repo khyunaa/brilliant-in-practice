@@ -775,6 +775,7 @@ body.writing .toast,body.reading .toast{background:#1C1C1E;color:#fff}
 .b-e.is-rev>:first-child{order:2}
 /* G H */
 .b-g.is-g43>.b-img{aspect-ratio:4/3}.b-g.is-g219>.b-img{aspect-ratio:21/9}
+.b-g.is-clear>.b-img{background:none} /* transparent picture: page colour shows through */
 .b-h{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;padding-block:20px}.b-h>.b-img{aspect-ratio:4/3}
 .b-h.is-h3{grid-template-columns:repeat(3,minmax(0,1fr))}.b-h.is-h3>.b-img{aspect-ratio:3/4}
 /* I */
