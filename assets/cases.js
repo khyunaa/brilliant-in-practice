@@ -27,7 +27,7 @@
    hero    alt                                         W-14, the hero shot inside a section instead of `shot` (BOLT)
    top: [blocks] on a work = blocks between the hero shot and the flow (VERi)
    art     f (name, no .webp), size [PC, tablet or null, phone], alt, cap  W-17 — one graphic, three files: f · f-t · f-m
-   pic     r 43 | 169 | 219, f, pos, alt, cap               G-1 / G-2 / G-3 + W-13 caption (f may be a .webm: a muted loop, .mp4 and -poster.jpg beside it)
+   pic     r 43 | 169 | 219, f, pos, alt, cap               G-1 / G-2 / G-3 + W-13 caption (f may be a .webm: a muted loop, .mp4 and -poster.jpg beside it; w, h = its own ratio)
    side    f, cap, sub, body                             E-3 / E-4 in turn
    quote   k, q, s                                       B-2
    text    cap, list                                     A-2
@@ -120,7 +120,7 @@ window.BIP_CASES = {
             ['syringe', 'P1–P9', '시술 모듈', 'P1 산과처럼 특정 시술을 위한 키트입니다.'],
             ['chat-circle-text', '음성', '핸즈프리 기록', '두 손이 바쁠 때 음성 인터페이스로 개체 기록을 찾고 구두 메모를 저장해요.']] },
           { t: 'pic', r: '169', f: 'bolt/deck.jpg', alt: '센트럴 덱: 가운데 통로 양옆의 3단 랙에 모듈이 놓여 있어요.' },
-          { t: 'pic', r: '169', f: 'bolt/omniwheel-transfer.webm', alt: '센트럴 덱이 모듈을 내보내는 과정: 셀에서 모듈을 중앙 덱으로 꺼내고, 덱이 적재 높이에 맞춰 오르내린 뒤, 램프로 차량 밖에 내보내요.' }
+          { t: 'pic', r: '169', f: 'bolt/omniwheel-transfer.webm', w: 1986, h: 900, alt: '센트럴 덱이 모듈을 내보내는 과정: 셀에서 모듈을 중앙 덱으로 꺼내고, 덱이 적재 높이에 맞춰 오르내린 뒤, 램프로 차량 밖에 내보내요.' }
         ] },
       { key: 'mobility', label: '현장 · 모빌리티', title: '모빌리티 베이스: 스스로 움직이는 작업대',
         intro: '모빌리티 베이스는 센트럴 덱에서 내려온 모듈을 받아 진료 위치까지 이동해요. 모듈의 크기를 인식하고 상판의 옴니휠이 모듈을 정렬해 고정하므로, 여러 개를 한 번에 실을 수 있습니다. 소 곁에 도착하면 상판을 작업 높이로 올리고, 수술 중에 물품이 떨어지면 필요한 모듈을 스스로 가져와요.',
