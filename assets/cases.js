@@ -10,9 +10,9 @@
    shot = alt text of the hero shot: hero-l.webp + hero-r.webp (1080 x 1236 each, side by side = W-14) next to the cover file.
    steps = { ac: badge colour, items: four captions } under flow-1..4.webp (783 x 960) = W-15, drawn below the glance row.
    Sections: { key, label, title, intro, blocks: [...] } — block types:
-   icards  head, flow, items [[icon, label, title, text]]   W-20. icon = a name in wicons.js → a plain row, three or four side by side; '@name' = a drawn scene → picture cards, three across or two by two, flow puts arrows between them
-   phase   head, panels [[name, [[label, title, text]]]] ×2   W-21, steps grouped in two tinted panels
-   pain    head, items [[chip, title, text]]               W-22, 2 x 2 (a third alone runs across); the last one is the highlighted answer
+   icards  flow, items [[icon, label, title, text]]   W-20. icon = a name in wicons.js → a plain row, three or four side by side; '@name' = a drawn scene → picture cards, three across or two by two, flow puts arrows between them
+   phase   panels [[name, [[label, title, text]]]] ×2   W-21, steps grouped in two tinted panels
+   pain    items [[chip, title, text]]               W-22, 2 x 2 (a third alone runs across); the last one is the highlighted answer
    glance  problem · solution · outcome, each [title, text]   W-19, on the work itself, above the flow (W-3 text columns were removed 12.27)
    ac      the project colour used by W-19–W-22 when there is no steps.ac
    flow    head, on, items (exactly four)                W-4
@@ -54,7 +54,7 @@ window.BIP_CASES = {
       { key: 'context', label: '배경', title: '병원 밖에서 일하는 의사들',
         intro: '대동물 수의사는 소 · 말 · 돼지 · 양을 진료하며, 개체 하나가 아니라 농장 전체의 건강과 생산성, 방역을 관리해요. 진료실이 아닌 축사와 들판에서, 누구도 통제할 수 없는 환경 속 제한된 장비로 빠른 판단을 내립니다.',
         blocks: [
-          { t: 'phase', head: '리서치 과정', panels: [
+          { t: 'phase', panels: [
             ['Hypothesis', [
               ['01', '데스크 리서치', '문헌 조사, 디지털 에스노그래피, 기술 벤치마킹으로 축종별 진료와 수의사 부족 현황을 파악했어요.'],
               ['02', '가설 수립', '응급 진료와 정기 방문을 단계로 나누고, 단계별 페인 포인트 가설을 세워 현장 조사를 설계했습니다.']]],
@@ -65,7 +65,7 @@ window.BIP_CASES = {
       { key: 'problem', label: '문제', title: '한 사람의 기억과 체력에 기대는 진료',
         intro: '지금은 무엇을 챙길지, 어떻게 옮길지, 현장에서 어떻게 찾을지가 모두 수의사의 기억과 체력에 달려 있어요. 가장 정밀한 의료 판단이 가장 열악한 환경에서 이루어지고, 물품 하나가 빠지면 진료를 멈추고 차까지 다시 다녀와야 합니다.',
         blocks: [
-          { t: 'pain', head: 'AS-IS 진료 과정의 세 가지 문제', items: [
+          { t: 'pain', items: [
             ['Pain point 01', '전화로 사라지는 정보', '요청과 인수인계가 말로만 오가서, 수의사가 도착하기 전에 개체와 증상에 대한 정보가 빠져요.'],
             ['Pain point 02', '보조 인력 없이 떠안는 체력 부담', '도와줄 사람 없이 장비를 나르고 소를 다루는 일을 혼자 맡아요. 도구만 좋아져서는 해결되지 않습니다.'],
             ['Pain point 03', '제각각인 현장, 반복되는 왕복', '축사마다 구조가 달라 차량과 소 사이를 계속 오가게 돼요.'],
@@ -79,7 +79,7 @@ window.BIP_CASES = {
             ['van', '02', '현장 마찰 줄이기', '수의사가 물품을 찾아가는 대신, 물품이 수의사에게 옵니다.'],
             ['arrows-clockwise', '03', '진료 루프 완성', '사용한 내역이 사후 관리로 이어져요.']] },
           { t: 'pic', r: '43', f: 'bolt/system.jpg', pos: '75% 50%', alt: 'BOLT 시스템: 트렁크에 적재된 케어 모듈, 센트럴 덱과 램프, 모듈을 소 곁까지 옮기는 모빌리티 베이스예요.' },
-          { t: 'phase', head: '진료가 진행되는 순서', panels: [
+          { t: 'phase', panels: [
             ['Before arrival', [
               ['요청', '농장주 앱', '증상과 센서 기록을 담아 진료를 요청해요.'],
               ['준비', '수의사 대시보드', '호출을 받아 동선을 정하고, 필요한 모듈과 물품을 미리 확인합니다.']]],
@@ -91,7 +91,7 @@ window.BIP_CASES = {
         intro: '농장주 앱은 전화로 사라지던 정보를 기록으로 남겨요. 평소에는 축사와 개체 일정을 살피고, 문제가 생기면 일반 진료와 긴급 진료 중에 골라 요청합니다. 증상과 센서 기록, 사진, 음성이 함께 전달돼 수의사는 출발하기 전부터 상황을 알 수 있어요. 방문이 잡히면 도착 시간과 준비할 일도 앱에서 확인해요.',
         blocks: [
           { t: 'hero', alt: 'BOLT 히어로 샷: 진료에 필요한 모든 것을 소 곁까지 가져다줘요' },
-          { t: 'icards', head: '주요 기능', items: [
+          { t: 'icards', items: [
             ['house-line', '홈', '축사 한눈에 보기', '축사 배치도와 함께 분만 예정일, 수정 적기를 카드로 보여 줘요.'],
             ['siren', '요청', '일반 · 긴급 진료 분리', '일반 진료는 날짜와 시간을 골라 요청하고, 긴급 진료는 바로 호출합니다.'],
             ['microphone', '기록', '말로 남기는 증상', '말하면 AI가 증상, 시점, 체온을 정리해요. 말하기 어려우면 증상을 골라도 됩니다.'],
@@ -121,7 +121,7 @@ window.BIP_CASES = {
             ['syringe', 'P1–P9', '시술 모듈', 'P1 산과처럼 특정 시술을 위한 키트입니다.'],
             ['chat-circle-text', '음성', '핸즈프리 기록', '두 손이 바쁠 때 음성 인터페이스로 개체 기록을 찾고 구두 메모를 저장해요.']] },
           { t: 'pic', r: '169', f: 'bolt/deck.jpg', alt: '센트럴 덱: 가운데 통로 양옆의 3단 랙에 모듈이 놓여 있어요.' },
-          { t: 'icards', head: '승인한 모듈만 차량 밖으로', flow: true, items: [
+          { t: 'icards', flow: true, items: [
             ['@approve', '01', '승인', '수의사가 앱에서 모듈을 승인해요.'],
             ['@pull', '02', '인출', '덱이 해당 랙 높이로 올라가고, 셀 바닥의 벨트가 모듈을 덱 위로 밀어냅니다.'],
             ['@align', '03', '정렬', '옴니휠 덱이 모듈을 램프 방향으로 돌려요.'],
@@ -176,7 +176,7 @@ window.BIP_CASES = {
         intro: '원격 전문가가 접속하는 순간, 현장의 로봇은 그의 눈과 손이 돼요. VR로 보고, 컨트롤러로 로봇을 움직이며 작업에 합류합니다. 현장 팀과 상황을 공유하고, 함께 판단하고, 실제 행동으로 문제를 해결해요.',
         blocks: [
           { t: 'pic', r: '169', f: 'axiis/keyvisual.jpg', cap: '키 메시지: “Anywhere you are, work beyond distance.”' },
-          { t: 'icards', head: '사람과 현장을 잇는 하나의 축, 브랜드에 담은 세 가지 가치', items: [
+          { t: 'icards', items: [
             ['eye', '존재감', '현장에 있는 것처럼', '로봇 옆에서 일하는 사람들이 원격 전문가를 보고 느낄 수 있어요.'],
             ['link-simple', '연속성', '끊기지 않는 맥락', '작업 전 · 중 · 후의 일이 하나로 이어집니다.'],
             ['hand', '행동', '말을 행동으로', '소통이 조언에서 끝나지 않고 물리적인 작업으로 이어져요.']] },
@@ -288,7 +288,7 @@ window.BIP_CASES = {
       { key: 'ops', label: '운영', title: '선수 콘텐츠를 계속 채우는 구조',
         intro: '이전에는 예측을 마친 유저가 바로 떠났고, 선수를 소개할 데이터도 없었어요. 그래서 양교 스포츠 방송국(시스붐바 · 스포츠KU)과 교육 방송국 KUBS에 홍보 혜택을 제공하고 선수 데이터를 받는 제휴를 만들었습니다. 받은 데이터는 디자이너가 어드민에서 직접 올려요.',
         blocks: [
-          { t: 'phase', head: '제휴부터 반영까지 직접 진행', panels: [
+          { t: 'phase', panels: [
             ['Proposal', [
               ['01', '항목 · 양식 정의', '선수 화면에 필요한 항목을 정하고 엑셀 양식으로 정리했어요.'],
               ['02', '섭외 · 제안', '스포츠 방송국에 홍보 혜택을 포함한 데이터 제휴를 제안했습니다.']]],
@@ -312,7 +312,7 @@ window.BIP_CASES = {
           { t: 'text', cap: '페이지 조회가 오른 이유', list: [
             '선수 지인들이 좋아요와 리그 순위를 보러 방문했어요.',
             '서비스 설명, 예측 현황 같은 마케팅 콘텐츠가 홍보 효과를 냈습니다.'] },
-          { t: 'pain', head: '인사이트', items: [
+          { t: 'pain', items: [
             ['Insight 01', '가입은 화제성이, 참여는 콘텐츠가', '방문당 탐색 횟수가 늘며 콘텐츠의 질이 좋아진 것을 확인했어요.'],
             ['Insight 02', '재방문 동기는 경품보다 ‘아는 선수’', '보상이 없어도 응원할 선수가 있으면 다시 찾아오는 모습을 관찰했습니다.'],
             ['Insight 03', '차별점은 중계가 아닌 정리된 선수 기록', '어디서나 볼 수 있는 중계보다, 한곳에 모인 선수 정보가 더 효과적이었어요.']] },
@@ -397,7 +397,7 @@ window.BIP_CASES = {
             ['현재 고파스', '운영진이 게시판 추가', '게시판 선택 → 작성', '게시판 → 목록 · 검색'],
             ['현재 에브리타임', '학생이 게시판 개설', '게시판 선택 → 작성', '게시판 → 목록 · 검색'],
             ['flAsk 제안', '주제 태그, 운영자가 승인', '작성 → AI 주제 제안', '홈 주제 메뉴 → 글 목록']] },
-          { t: 'pain', head: '게시판 선택이 만드는 문제', items: [
+          { t: 'pain', items: [
             ['Pain point 01', '어디에 쓸지 고민', '어디에 올릴지부터 고민하게 되고, 글쓰기 시작이 늦어져요.'],
             ['Pain point 02', '잘못된 게시판에 올림', '엉뚱한 게시판에 올린 글은 찾는 사람에게 닿지 않습니다.'],
             ['Pain point 03', '유저 간 다툼', '게시판 성격에 맞지 않는 글을 두고 지적과 다툼이 생겨요.'],
@@ -421,7 +421,7 @@ window.BIP_CASES = {
             ['toggle-right', '칸 구성', '2칸만 바뀜', '앞 4칸은 그대로 두고, 뒤 2칸만 트렌드로 써요.'],
             ['clock', '변경 주기', '하루 한 번', '정해진 시각에만 교체합니다.'],
             ['shield-check', '노출 기준', '승인한 주제만', '사건 · 사고 · 특정인 · 혐오 주제는 제외해요.']] },
-          { t: 'icards', head: '트렌드 칸 변경 과정', flow: true, items: [
+          { t: 'icards', flow: true, items: [
             ['funnel', '01 · 자동', '후보 자동 수집', '화제 주제를 모으고, 조건에 맞는 후보만 남겨요.'],
             ['seal-check', '02 · 운영자', '운영자 승인', '안전 필터를 거쳐 승인하고, 아이콘을 결정합니다.'],
             ['squares-four', '03 · 노출', '퀵메뉴 노출', '후보가 없으면 기본 메뉴를 보여 줘요.']] },
