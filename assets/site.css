@@ -83,10 +83,23 @@ b,strong,.b{font-weight:700}
 .nav a[aria-current=page]{background:var(--raised)}
 .btn.sm{min-height:36px;padding:0 16px;font-size:14px}
 .hd .btn.sm:hover{transform:none}
-@media(max-width:640px){.hd .bar{display:flex;justify-content:space-between;height:56px;padding:0 10px 0 16px}.hd .bar>.btn{display:none}.nav a i{display:none}.nav a{padding:0 8px}}
-/* 57차: four menu items (Work · Notes · Self · About) — on narrow phones the logo is the symbol alone so the menu fits */
-@media(max-width:480px){.hd .wm>span:not(.sym){display:none}}
-@media(max-width:380px){.nav a{padding:0 6px}}
+/* phones: the symbol and a menu button; the menu itself fills the screen (12.26) */
+.mb,.mm{display:none}
+@media(max-width:640px){
+  .hd{padding-top:12px}
+  .hd .bar{display:flex;justify-content:space-between;height:52px;padding:0 4px 0 18px;transition:background .25s}
+  .hd .nav,.hd .hr,.hd .wm>span:not(.sym){display:none}
+  .mb{display:grid;place-content:center;gap:6px;width:44px;height:44px;border-radius:50%}
+  .mb i{width:20px;height:2px;background:var(--ink);transition:transform .3s var(--ease)}
+  .menu .mb i:first-child{transform:translateY(4px) rotate(45deg)}.menu .mb i:last-child{transform:translateY(-4px) rotate(-45deg)}
+  .menu .hd .bar{background:#000}
+  .mm{position:fixed;inset:0;z-index:49;display:flex;flex-direction:column;justify-content:space-between;gap:32px;padding:96px 30px max(30px,env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain;background:#000;color:#fff;opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
+  .menu .mm{opacity:1;visibility:visible}
+  .mm nav a{display:block;padding:14px 0;border-bottom:1px solid #222529;font-size:32px;line-height:1.3;font-weight:700;letter-spacing:-.02em;color:#89919F}
+  .mm nav a[aria-current=page],.mm nav a:active{color:#fff}
+  .mm-b{display:grid;gap:8px}.mm-b .btn{min-height:52px;font-size:16px;border:1px solid #4B515B;color:#fff}.mm-b .btn.c{background:#fff;border-color:#fff;color:#000}.mm-b [hidden]{display:none}
+}
+html.menu{overflow:hidden}body.writing .mm{display:none}
 
 /* ---------- labels, tiles, rules (solid, light) ---------- */
 .lab{display:inline-flex;align-items:center;padding:3px 8px;border-radius:2px;background:var(--accent-soft);color:var(--ink);font-size:14px;font-weight:500;letter-spacing:.03em;line-height:1.5}
