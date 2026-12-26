@@ -8,7 +8,7 @@ window.BIP = (() => {
   const fmtDate = iso => { const [y, m, d] = iso.split('-').map(Number); return `${MON[m - 1]} ${d}, ${y}`; };
 
   /* projects — candidates from the planning page (decision ②). year/role/team stay empty until confirmed.
-     The detail page draws only what is filled in (site.js renderProject): timeline · team · role · tools, did, links, cover, glance, cs. */
+     The detail page draws only what is filled in (site.js renderProject): timeline · team · role · tools, links, cover, glance, cs. */
   const works = [
     { name: 'BOLT', cat: 'product', line: '대동물 수의사를 위한 차량 탑재형 현장 진료 시스템', tags: ['Robotics', 'Team'], year: '2026', thumb: 'bolt.jpg', selected: true },
     { name: 'AXIIS', cat: 'product', line: 'VR 조작 인터페이스를 갖춘 원격 협업 로봇', tags: ['Robotics'], year: '2026', selected: true, thumb: 'axiis.jpg' },

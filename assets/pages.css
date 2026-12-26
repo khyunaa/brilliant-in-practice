@@ -292,8 +292,6 @@
 @media(max-width:640px){.facts{grid-template-columns:1fr 1fr}}
 .dt-hd .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .dt-hd .kick{font-weight:700;letter-spacing:.04em}
-.did{display:grid;gap:10px;margin-top:8px}
-.did ul{margin:0;padding-left:18px;display:grid;gap:6px;color:var(--muted);font-size:15px}
 .dt-cover+.sum{margin-top:32px} /* 12.15: no "At a glance" heading — the three cards sit right under the cover */
 .cover{margin-top:40px;aspect-ratio:16/9;border-radius:var(--rc)}
 .sum{margin-top:16px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}

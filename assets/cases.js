@@ -28,11 +28,6 @@ window.BIP_CASES = {
     bk: true, en: 'A vehicle-mounted field-care system for large-animal vets', coverPos: '50% 88%',
     about: 'BOLT(Boundless Operational Livestock Technology)는 한우 농가를 방문하는 대동물 수의사를 위한 차량 탑재형 현장 진료 시스템입니다. 차량이 진료에 필요한 케어 모듈을 꺼내 주고, 작업대를 겸하는 자율주행 모빌리티 베이스가 모듈을 소 곁까지 옮겨요. 하드웨어를 중심으로 두 개의 앱이 방문 전부터 사후 관리까지 수의사와 농장주를 이어 줍니다.',
     context: 'KIID 졸업전시', timeline: '2026', team: '2명', role: 'Product Design · UX/UI Design', tools: 'Rhino · Figma',
-    did: [
-      '수의사 · 농장주 · 인공수정사와 한우 농가 현장 리서치를 진행하고, 14개의 페인 포인트로 종합했습니다.',
-      '콜드체인 장비, 약품 요건, 보정 장비를 조사하고, 시스템이 대형 차량 트렁크에 들어가는지 검증했어요.',
-      'AI 시스템 구조도를 그리고, 최종 발표의 스토리와 스크립트를 작성했습니다.'
-    ],
     cover: 'bolt/cover.jpg', coverAlt: '석양 무렵 소 농장을 가로질러 케어 모듈 두 개를 싣고 가는 BOLT 모빌리티 베이스',
     shot: 'BOLT 히어로 샷: 진료에 필요한 모든 것을 소 곁까지 가져다줘요',
     steps: { ac: '#FF7A3C', items: [
@@ -111,11 +106,6 @@ window.BIP_CASES = {
     bk: true, en: 'A remote collaboration robot with a VR control interface', coverPos: '50% 0',
     about: 'AXIIS는 멀리 있는 전문가의 눈과 손을 현장으로 가져오는 원격 협업 플랫폼입니다. 화상 통화는 말과 화면을 전하지만, AXIIS는 행동을 전해요. 전문가는 VR과 컨트롤러로 현장의 로봇에 접속해 주변을 살피고, 대상에 손을 뻗고, 작업에 직접 개입합니다. 일을 해결하기 위해 전문가가 이동할 필요가 없어요.',
     context: 'KIID 졸업전시', timeline: '2026', team: '4명', role: 'Product Design', tools: 'Rhino · Midjourney · Figma',
-    did: [
-      '원격 조종 시스템과 햅틱 글러브를 조사하고, 현장 리서치를 바탕으로 항공 정비 시나리오를 구성했습니다.',
-      '캡슐형 · 피스톨 그립형 · 외골격 글러브형 컨트롤러 형태를 탐색하고, Rhino 서피스 모델링을 계획했어요.',
-      '현장 작업 영상을 데이터 매트릭스로 바꾸는 도구를 만들고, 최종 발표의 스토리와 스크립트를 작성했습니다.'
-    ],
     cover: 'axiis/cover.jpg', coverAlt: '파란 그라디언트와 AXIIS 워드마크 앞에서 손을 든 AXIIS 로봇',
     shot: 'AXIIS 히어로 샷: 어디에 있든, 거리 너머의 현장에서 일해요',
     steps: { ac: '#8FB4FF', items: [
@@ -185,11 +175,6 @@ window.BIP_CASES = {
     bk: true, en: 'A match-prediction service for the annual Korea–Yonsei games', coverPos: '50% 38%',
     about: 'TOKY는 3년 동안 매년 천 명이 넘는 사람이 이용한 고려대-연세대 정기전 승부예측 서비스입니다. 콘텐츠로 쓸 데이터가 없던 서비스에 데이터 수급 구조를 만들었어요. 이를 선수 콘텐츠와 디자이너가 운영하는 어드민으로 확장했습니다.',
     context: 'DevKor 학회', timeline: '2023 – 2025 · 세 시즌', role: 'UX/UI Design · PM', tools: 'Figma · Amplitude',
-    did: [
-      '교내 스포츠 방송국과 교육 방송국(KUBS)에 홍보 혜택을 제공하고 선수 데이터를 확보하는 제휴를 진행했습니다.',
-      '선수 좋아요 · 상세 프로필 · 성과 배지 · 활동 점수 등 선수 콘텐츠를 기획하고 디자인했어요.',
-      '개발자 없이 디자이너가 엑셀 데이터를 올려 선수 정보를 갱신하는 어드민을 제안했습니다.'
-    ],
     cover: 'toky/cover.jpg', coverAlt: 'TOKY 화면 다섯 장: 홈, 승부예측, 전력분석, 선수, 선수 상세 프로필',
     shot: 'TOKY 히어로 샷: 올해 정기전, 누가 이길 것 같아요?',
     steps: { ac: '#A98BFF', items: [
@@ -279,11 +264,6 @@ window.BIP_CASES = {
     bk: true, en: 'A community app for SKY university students', coverPos: '50% 42%',
     about: 'flAsk는 서울대 · 고려대 · 연세대 재학생과 졸업생만 쓰는 커뮤니티 앱입니다. 고파스 · 세연넷 · 스누라이프에 쌓인 기존 게시글을 바탕으로 시작해, 처음부터 읽을거리가 가득해요. 고파스를 운영하는 캠퍼스프렌즈와 함께 초기 기획과 디자인을 이끌었습니다.',
     context: '캠퍼스프렌즈 협업', timeline: '2026', team: '5명 · 디자인 3, 개발 2', role: 'UX/UI Design · PM', tools: 'Figma',
-    did: [
-      '홈, 대연회장, 글쓰기, 시간표 · 강의평, 소모임까지 앱 전반의 정보 구조와 화면 디자인을 이끌었습니다.',
-      '게시판 대신 주제로 글을 찾는 AI 태깅과 트렌드 퀵메뉴 운영 규칙을 제안하고, 아이콘 생성 도구 프로토타입을 만들었어요.',
-      '출시 전 검증 과정을 계획하고, 베타를 위한 8단계 활성화 퍼널을 정의했습니다.'
-    ],
     links: [['아이콘 도구 데모', 'https://khyunaa.github.io/flask-icon-kit/demo']],
     cover: 'flask/cover.jpg', coverAlt: 'flAsk 포스터: 두 대의 폰에 담긴 홈과 커뮤니티 화면',
     shot: 'flAsk 히어로 샷: 재학생들끼리 편하게, 정보는 가득히!',
@@ -440,11 +420,6 @@ window.BIP_CASES = {
     bk: true, en: 'A second-hand marketplace for buying and renting Korea University replica jerseys', coverPos: '0 100%',
     about: 'Repicka는 고려대 학생들이 레플리카 유니폼을 서로 빌리거나 사고파는 마켓플레이스입니다. 입실렌티와 고연전, 그 사이의 모든 경기를 위한 서비스예요. 매물에는 대여료, 보증금, 판매가를 함께 표시할 수 있고, 채팅 속 PICK으로 날짜 · 장소 · 가격을 정하면 앱이 거래 인증과 후기까지 이어 줍니다.',
     context: 'DevKor 학회', timeline: '2025', role: 'UX/UI Design', tools: 'Figma',
-    did: [
-      '레플리카 대여 · 판매를 위한 핵심 흐름(탐색, 등록, 채팅, PICK, 후기)을 디자인했습니다.',
-      '날짜 · 장소 · 가격을 담아 한곳에서 거래를 합의하는 채팅 속 카드, PICK을 설계했어요.',
-      '오렌지 포인트의 다크 UI 키트를 만들고, 런칭 포스터와 배너를 제작했습니다.'
-    ],
     cover: 'repicka/cover.jpg', coverAlt: 'Repicka 런칭 포스터: 두 대의 폰에 담긴 홈 피드와 유니폼 매물, “입실렌티부터 고연전까지, 레플리카 대여는 리피카에서” 문구',
     shot: 'Repicka 히어로 샷: 입실렌티부터 고연전까지, 레플리카 대여는 리피카에서',
     steps: { ac: '#FF7A4D', items: [
@@ -528,11 +503,6 @@ window.BIP_CASES = {
     bk: true, en: 'A reading app that turns the sentences you keep into reading cards', coverPos: '50% 8%',
     about: 'VERi는 기억하고 싶은 문장을 모으는 독서 앱입니다. 읽고 있는 책과 다 읽은 책이 한 책장에 모여요. 페이지를 찍으면 앱이 텍스트를 인식해 문장이 독서카드가 되고, 독서카드는 책별로 모여 나만 보거나 다른 독자와 나눌 수 있습니다. 슬로건은 “나만의 문장을 수확하다.”예요.',
     timeline: '2025', role: 'UX/UI Design · Planning', tools: 'Figma',
-    did: [
-      '온보딩과 홈부터 책장, 독서카드, 커뮤니티까지 서비스를 기획하고 앱을 디자인했습니다.',
-      'VERi만의 기능인 독서카드를 온보딩의 중심에 두었어요.',
-      '책과 독서카드 사이의 공개 범위 규칙을 정하고, 사진에서 공유 카드까지의 흐름을 디자인했습니다.'
-    ],
     cover: 'veri/cover.jpg', coverAlt: 'VERi 마케팅 포스트: “다른 사람들이 수확한 문장을 구경해 볼 수 있어요”와 다른 독자들이 공유한 독서카드',
     shot: 'VERi 히어로 샷: 나만의 문장을 수확하다',
     steps: { ac: '#B7A6FF', items: [
@@ -602,11 +572,6 @@ window.BIP_CASES = {
     bk: true, en: 'A running-form analysis service built on ground-truth data', coverPos: '50% 45%',
     about: 'Nikeypoint는 익숙한 이야기에서 시작했어요. 건강해지려고 달리기를 시작했는데, 달리는 자세 때문에 무릎이 아파집니다. 달리는 모습을 짧게 찍어 올리면 앱이 자세를 읽고 세 가지 지표를 측정해요. 전문가의 달리기로 만든 정답 데이터(ground truth)와 비교한 뒤, 무엇을 바꾸면 좋을지 쉬운 말로 알려 줍니다.',
     context: '프로메테우스 AI 학회', timeline: '2024', team: '5명', role: 'UX/UI Design', tools: 'Figma',
-    did: [
-      '온보딩, 영상 업로드, 분석, 결과까지 앱 전체를 디자인했습니다.',
-      '촬영 규칙(5–10초, 측면, 한 명, 달리는 모습만, 전신)을 업로드 전 4단계 가이드로 정리했어요.',
-      '지표마다 정상 범위와 비교하는 막대, 쉬운 말로 쓴 피드백, 영상의 해당 순간으로 가는 버튼으로 결과 화면을 디자인했습니다.'
-    ],
     cover: 'nikeypoint/cover.jpg', coverAlt: '아이소메트릭으로 배치한 아이폰 다섯 대: 개인정보 입력, 측면 · 전신 촬영 가이드, 결과, 분석 화면',
     shot: 'Nikeypoint 히어로 샷: 달리는 모습을 찍으면 자세를 읽어 드려요',
     steps: { ac: '#1FD6F2', items: [
@@ -664,10 +629,6 @@ window.BIP_CASES = {
     bk: true, en: 'A 3D turn-based game against a reinforcement-learning agent', coverPos: '50% 50%',
     about: '성재네 초밥집은 강화학습으로 훈련한 AI 봇과 대결하는 3D 턴제 전략 게임입니다. 벅샷 룰렛의 규칙을 초밥집으로 재해석했고, Unity로 만들었어요. 에이전트는 D3QN으로 학습한 뒤 셀프 플레이로 실력을 다듬었습니다. 저는 게임의 3D 비주얼을 디자인했어요.',
     context: '프로메테우스 AI 학회', timeline: '2024', team: '5명', role: '3D Design',
-    did: [
-      'AI와 마주 앉는 초밥집, 게임의 3D 세계를 디자인했습니다.',
-      '새우, 연어, 참치, 계란, 롤, 연어알 초밥 세트를 모델링하고 렌더링했어요.'
-    ],
     cover: 'sushi/cover.jpg', coverAlt: '3D 초밥 여섯 점: 가운데 연어알, 주변에 새우 · 연어 · 참치 · 계란 · 롤',
     shot: '성재네 초밥집 히어로 샷: 초밥집에서 벌어지는 AI와의 한판 승부',
     steps: { ac: '#E3AE74', items: [
@@ -735,11 +696,6 @@ window.BIP_CASES = {
     bk: true, en: 'A food-pairing service that balances your next meal', coverPos: '50% 45%',
     about: 'Foodragon은 단순한 생각에서 출발했어요. 방금 먹은 식사는 되돌릴 수 없지만, 다음 식사로 균형은 맞출 수 있습니다. 먹고 있는 음식을 찍으면 음식을 인식하고, 고른 카테고리에서 다음에 먹을 음식을 추천해요. 두 음식이 어떻게 어우러지는지, 무엇을 얻고 무엇이 여전히 부족할 수 있는지도 설명합니다.',
     context: '프로메테우스 AI 학회', timeline: '2024', team: '5명', role: 'UX/UI Design', tools: 'Figma',
-    did: [
-      '식사 기록, 사진, 선호 카테고리, 추천, 궁합 등급의 5단계로 서비스 흐름을 설계했습니다.',
-      '초록 포인트의 다크 화면과 음식 카테고리별 아이콘으로, 신선하고 믿을 수 있는 UI 콘셉트를 정했어요.',
-      '카메라부터 최종 등급까지, 영양소 비교 차트를 포함한 화면을 디자인했습니다.'
-    ],
     cover: 'foodragon/cover.jpg', coverAlt: '아이소메트릭으로 배치한 아이폰 다섯 대: 카메라, 궁합 등급, 인식된 음식, 카테고리 선택, 음식 세부 정보',
     shot: 'Foodragon 히어로 샷: 방금 먹은 음식에 어울리는 다음 한 끼',
     steps: { ac: '#6BFF4A', items: [

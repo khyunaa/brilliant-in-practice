@@ -487,7 +487,7 @@ $('#prows').innerHTML = D.CAT_ORDER.map(c => { const n = D.works.filter(w => w.c
 
 /* selected work — every project as a row of cards that keeps looping (pauses on hover/focus) */
 const wTrack = $('#wtrack');
-const wImg = w => w.thumb ? `<div class="ph has" style="--x:${w.x};--y:${w.y}"><img src="assets/works/${w.thumb}?v=202612261710" alt="" width="688" height="480" loading="lazy" decoding="async">${w.mini ? '<span class="mini">Mini project</span>' : ''}</div>` : ph(w);
+const wImg = w => w.thumb ? `<div class="ph has" style="--x:${w.x};--y:${w.y}"><img src="assets/works/${w.thumb}?v=202612261741" alt="" width="688" height="480" loading="lazy" decoding="async">${w.mini ? '<span class="mini">Mini project</span>' : ''}</div>` : ph(w);
 const wCard = (w, dup) => `<a class="wc" href="#project-${w.id}"${dup ? ' aria-hidden="true" tabindex="-1"' : ''}>${wImg(w)}<div lang="ko"><h3>${w.name}</h3><p class="ln">${esc(w.line)}</p><p>${D.meta(w)}</p></div></a>`;
 let wReps = 0;
 function buildMarquee() {
@@ -625,11 +625,11 @@ let spy = null, vidIO = null;
 function renderProject(id) {
   const N = D.works.length, k = Math.max(0, D.works.findIndex(w => w.id === id)), w = D.works[k], prev = D.works[(k + N - 1) % N], next = D.works[(k + 1) % N];
   /* 12.15: only blocks with real content are drawn — no placeholder text or IMAGE boxes. Content per project lives in cases.js
-     (context / timeline / team / role / tools, about, did, links, cover, glance, cs sections with blocks — see the list at the top of cases.js) */
+     (context / timeline / team / role / tools, about, links, cover, glance, cs sections with blocks — see the list at the top of cases.js) */
   const facts = [['Context', w.context], ['Timeline', w.timeline], ['Team', w.team], ['Role', w.role], ['Tools', w.tools]].filter(f => f[1]);  /* 12.26: same five, English labels */
-  const did = w.did || [], links = w.links || [], secs = (w.cs || []).filter(c => c.title);
+  const links = w.links || [], secs = (w.cs || []).filter(c => c.title);
   const gl = w.glance ? [['문제', w.glance.problem], ['해결', w.glance.solution], ['결과', w.glance.outcome]].filter(g => g[1]) : [];
-  const V = '?v=202612261710';
+  const V = '?v=202612261741';
   /* 12.17: a .webm file is a muted looping clip — WebM (VP9) first, the .mp4 beside it for older Safari, the -poster.jpg until it plays.
      Clips play only while on screen (vidIO below) and never autoplay when reduced motion is on — then they show controls instead. */
   /* entry [file, caption, alt, width, height] — width/height give the clip its shape before it loads; .fr is the frame the 'duo' layout draws */
@@ -700,7 +700,6 @@ function renderProject(id) {
     ${B.html({ t: 'Z-2', title: w.name, sum: w.line, en: w.en, body: w.about ? P(w.about) : '' })}
     ${facts.length ? `<dl class="b b-w1" data-t="W-1">${facts.map(([t, v]) => `<div><dt>${t}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : ''}
     ${w.shot ? sec('b-w14', 'W-14', ['l', 'r'].map(k => `<img src="assets/works/${dir}/hero-${k}.webp${V}" alt="${k === 'l' ? esc(w.shot) : ''}" width="1080" height="1236" loading="lazy" decoding="async">`).join('')) : ''}
-    ${did.length ? B.html({ t: 'A-2', cap: 'What I did', body: `<ul>${did.map(d => `<li>${esc(d)}</li>`).join('')}</ul>` }) : ''}
     ${links.map(([l, u]) => B.html({ t: 'A-5', btn: l, url: u })).join('')}
     ${gl.length ? w3(gl.map(([k, v]) => [k, '', v])) : ''}
     ${w.steps ? sec('b-w15', 'W-15', `<ol style="--ac:${w.steps.ac}">${w.steps.items.map((c, i) => `<li><i>${i + 1}</i><img src="assets/works/${dir}/flow-${i + 1}.webp${V}" alt="" width="783" height="960" loading="lazy" decoding="async"><p>${esc(c)}</p></li>`).join('')}</ol>`) : ''}
@@ -716,7 +715,6 @@ function renderProject(id) {
     <p class="lead rv d1">${esc(w.line)}</p>
     ${w.about ? `<p class="about rv d1">${esc(w.about)}</p>` : ''}
     ${facts.length ? `<dl class="facts rv d2">${facts.map(([t, v]) => `<div><dt>${t}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : ''}
-    ${did.length ? `<div class="did rv d2"><b>What I did</b><ul>${did.map(d => `<li>${esc(d)}</li>`).join('')}</ul></div>` : ''}
     ${links.length ? `<div class="acts rv d2">${links.map(([l, u]) => `<a class="btn w" href="${u}" target="_blank" rel="noopener noreferrer">${esc(l)} <span aria-hidden="true">↗</span></a>`).join('')}</div>` : ''}
   </div>
   ${w.cover || gl.length ? `<div class="wrap">${w.cover ? `<div class="dt-cover rv">${img(w.cover, '', w.coverAlt)}</div>` : ''}${gl.length ? `<div class="sum rv" aria-label="문제, 해결, 결과">${gl.map(([t, v]) => `<div><b>${t}</b><p>${esc(v)}</p></div>`).join('')}</div>` : ''}</div>` : ''}
