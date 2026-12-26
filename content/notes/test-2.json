@@ -1,0 +1,7 @@
+{
+ "body": "<p>위에는 커버 이미지, 아래에는 본문 사진이 보여야 해요. 확인이 끝나면 지울 예정이에요.</p><figure><img src=\"content/notes/img/test-2/7074842b40ef3377a8c6caf91d0833bd69428c87.jpg\" alt=\"본문 사진 설명이에요.\" width=\"1200\" height=\"800\"><figcaption>본문 사진 설명이에요.</figcaption></figure><p>사진 아래 문단이에요.</p>",
+ "images": [
+  "content/notes/img/test-2/5cf1a1b230ffdc1c2f3406a927c25b9804ba3ad9.jpg",
+  "content/notes/img/test-2/7074842b40ef3377a8c6caf91d0833bd69428c87.jpg"
+ ]
+}
