@@ -6,7 +6,7 @@
    timeline is a year (or year range) unless the months are known; role uses field names (Product Design, UX/UI Design, PM).
    Anything not known is left out, not guessed.
    bk: true draws the page as a stack of note blocks + the work-only W blocks (Figma page WORK), on two or four columns — never three.
-   en = the English summary under the title, coverPos = object-position of the wide cover crop.
+   en = the English summary under the title, coverPos = object-position of the wide cover crop, coverFit = show the whole poster by height (needs a 3240×1260 picture with spare background, see .is-fit in pages.css).
    shot = alt text of the hero shot: hero-l.webp + hero-r.webp (1080 x 1236 each, side by side = W-14) next to the cover file.
    steps = { ac: badge colour, items: four captions } under flow-1..4.webp (783 x 960) = W-15, drawn below the glance row.
    Sections: { key, label, title, intro, blocks: [...] } — block types:
@@ -431,10 +431,10 @@ window.BIP_CASES = {
   /* 12.15 — from the team's 'repicka' Figma file: final screens (the '목업용' mock-up frames, the latest
      PICK · chat sections) and the launch posters, not the QA screenshots or reference captures. */
   Repicka: {
-    bk: true, en: 'A second-hand marketplace for buying and renting Korea University replica jerseys', coverPos: '0 100%',
+    bk: true, en: 'A second-hand marketplace for buying and renting Korea University replica jerseys', coverFit: true,
     about: 'Repicka는 고려대 학생들이 레플리카 유니폼을 서로 빌리거나 사고파는 마켓플레이스입니다. 입실렌티와 고연전, 그 사이의 모든 경기를 위한 서비스예요. 매물에는 대여료, 보증금, 판매가를 함께 표시할 수 있고, 채팅 속 PICK으로 날짜 · 장소 · 가격을 정하면 앱이 거래 인증과 후기까지 이어 줍니다.',
     context: 'DevKor 학회', timeline: '2025', role: 'UX/UI Design', tools: 'Figma',
-    cover: 'repicka/cover.jpg', coverAlt: 'Repicka 런칭 포스터: 두 대의 폰에 담긴 홈 피드와 유니폼 매물, “입실렌티부터 고연전까지, 레플리카 대여는 리피카에서” 문구',
+    cover: 'repicka/cover-wide.jpg', coverAlt: 'Repicka 런칭 포스터: “입실렌티부터 고연전까지, 레플리카 대여는 리피카에서” 문구와 두 대의 폰에 담긴 앱 화면',
     shot: 'Repicka 히어로 샷: 입실렌티부터 고연전까지, 레플리카 대여는 리피카에서',
     steps: { ac: '#FF7A4D', items: [
       '필요한 유니폼을 조건에 맞춰 찾아요.',
@@ -504,7 +504,7 @@ window.BIP_CASES = {
       { key: 'launch', label: '런칭', title: '“입실렌티부터 고연전까지”',
         intro: '런칭 포스터와 배너에는 한 문장을 담았어요. 입실렌티부터 고연전까지, 레플리카 대여는 리피카에서. 오렌지색 별표 로고, 부드러운 3D 의류 오브제, 앱 화면으로 오렌지 포인트의 다크한 룩을 만들었습니다.',
         blocks: [
-          { t: 'img', pos: '50% 20%', imgs: [['repicka/poster.jpg', '', 'Repicka 런칭 포스터: “입실렌티부터 고연전까지, 레플리카 대여는 리피카에서” 문구와 두 대의 폰에 담긴 앱 화면']] }
+          { t: 'pic', r: 169, f: 'repicka/cover.jpg', alt: 'Repicka 런칭 배너: 두 대의 폰에 담긴 홈 피드와 유니폼 매물, “입실렌티부터 고연전까지, 레플리카 대여는 리피카에서” 문구' }
         ] }
     ]
   },
