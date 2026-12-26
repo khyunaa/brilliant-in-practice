@@ -304,28 +304,19 @@
 .stabs button{flex:none;min-height:40px;display:inline-flex;align-items:center;padding:0 18px;border-radius:4px;font-size:14px;font-weight:700;color:var(--muted);transition:background .25s,color .25s}
 .stabs button.on{background:var(--surface);color:var(--ink)}
 /* W-2 on PC (107차, after Toss Feed's article index): section names stay visible beside the text, each with its own line; the current one turns
-   white. 900–1339 has no room for names, so it rests as bare lines and opens into the same list on hover or keyboard focus.
-   Tablet, phone and touch screens keep the tabs in the page, not pinned */
+   white. The blocks are 900 wide, so from 1200 the names fit in the margin without touching them (108차).
+   Narrower windows, tablet, phone and touch screens keep the tabs in the page, not pinned */
 .srail{display:none}
-@media(min-width:900px) and (pointer:fine){
+@media(min-width:1200px) and (pointer:fine){
   .stabs{display:none}
-  .srail{position:fixed;left:0;top:50%;z-index:20;display:grid;transform:translateY(-50%);opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}
+  .srail{position:fixed;left:20px;top:50%;z-index:20;display:grid;gap:6px;max-width:calc((100vw - var(--max))/2 - 52px);transform:translateY(-50%);opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}
   .srail.show{opacity:1;visibility:visible}
   .srail button{display:flex;align-items:center;min-height:32px;padding:4px 0 4px 12px;border-left:2px solid var(--line2);text-align:left;font-size:14px;line-height:1.4;font-weight:600;color:var(--muted);word-break:keep-all;transition:color .2s,border-color .2s}
   .srail button:hover{color:var(--ink)}
   .srail button.on{color:var(--ink);border-color:var(--ink)}
   .srail button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 }
-@media(min-width:1340px) and (pointer:fine){.srail{left:20px;gap:6px;max-width:calc((100vw - var(--max))/2 - 32px)}}
-@media(min-width:1340px) and (max-width:1399px) and (pointer:fine){.srail{left:12px;max-width:calc((100vw - var(--max))/2 - 20px)}.srail button{padding-left:8px;font-size:13px}}
-@media(min-width:900px) and (max-width:1339px) and (pointer:fine){
-  .srail:not(:hover,:has(:focus-visible)){padding:14px 12px 14px 8px}
-  .srail:not(:hover,:has(:focus-visible)) button{min-height:0;height:6px;padding:0;border:0}
-  .srail:not(:hover,:has(:focus-visible)) button::before{content:"";width:10px;height:2px;border-radius:1px;background:var(--muted);opacity:.6}
-  .srail:not(:hover,:has(:focus-visible)) button.on::before{width:16px;background:var(--ink);opacity:1}
-  .srail:not(:hover,:has(:focus-visible)) span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-  .srail:is(:hover,:has(:focus-visible)){left:8px;gap:4px;padding:12px 20px 12px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
-}
+@media(min-width:1200px) and (max-width:1279px) and (pointer:fine){.srail{left:12px;max-width:calc((100vw - var(--max))/2 - 36px)}.srail button{padding-left:8px;font-size:13px}}
 @media(prefers-reduced-motion:reduce){.srail,.srail button{transition:none}}
 .cs{padding-top:clamp(72px,8vw,112px);display:grid;gap:18px}
 .cs .no{font-size:14px;font-weight:700;color:var(--accent)}
@@ -724,7 +715,8 @@ body.writing .toast,body.reading .toast{background:#1C1C1E;color:#fff}
 /* ================= NOTE BLOCKS (12.26) — Figma NOTE page =================
    .bk is the whole note. Sizes answer to its own width, so the editor's 태블릿 / 휴대폰 view is the real layout. */
 .bk{container:note/inline-size;background:var(--bg);color:#1C1C1E;
-  --m:max(clamp(20px,5cqw,40px),50cqw - 540px)}   /* side margin = the site's .wrap: 1080 wide, 20–40 on small screens */
+  --m:max(clamp(20px,5cqw,40px),50cqw - 450px)}   /* side margin: every block is 900 wide (108차), 20–40 on small screens; only the cover runs edge to edge */
+#pDetail,#nDetail{--max:900px}   /* section tabs, previous / next and the note list line up with the blocks */
 .b{position:relative;margin-inline:var(--m)}
 .b h1,.b h2,.b p{margin:0}
 .b-sub{font-size:24px;line-height:1.3;font-weight:700;letter-spacing:-.02em}
@@ -848,7 +840,7 @@ body.writing .toast,body.reading .toast{background:#1C1C1E;color:#fff}
 .eb-bar select{height:32px;padding:0 4px;border:0;border-radius:4px;background:#1C1C1E;color:#fff;font-size:13px;font-weight:600;max-width:180px;min-width:60px;outline-color:#fff}
 .eb-add{position:absolute;z-index:6;left:50%;bottom:-14px;margin-left:-14px;width:28px;height:28px;border-radius:50%;background:var(--hl);color:#fff;font-size:18px;line-height:28px;opacity:0;transition:opacity .15s}
 .eb:hover>.eb-add,.eb.sel>.eb-add,.eb.isat>.eb-add,.eb-add:focus-visible{opacity:1}
-.e-none{margin:40px auto;width:min(1080px,100% - 80px);padding:56px 20px;border:1px dashed var(--line2);border-radius:6px;text-align:center;color:var(--muted);line-height:1.7}
+.e-none{margin:40px auto;width:min(900px,100% - 80px);padding:56px 20px;border:1px dashed var(--line2);border-radius:6px;text-align:center;color:var(--muted);line-height:1.7}
 .ed [data-f]{outline:none;min-width:2em;position:relative}
 .ed [data-f].empty::before{content:attr(data-ph);position:absolute;left:0;right:0;color:#8E8E93;pointer-events:none;font-weight:inherit;text-align:inherit}
 .ed .b-btl{min-width:11em}.ed .b-btl.empty::before{white-space:nowrap}
@@ -882,7 +874,7 @@ body.writing .toast,body.reading .toast{background:#1C1C1E;color:#fff}
 
 /* ================= WORK BLOCKS (12.26) — Figma WORK page =================
    A project with bk:true stacks the note blocks above on the dark page (.bk.dk), plus W-1–W-6. Everything sits on the two-column grid:
-   W-1, W-3 and W-4 halve it into four (1080 → 240 + 40), so a W-3 with three items leaves the last cell empty instead of using three columns. */
+   W-1, W-3 and W-4 halve it into four (900 → 195 + 40), so a W-3 with three items leaves the last cell empty instead of using three columns. */
 .bk.dk{color:var(--ink)}.trade .ln .bk{container:none;background:none} /* .bk there is only a label in TOKY's diagram */
 .dk .b-cap,.dk .b-meta,.dk .b-meta .back{color:var(--muted)}.dk .b-meta .back:hover,.dk .b-meta .k{color:var(--ink)}
 .dk .b-body ul{list-style:disc}.dk .b-body{overflow-wrap:break-word}
@@ -894,6 +886,9 @@ body.writing .toast,body.reading .toast{background:#1C1C1E;color:#fff}
 .b-w3{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px 40px;padding-block:40px}
 .b-w3>div{border-top:1px solid var(--line);padding-top:20px;display:grid;gap:8px;align-content:start}
 .b-w3 h3{margin:0;font-size:18px;line-height:1.45;font-weight:700;letter-spacing:-.015em}.b-w3 .b-body{text-align:left;word-break:keep-all}
+/* a section opens in two columns: label + title left, words right — the same halves as the top of the page (108차) */
+.dk .b-body{text-align:left;word-break:keep-all}.dk .b-hd .b-sub{word-break:keep-all}
+@container note (min-width:900px){.bs>.b-t.is-l[data-t="A-2"]:has(>.b-hd):has(>.b-body){grid-template-columns:repeat(2,minmax(0,1fr));gap:40px;align-items:start}}
 .b-w4{padding-block:20px;display:grid;gap:20px}
 .b-w4 ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:40px}
 .b-w4 li{position:relative;min-height:72px;display:grid;place-items:center;text-align:center;padding:8px 12px;border-radius:var(--rc);background:var(--surface);font-size:16px;line-height:1.5;font-weight:700;word-break:keep-all}
