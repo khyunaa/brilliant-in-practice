@@ -989,7 +989,7 @@ body.writing .toast,body.reading .toast{background:#1C1C1E;color:#fff}
 @container note (max-width:599px){
   .b-w16{grid-template-columns:minmax(0,1fr)}.b-w16 figure:first-of-type{grid-column:auto}.b-w16 figure .im{aspect-ratio:5/6}
 }
-/* W-5 / W-6 with a 4:5 clip (dashboard, camera close on one card at a time); the panel is at least as tall as the words */
+/* W-5 / W-6 with a 4:5 clip (dashboard on top, one component at a time lifted out below it); the panel is at least as tall as the words */
 .b-w5.is-crop .demo{align-items:stretch}.b-w5.is-crop .b-tx{align-self:center}
 .b-w5.is-crop .demo .media{align-items:center;padding:24px}
 .b-w5.is-crop .demo figure{width:100%}
