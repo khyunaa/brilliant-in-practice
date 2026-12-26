@@ -457,10 +457,18 @@ function srvPlay(delay = .25) {
   burst.style.animationDelay = delay + 's'; hero.style.setProperty('--intro-delay', delay + 's');
   burst.classList.add('go'); hero.classList.replace('intro-wait', 'intro-go') || hero.classList.add('intro-go');
   if (window.HTF) HTF.kick();
+  $$('.htl, .lead', hero).forEach(el => el.getAnimations().forEach(a => { a.cancel(); a.play(); }));   /* the words come in again with it */
   srvKick();
 }
 if (!RM) hero.classList.add('intro-wait');
 function heroSize() { srvOrigin(); }
+/* 2026.12.26, 사용자: "홈 버튼 누를때마다 다시 재생되도록" — every arrival at the top of Home plays the intro from the start */
+function heroReset() {
+  if (RM || !srvPlayed) return;
+  srvPlayed = false; INTRO.pending = true;
+  hero.classList.remove('intro-go'); hero.classList.add('intro-wait'); burst.classList.remove('go');
+  srvPose(0);
+}
 function heroStart() { if (!srvPlayed && heroVis) srvPlay(); else srvKick(); }
 new IntersectionObserver(es => { heroVis = es[0].isIntersecting; if (heroVis && current === 'home') heroStart(); }).observe(hero);
 new ResizeObserver(srvOrigin).observe(hero);
@@ -479,7 +487,7 @@ $('#prows').innerHTML = D.CAT_ORDER.map(c => { const n = D.works.filter(w => w.c
 
 /* selected work — every project as a row of cards that keeps looping (pauses on hover/focus) */
 const wTrack = $('#wtrack');
-const wImg = w => w.thumb ? `<div class="ph has" style="--x:${w.x};--y:${w.y}"><img src="assets/works/${w.thumb}?v=202612260100" alt="" width="688" height="480" loading="lazy" decoding="async">${w.mini ? '<span class="mini">Mini project</span>' : ''}</div>` : ph(w);
+const wImg = w => w.thumb ? `<div class="ph has" style="--x:${w.x};--y:${w.y}"><img src="assets/works/${w.thumb}?v=202612261235" alt="" width="688" height="480" loading="lazy" decoding="async">${w.mini ? '<span class="mini">Mini project</span>' : ''}</div>` : ph(w);
 const wCard = (w, dup) => `<a class="wc" href="#project-${w.id}"${dup ? ' aria-hidden="true" tabindex="-1"' : ''}>${wImg(w)}<div lang="ko"><h3>${w.name}</h3><p class="ln">${esc(w.line)}</p><p>${D.meta(w)}</p></div></a>`;
 let wReps = 0;
 function buildMarquee() {
@@ -621,7 +629,7 @@ function renderProject(id) {
   const facts = [['Context', w.context], ['Timeline', w.timeline], ['Team', w.team], ['Role', w.role], ['Tools', w.tools]].filter(f => f[1]);  /* 12.26: same five, English labels */
   const did = w.did || [], links = w.links || [], secs = (w.cs || []).filter(c => c.title);
   const gl = w.glance ? [['문제', w.glance.problem], ['해결', w.glance.solution], ['결과', w.glance.outcome]].filter(g => g[1]) : [];
-  const V = '?v=202612260100';
+  const V = '?v=202612261235';
   /* 12.17: a .webm file is a muted looping clip — WebM (VP9) first, the .mp4 beside it for older Safari, the -poster.jpg until it plays.
      Clips play only while on screen (vidIO below) and never autoplay when reduced motion is on — then they show controls instead. */
   /* entry [file, caption, alt, width, height] — width/height give the clip its shape before it loads; .fr is the frame the 'duo' layout draws */
@@ -1305,7 +1313,7 @@ function route() {
   if (spy && page !== 'project') { spy.disconnect(); spy = null; }
   scrollTo(0, 0);
   if (TITLES[page]) document.title = TITLES[page];
-  if (page === 'home') { heroSize(); heroStart(); }
+  if (page === 'home') { heroSize(); if (!anchor && !pendingGoto) heroReset(); heroStart(); }
   if (anchor) requestAnimationFrame(() => $('#' + anchor).scrollIntoView({ behavior: 'auto' }));
   if (page === 'work') applyWork(true);
   if (page === 'project') renderProject(arg);
@@ -1317,6 +1325,10 @@ function route() {
   onScroll();
 }
 addEventListener('hashchange', route);
+$$('a[href="#home"]').forEach(a => a.addEventListener('click', e => {   /* already on #home: the hash doesn't change, so route by hand */
+  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || location.hash !== '#home') return;
+  e.preventDefault(); route();
+}));
 
 /* header + reading progress */
 const hd = $('#hd'), prog = $('#prog');
