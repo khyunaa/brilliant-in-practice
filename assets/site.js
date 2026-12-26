@@ -487,7 +487,7 @@ $('#prows').innerHTML = D.CAT_ORDER.map(c => { const n = D.works.filter(w => w.c
 
 /* selected work — every project as a row of cards that keeps looping (pauses on hover/focus) */
 const wTrack = $('#wtrack');
-const wImg = w => w.thumb ? `<div class="ph has" style="--x:${w.x};--y:${w.y}"><img src="assets/works/${w.thumb}?v=202612261530" alt="" width="688" height="480" loading="lazy" decoding="async">${w.mini ? '<span class="mini">Mini project</span>' : ''}</div>` : ph(w);
+const wImg = w => w.thumb ? `<div class="ph has" style="--x:${w.x};--y:${w.y}"><img src="assets/works/${w.thumb}?v=202612261620" alt="" width="688" height="480" loading="lazy" decoding="async">${w.mini ? '<span class="mini">Mini project</span>' : ''}</div>` : ph(w);
 const wCard = (w, dup) => `<a class="wc" href="#project-${w.id}"${dup ? ' aria-hidden="true" tabindex="-1"' : ''}>${wImg(w)}<div lang="ko"><h3>${w.name}</h3><p class="ln">${esc(w.line)}</p><p>${D.meta(w)}</p></div></a>`;
 let wReps = 0;
 function buildMarquee() {
@@ -629,7 +629,7 @@ function renderProject(id) {
   const facts = [['Context', w.context], ['Timeline', w.timeline], ['Team', w.team], ['Role', w.role], ['Tools', w.tools]].filter(f => f[1]);  /* 12.26: same five, English labels */
   const did = w.did || [], links = w.links || [], secs = (w.cs || []).filter(c => c.title);
   const gl = w.glance ? [['문제', w.glance.problem], ['해결', w.glance.solution], ['결과', w.glance.outcome]].filter(g => g[1]) : [];
-  const V = '?v=202612261530';
+  const V = '?v=202612261620';
   /* 12.17: a .webm file is a muted looping clip — WebM (VP9) first, the .mp4 beside it for older Safari, the -poster.jpg until it plays.
      Clips play only while on screen (vidIO below) and never autoplay when reduced motion is on — then they show controls instead. */
   /* entry [file, caption, alt, width, height] — width/height give the clip its shape before it loads; .fr is the frame the 'duo' layout draws */
@@ -778,9 +778,10 @@ function refreshNotes() {
   $('#homeNotes').hidden = D.notes.length < 3;
   $('#ncards').innerHTML = D.notes.slice(0, 3).map((n, i) => `<a class="ncd rv d${i}" href="#note-${n.id}"><span class="tg"><b>${n.type.toUpperCase()}</b>${esc(n.topic)}</span><h3>${esc(n.title)}</h3><ul class="tree"><li>${n.when} · ${readTime(n)}</li></ul><span class="nft dash-t"><i class="sq" aria-hidden="true">→</i>Read note</span></a>`).join('');
   if (!D.notes.length) return;
-  const nf = D.notes[0], f = $('#nFeat');
-  f.href = '#note-' + nf.id; f.classList.toggle('solo', !nf.cover);
-  f.innerHTML = `<canvas class="ht" data-ht="planet" data-glow="2.4" aria-hidden="true"></canvas><div class="txt"><h3 class="t-h">${esc(nf.title)}</h3><p>${esc(nf.sum)}</p><span class="meta">${catLine(nf)} · ${nf.when} · ${readTime(nf)}</span></div>${nf.cover ? `<div class="ph has"><img src="${esc(nf.cover)}" alt="" decoding="async"></div>` : ''}`;
+  /* the three latest, side by side (small rows on a phone) */
+  const l3 = D.notes.slice(0, 3), f = $('#nFeat');
+  f.dataset.n = l3.length;
+  f.innerHTML = l3.map(n => `<a class="n3c" href="#note-${n.id}"><div class="ph">${n.cover ? `<img src="${esc(n.cover)}" alt="" decoding="async">` : ''}</div><div class="txt"><h3>${esc(n.title)}</h3><p>${esc(n.sum)}</p><span class="meta">${catLine(n)}<br>${n.when} · ${readTime(n)}</span></div></a>`).join('');
   $('#nTabs').innerHTML = ['All', ...D.TYPES.filter(t => D.notes.some(n => n.type === t))].map(t => `<button class="tab" role="tab" data-t="${t}" aria-selected="false">${t}${t === 'All' ? `<small>${D.notes.length}</small>` : ''}</button>`).join('');
   const tops = [...new Set(D.notes.flatMap(n => n.topics))];
   if (!tops.includes(nTopicV)) nTopicV = '';
