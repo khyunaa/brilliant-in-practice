@@ -531,8 +531,7 @@
 @media(max-width:720px){.ctc{grid-template-columns:1fr}.ctc .bigsym{order:-1}}
 
 /* ================= NOTES ================= */
-.nt .ptitle .tools{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:20px}
-.nt .ptitle .tools .tabs{margin-top:0}
+.nt .tools{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
 .tsel select{appearance:none;min-height:40px;padding:0 34px 0 14px;border-radius:4px;border:0;background:var(--raised) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%2389919F' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 12px center;color:var(--ink);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
 .nempty{padding:24px 12px 0;color:var(--muted);font-size:15px}
 .nf{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;padding:clamp(28px,4vw,56px);border-radius:var(--rc);background:var(--surface);min-height:380px;margin-bottom:72px}
