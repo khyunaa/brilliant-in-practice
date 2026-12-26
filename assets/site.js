@@ -487,7 +487,7 @@ $('#prows').innerHTML = D.CAT_ORDER.map(c => { const n = D.works.filter(w => w.c
 
 /* selected work — every project as a row of cards that keeps looping (pauses on hover/focus) */
 const wTrack = $('#wtrack');
-const wImg = w => w.thumb ? `<div class="ph has" style="--x:${w.x};--y:${w.y}"><img src="assets/works/${w.thumb}?v=202612262351" alt="" width="688" height="480" loading="lazy" decoding="async">${w.mini ? '<span class="mini">Mini project</span>' : ''}</div>` : ph(w);
+const wImg = w => w.thumb ? `<div class="ph has" style="--x:${w.x};--y:${w.y}"><img src="assets/works/${w.thumb}?v=202612270005" alt="" width="688" height="480" loading="lazy" decoding="async">${w.mini ? '<span class="mini">Mini project</span>' : ''}</div>` : ph(w);
 const wCard = (w, dup) => `<a class="wc" href="#project-${w.id}"${dup ? ' aria-hidden="true" tabindex="-1"' : ''}>${wImg(w)}<div lang="ko"><h3>${w.name}</h3><p class="ln">${esc(w.line)}</p><p>${D.meta(w)}</p></div></a>`;
 let wReps = 0;
 function buildMarquee() {
@@ -629,7 +629,7 @@ function renderProject(id) {
   const facts = [['Context', w.context], ['Timeline', w.timeline], ['Team', w.team], ['Role', w.role], ['Tools', w.tools]].filter(f => f[1]);  /* 12.26: same five, English labels */
   const links = w.links || [], secs = (w.cs || []).filter(c => c.title || c.bare);
   const gl = w.glance ? [['문제', w.glance.problem], ['해결', w.glance.solution], ['결과', w.glance.outcome]].filter(g => g[1]) : [];
-  const V = '?v=202612262351';
+  const V = '?v=202612270005';
   /* 12.17: a .webm file is a muted looping clip — WebM (VP9) first, the .mp4 beside it for older Safari, the -poster.jpg until it plays.
      Clips play only while on screen (vidIO below) and never autoplay when reduced motion is on — then they show controls instead. */
   /* entry [file, caption, alt, width, height] — width/height give the clip its shape before it loads; .fr is the frame the 'duo' layout draws */
@@ -682,11 +682,13 @@ function renderProject(id) {
     const media = (f, alt, mw, mh) => /\.webm$/.test(f) ? vid(f, '', alt, mw, mh) : `<img src="assets/works/${f}${V}" alt="${esc(alt || '')}"${mw ? ` width="${mw}" height="${mh}"` : ''} loading="lazy" decoding="async">`;
     const sec = (cls, t, inner) => `<section class="b ${cls}" data-t="${t}">${inner}</section>`;
     let flip = 0;
+    const shot14 = alt => sec('b-w14', 'W-14', ['l', 'r'].map(k => `<img src="assets/works/${dir}/hero-${k}.webp${V}" alt="${k === 'l' ? esc(alt) : ''}" width="1080" height="1236" loading="lazy" decoding="async">`).join(''));
     const W = {
       w3: b => w3(b.items, b.head),
       two: b => sec('b-w7', 'W-7', `${hd(b)}<div class="b-2">${b.items.map(i => `<div>${words(...i)}</div>`).join('')}</div>`),
       nums: b => sec('b-w3 b-w8', 'W-8', `${hd(b)}${b.items.map(([v, l]) => `<div><strong>${esc(v)}</strong><p class="b-body">${esc(l)}</p></div>`).join('')}`),
       table: b => sec('b-w9', 'W-9', `${hd(b)}<table class="c${b.cols.length}"><thead><tr>${b.cols.map(c => `<th scope="col">${esc(c)}</th>`).join('')}</tr></thead><tbody>${b.rows.map((row, i) => `<tr${i === b.hi ? ' class="on"' : ''}>${row.map((c, j) => j ? `<td data-l="${esc(b.cols[j])}">${esc(c)}</td>` : `<th scope="row">${esc(c)}</th>`).join('')}</tr>`).join('')}</tbody></table>`),
+      hero: b => shot14(b.alt),
       shots: b => sec(`b-w10${b.h > b.w ? ' is-ph' : ''}`, 'W-10', `${hd(b)}${b.items.map(([f, c]) => `<figure>${media(f, c, b.w, b.h)}<figcaption>${esc(c)}</figcaption></figure>`).join('')}`),
       picards: b => sec('b-w16', 'W-16', `${hd(b)}${b.items.map(([f, h, d, alt], i) => `<figure><div class="im">${media(f, alt, i ? 720 : 1560, 960)}</div><figcaption><h3>${esc(h)}</h3><p class="b-body">${esc(d)}</p></figcaption></figure>`).join('')}`),
       pair: b => sec(`b-w11 is-${b.mode}`, 'W-11', b.items.map(([f, k, t, p, mw, mh]) => `<div><div class="pn-m${mh > mw ? ' tall' : ''}">${media(f, `${k}: ${t}`, mw, mh)}</div>${words(k, t, p)}</div>`).join('')),
@@ -707,7 +709,7 @@ function renderProject(id) {
     <div class="b-meta${w.cover ? '' : ' top'}"><a class="back" href="#work">‹  전체 작업</a><span class="k" lang="en">${D.CAT[w.cat]}</span>${w.year ? `<span class="m">${w.year}</span>` : ''}</div>
     ${B.html({ t: 'Z-2', title: w.name, sum: w.line, en: w.en, body: w.about ? P(w.about) : '' })}
     ${facts.length ? `<dl class="b b-w1" data-t="W-1">${facts.map(([t, v]) => `<div><dt>${t}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : ''}
-    ${w.shot ? sec('b-w14', 'W-14', ['l', 'r'].map(k => `<img src="assets/works/${dir}/hero-${k}.webp${V}" alt="${k === 'l' ? esc(w.shot) : ''}" width="1080" height="1236" loading="lazy" decoding="async">`).join('')) : ''}
+    ${w.shot ? shot14(w.shot) : ''}
     ${links.map(([l, u]) => B.html({ t: 'A-5', btn: l, url: u })).join('')}
     ${gl.length ? w3(gl.map(([k, v]) => [k, '', v])) : ''}
     ${(w.top || []).map(one).join('')}

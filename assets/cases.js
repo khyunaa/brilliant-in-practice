@@ -21,6 +21,7 @@
    shots   head, w, h, items [[file, text]]              W-10, up to four pictures or phone screens
    pair    mode img | panel, items [[file, label, title, text, width, height]]   W-11, two per row; panel centres a phone, screen or clip
    icons   head, items [[file, label, note, on]] ×6      W-12
+   hero    alt                                         W-14, the hero shot inside a section instead of `shot` (BOLT)
    top: [blocks] on a work = blocks between the hero shot and the flow (VERi)
    art     f (name, no .webp), size [PC, tablet or null, phone], alt, cap  W-17 — one graphic, three files: f · f-t · f-m
    pic     r 43 | 169 | 219, f, pos, cap                 G-1 / G-2 / G-3 + W-13 caption
@@ -35,7 +36,6 @@ window.BIP_CASES = {
     about: 'BOLT(Boundless Operational Livestock Technology)는 한우 농가를 방문하는 대동물 수의사를 위한 차량 탑재형 현장 진료 시스템입니다. 농장주가 앱으로 진료를 요청하면 수의사는 대시보드로 방문을 준비하고, 현장에서는 자율주행 모빌리티 베이스가 차에 실린 케어 모듈을 소 곁까지 옮겨요. 사용한 내역은 사후 관리까지 이어집니다.',
     context: 'KIID 졸업전시', timeline: '2026', team: '2명', role: 'Product Design · UX/UI Design', tools: 'Rhino · Figma',
     cover: 'bolt/cover-wide.jpg', coverAlt: '석양 무렵 넓은 소 농장을 가로질러 케어 모듈 두 개를 싣고 가는 BOLT 모빌리티 베이스',
-    shot: 'BOLT 히어로 샷: 진료에 필요한 모든 것을 소 곁까지 가져다줘요',
     steps: { ac: '#FF7A3C', items: [
       '농장주가 증상을 고르고 음성으로 남겨 진료를 요청해요.',
       '수의사는 방문 전 브리핑에서 권장 모듈을 확인해요.',
@@ -81,6 +81,7 @@ window.BIP_CASES = {
       { key: 'farmer', label: '요청 · 농장주 앱', title: '농장주 앱: 전화 대신, 기록과 함께 보내는 요청',
         intro: '농장주 앱은 전화로 사라지던 정보를 기록으로 남겨요. 평소에는 축사와 개체 일정을 살피고, 문제가 생기면 일반 진료와 긴급 진료 중에 골라 요청합니다. 증상과 센서 기록, 사진, 음성이 함께 전달돼 수의사는 출발하기 전부터 상황을 알 수 있어요. 방문이 잡히면 도착 시간과 준비할 일도 앱에서 확인해요.',
         blocks: [
+          { t: 'hero', alt: 'BOLT 히어로 샷: 진료에 필요한 모든 것을 소 곁까지 가져다줘요' },
           { t: 'w3', head: '주요 기능', items: [
             ['홈', '축사 한눈에 보기', '축사 배치도와 함께 분만 예정일, 수정 적기를 카드로 보여 줘요.'],
             ['요청', '일반 · 긴급 진료 분리', '일반 진료는 날짜와 시간을 골라 요청하고, 긴급 진료는 바로 호출합니다.'],
