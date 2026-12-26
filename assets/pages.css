@@ -989,20 +989,13 @@ body.writing .toast,body.reading .toast{background:#1C1C1E;color:#fff}
 @container note (max-width:599px){
   .b-w16{grid-template-columns:minmax(0,1fr)}.b-w16 figure:first-of-type{grid-column:auto}.b-w16 figure .im{aspect-ratio:5/6}
 }
-/* W-18 (12.26) — wide clip + steps in four columns (tablet two, phone one) */
-.b-w18{padding-bottom:40px}
-.b-w18 .demo{grid-template-columns:minmax(0,1fr);gap:28px}
-.b-w18 .demo .media{border-radius:0;padding:40px}
-.b-w18 .demo figure{width:100%}
-.b-w18 .demo .media video{display:block;width:100%;height:auto;aspect-ratio:1600/1080;border-radius:14px}
-.b-w18 .demo ol{grid-template-columns:repeat(4,minmax(0,1fr));gap:28px 40px}
-.b-w18 .demo li{border-top:1px solid var(--line)}
-.b-w18 .demo button{grid-template-columns:minmax(0,1fr);gap:8px;padding:20px 0 0}
-.b-w18 .demo button i{font-size:14px;font-weight:400;line-height:1.5;color:var(--muted)}
-.b-w18 .demo button b{font-size:18px;line-height:1.45}
-.b-w18 .demo button span{grid-column:1;color:inherit;font-weight:500;font-size:16px;line-height:1.7;word-break:keep-all}
-@container note (max-width:899px){.b-w18 .demo .media{padding:32px}.b-w18 .demo ol{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@container note (max-width:599px){.b-w18 .demo .media{padding:16px}.b-w18 .demo ol{grid-template-columns:minmax(0,1fr)}}
+/* W-5 / W-6 with a landscape clip (dashboard): same two columns, the clip small in a panel as tall as the words (W-18 dropped 12.27) */
+.b-w5.is-wide .demo{align-items:stretch}.b-w5.is-wide .b-tx{align-self:center}
+.b-w5.is-wide .demo .media{align-items:center;padding:24px}
+.b-w5.is-wide .demo figure{width:100%}
+.b-w5.is-wide .demo .media video{display:block;width:100%;height:auto;aspect-ratio:1600/1080;border-radius:10px}
+@container note (max-width:899px){.b-w5.is-wide .demo .media{padding:40px}.b-w5.is-wide .demo figure{width:min(480px,100%)}}
+@container note (max-width:599px){.b-w5.is-wide .demo .media{padding:16px}.b-w5.is-wide .demo .media video{border-radius:8px}}
 /* W-19–W-22 (12.27, 110차) — diagram blocks in place of the W-3 text columns. --ac = the project colour, set on .bk. */
 .b-w19,.b-w20,.b-w21,.b-w22{padding-block:40px;display:grid;gap:20px}
 .b-w20 ul,.b-w20 ol,.b-w21 ol,.b-w22 ul{list-style:none;margin:0;padding:0}

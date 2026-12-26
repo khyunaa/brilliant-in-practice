@@ -487,7 +487,7 @@ $('#prows').innerHTML = D.CAT_ORDER.map(c => { const n = D.works.filter(w => w.c
 
 /* selected work — every project as a row of cards that keeps looping (pauses on hover/focus) */
 const wTrack = $('#wtrack');
-const wImg = w => w.thumb ? `<div class="ph has" style="--x:${w.x};--y:${w.y}"><img src="assets/works/${w.thumb}?v=202612270105" alt="" width="688" height="480" loading="lazy" decoding="async">${w.mini ? '<span class="mini">Mini project</span>' : ''}</div>` : ph(w);
+const wImg = w => w.thumb ? `<div class="ph has" style="--x:${w.x};--y:${w.y}"><img src="assets/works/${w.thumb}?v=202612270125" alt="" width="688" height="480" loading="lazy" decoding="async">${w.mini ? '<span class="mini">Mini project</span>' : ''}</div>` : ph(w);
 const wCard = (w, dup) => `<a class="wc" href="#project-${w.id}"${dup ? ' aria-hidden="true" tabindex="-1"' : ''}>${wImg(w)}<div lang="ko"><h3>${w.name}</h3><p class="ln">${esc(w.line)}</p><p>${D.meta(w)}</p></div></a>`;
 let wReps = 0;
 function buildMarquee() {
@@ -630,7 +630,7 @@ function renderProject(id) {
   const links = w.links || [], secs = (w.cs || []).filter(c => c.title || c.bare);
   const gl = w.glance ? [['Problem', w.glance.problem], ['Solution', w.glance.solution], ['Result', w.glance.outcome]].filter(g => g[1]) : [];
   const ICO = window.BIP_ICONS;
-  const V = '?v=202612270105';
+  const V = '?v=202612270125';
   /* 12.17: a .webm file is a muted looping clip — WebM (VP9) first, the .mp4 beside it for older Safari, the -poster.jpg until it plays.
      Clips play only while on screen (vidIO below) and never autoplay when reduced motion is on — then they show controls instead. */
   /* entry [file, caption, alt, width, height] — width/height give the clip its shape before it loads; .fr is the frame the 'duo' layout draws */
@@ -676,9 +676,7 @@ function renderProject(id) {
     const w19 = g => sec('b-w19', 'W-19', g.map(([k, [t, p]]) => `<div>${chip(k)}<h3>${esc(t)}</h3><p>${esc(p)}</p></div>`).join(''));
     const w4 = b => `<section class="b b-w4" data-t="W-4">${b.head ? `<p class="b-cap">${esc(b.head)}</p>` : ''}<ol>${b.items.map((x, i) => `<li${i === b.on ? ' class="on"' : ''}>${esc(x)}</li>`).join('')}</ol></section>`;
     let side = 0;
-    const w5 = b => { const rev = side++ % 2; return `<section class="b b-w5${rev ? ' is-rev' : ''}" data-t="${rev ? 'W-6' : 'W-5'}"><div class="demo"${b.range ? ` data-range="${b.range}"` : ''}><div class="media">${vid(b.video, '', b.alt, 780, 1688, b.poster)}</div><div class="b-tx">${b.who ? `<div class="b-hd"><p class="b-cap">${esc(b.who[0])}</p><h3 class="b-sub">${esc(b.who[1])}</h3></div>` : ''}<ol>${b.steps.map(([t0, t, p], i) => `<li><button type="button" data-t="${t0}"><i>${pad(i + 1)}</i><b>${esc(t)}</b><span>${esc(p)}</span></button></li>`).join('')}</ol></div></div></section>`; };
-    /* W-18 — a landscape clip across the text column, steps under it on the four-column grid; same .demo wiring as W-5 */
-    const w18 = b => `<section class="b b-w18" data-t="W-18"><div class="demo"${b.range ? ` data-range="${b.range}"` : ''}><div class="media">${vid(b.video, '', b.alt, b.w, b.h, b.poster)}</div><ol>${b.steps.map(([t0, t, p], i) => `<li><button type="button" data-t="${t0}"><i>${pad(i + 1)}</i><b>${esc(t)}</b><span>${esc(p)}</span></button></li>`).join('')}</ol></div></section>`;
+    const w5 = b => { const rev = side++ % 2; return `<section class="b b-w5${rev ? ' is-rev' : ''}${b.w > b.h ? ' is-wide' : ''}" data-t="${rev ? 'W-6' : 'W-5'}"><div class="demo"${b.range ? ` data-range="${b.range}"` : ''}><div class="media">${vid(b.video, '', b.alt, b.w || 780, b.h || 1688, b.poster)}</div><div class="b-tx">${b.who ? `<div class="b-hd"><p class="b-cap">${esc(b.who[0])}</p><h3 class="b-sub">${esc(b.who[1])}</h3></div>` : ''}<ol>${b.steps.map(([t0, t, p], i) => `<li><button type="button" data-t="${t0}"><i>${pad(i + 1)}</i><b>${esc(t)}</b><span>${esc(p)}</span></button></li>`).join('')}</ol></div></div></section>`; };
     const hd = b => b.head ? `<p class="b-cap b-top">${esc(b.head)}</p>` : '';
     const words = (k, t, p) => `${k || t ? `<div class="b-hd">${k ? `<p class="b-cap">${esc(k)}</p>` : ''}${t ? `<h3 class="b-sub">${esc(t)}</h3>` : ''}</div>` : ''}${p ? `<p class="b-body">${esc(p)}</p>` : ''}`;
     /* a .webm cover: a muted loop behind the menu bar; the poster (its first frame) alone when reduced motion is on */
@@ -707,7 +705,7 @@ function renderProject(id) {
       btn: b => B.html({ t: 'A-5', btn: b.label, url: b.url }),
       text: b => B.html({ t: 'A-2', cap: b.cap, body: `<ul>${b.list.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` })
     };
-    const one = b => W[b.t] ? W[b.t](b) : b.t === 'flow' ? w4(b) : b.t === 'demo' ? w5(b) : b.t === 'dash' ? w18(b) : b.t === 'img' ? b.imgs.map(([f, , alt]) => `<section class="b b-g is-g43" data-t="G-1">${still(f, alt, b.pos)}</section>`).join('') : `<div class="b">${block(b)}</div>`;
+    const one = b => W[b.t] ? W[b.t](b) : b.t === 'flow' ? w4(b) : b.t === 'demo' ? w5(b) : b.t === 'img' ? b.imgs.map(([f, , alt]) => `<section class="b b-g is-g43" data-t="G-1">${still(f, alt, b.pos)}</section>`).join('') : `<div class="b">${block(b)}</div>`;
     const many = bs => bs.map((b, i) => (i && ((b.t === 'demo' && bs[i - 1].t === 'demo') || (b.t === 'pic' && bs[i - 1].t === 'pic' && !bs[i - 1].cap)) ? X(3) : '') + one(b)).join('');
     const dir = (w.cover || '').split('/')[0];
     return `<div class="bk dk"${w.ac || w.steps ? ` style="--ac:${w.ac || w.steps.ac}"` : ''}>
