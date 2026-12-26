@@ -487,7 +487,7 @@ $('#prows').innerHTML = D.CAT_ORDER.map(c => { const n = D.works.filter(w => w.c
 
 /* selected work — every project as a row of cards that keeps looping (pauses on hover/focus) */
 const wTrack = $('#wtrack');
-const wImg = w => w.thumb ? `<div class="ph has" style="--x:${w.x};--y:${w.y}"><img src="assets/works/${w.thumb}?v=202612270125" alt="" width="688" height="480" loading="lazy" decoding="async">${w.mini ? '<span class="mini">Mini project</span>' : ''}</div>` : ph(w);
+const wImg = w => w.thumb ? `<div class="ph has" style="--x:${w.x};--y:${w.y}"><img src="assets/works/${w.thumb}?v=202612270130" alt="" width="688" height="480" loading="lazy" decoding="async">${w.mini ? '<span class="mini">Mini project</span>' : ''}</div>` : ph(w);
 const wCard = (w, dup) => `<a class="wc" href="#project-${w.id}"${dup ? ' aria-hidden="true" tabindex="-1"' : ''}>${wImg(w)}<div lang="ko"><h3>${w.name}</h3><p class="ln">${esc(w.line)}</p><p>${D.meta(w)}</p></div></a>`;
 let wReps = 0;
 function buildMarquee() {
@@ -630,7 +630,7 @@ function renderProject(id) {
   const links = w.links || [], secs = (w.cs || []).filter(c => c.title || c.bare);
   const gl = w.glance ? [['Problem', w.glance.problem], ['Solution', w.glance.solution], ['Result', w.glance.outcome]].filter(g => g[1]) : [];
   const ICO = window.BIP_ICONS;
-  const V = '?v=202612270125';
+  const V = '?v=202612270130';
   /* 12.17: a .webm file is a muted looping clip — WebM (VP9) first, the .mp4 beside it for older Safari, the -poster.jpg until it plays.
      Clips play only while on screen (vidIO below) and never autoplay when reduced motion is on — then they show controls instead. */
   /* entry [file, caption, alt, width, height] — width/height give the clip its shape before it loads; .fr is the frame the 'duo' layout draws */
@@ -671,7 +671,7 @@ function renderProject(id) {
   const stacked = () => {
     const X = n => B.html({ t: 'X-' + n }), P = t => `<p>${esc(t)}</p>`, still = (f, alt, pos, eager) => `<figure class="b-img"><img src="assets/works/${f}${V}" alt="${esc(alt || '')}"${pos ? ` style="object-position:${pos}"` : ''}${eager ? '' : ' loading="lazy"'} decoding="async"></figure>`;
     /* 12.27 (110차): W-3 text columns are gone — W-19 problem → solution + outcome · W-20 picture cards · W-21 grouped steps · W-22 pain points. --ac is the project colour. */
-    const pic20 = k => k[0] === '@' ? `<span class="sc" aria-hidden="true"><svg viewBox="0 0 320 176">${ICO.s[k.slice(1)].replace(/\{(\w)\}/g, (_, c) => ({ A: 'var(--ac)', W: '#F2F2F7', G: '#7C7C82', D: '#3A3A3C' })[c])}</svg></span>` : `<span class="ic" aria-hidden="true"><svg viewBox="0 0 256 256" fill="currentColor">${ICO.i[k]}</svg></span>`;
+    const pic20 = k => k[0] === '=' ? `<img class="ph" src="assets/works/${k.slice(1)}${V}" alt="" width="1040" height="650" loading="lazy" decoding="async">` : k[0] === '@' ? `<span class="sc" aria-hidden="true"><svg viewBox="0 0 320 176">${ICO.s[k.slice(1)].replace(/\{(\w)\}/g, (_, c) => ({ A: 'var(--ac)', W: '#F2F2F7', G: '#7C7C82', D: '#3A3A3C' })[c])}</svg></span>` : `<span class="ic" aria-hidden="true"><svg viewBox="0 0 256 256" fill="currentColor">${ICO.i[k]}</svg></span>`;
     const chip = t => `<span class="dg-c">${esc(t)}</span>`;
     const w19 = g => sec('b-w19', 'W-19', g.map(([k, [t, p]]) => `<div>${chip(k)}<h3>${esc(t)}</h3><p>${esc(p)}</p></div>`).join(''));
     const w4 = b => `<section class="b b-w4" data-t="W-4">${b.head ? `<p class="b-cap">${esc(b.head)}</p>` : ''}<ol>${b.items.map((x, i) => `<li${i === b.on ? ' class="on"' : ''}>${esc(x)}</li>`).join('')}</ol></section>`;
@@ -686,7 +686,7 @@ function renderProject(id) {
     let flip = 0;
     const shot14 = alt => sec('b-w14', 'W-14', ['l', 'r'].map(k => `<img src="assets/works/${dir}/hero-${k}.webp${V}" alt="${k === 'l' ? esc(alt) : ''}" width="1080" height="1236" loading="lazy" decoding="async">`).join(''));
     const W = {
-      icards: b => sec(`b-w20 ${b.items[0][0][0] === '@' ? 'is-n' + b.items.length : `is-list is-c${b.items.length}`}${b.flow ? ' is-flow' : ''}`, 'W-20', `${hd(b)}<${b.flow ? 'ol' : 'ul'}>${b.items.map(([k, l, t, p]) => `<li${k[0] === '@' ? ' class="has-sc"' : ''}>${pic20(k)}<div><small>${esc(l)}</small><h3>${esc(t)}</h3><p>${esc(p)}</p></div></li>`).join('')}</${b.flow ? 'ol' : 'ul'}>`),
+      icards: b => sec(`b-w20 ${/^[@=]/.test(b.items[0][0]) ? 'is-n' + b.items.length : `is-list is-c${b.items.length}`}${b.flow ? ' is-flow' : ''}`, 'W-20', `${hd(b)}<${b.flow ? 'ol' : 'ul'}>${b.items.map(([k, l, t, p]) => `<li${k[0] === '@' ? ' class="has-sc"' : k[0] === '=' ? ' class="has-sc has-ph"' : ''}>${pic20(k)}<div><small>${esc(l)}</small><h3>${esc(t)}</h3><p>${esc(p)}</p></div></li>`).join('')}</${b.flow ? 'ol' : 'ul'}>`),
       phase: b => sec('b-w21', 'W-21', `${hd(b)}<ol>${b.panels.map(([n, it]) => `<li><b>${esc(n)}</b><ol>${it.map(([l, t, p]) => `<li><small>${esc(l)}</small><h3>${esc(t)}</h3><p>${esc(p)}</p></li>`).join('')}</ol></li>`).join('')}</ol>`),
       pain: b => sec('b-w22', 'W-22', `${hd(b)}<ul>${b.items.map(([c, t, p]) => `<li>${chip(c)}<h3>${esc(t)}</h3><p>${esc(p)}</p></li>`).join('')}</ul>`),
       two: b => sec('b-w7', 'W-7', `${hd(b)}<div class="b-2">${b.items.map(i => `<div>${words(...i)}</div>`).join('')}</div>`),

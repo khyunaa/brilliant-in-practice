@@ -1057,3 +1057,7 @@ body.writing .toast,body.reading .toast{background:#1C1C1E;color:#fff}
   .b-w20.is-n3.is-flow li+li::before,.b-w20.is-n4.is-flow li+li::before,.b-w20.is-n4.is-flow li:nth-child(3)::before{display:block;left:50%;top:-6px;rotate:90deg}
   .b-w21>ol>li+li::before{left:50%;top:-10px;rotate:90deg}
 }
+/* W-20 with pictures (12.27, 115차): the picture fills the top of the card */
+.b-w20 .has-ph{overflow:hidden}.b-w20 .has-ph,.b-w20.is-n4 .has-ph{padding:0 0 32px}.b-w20 .has-ph>div,.b-w20.is-n4 .has-ph>div{padding-inline:24px}
+.b-w20 .ph{display:block;width:100%;height:auto}.b-w20.is-flow .has-ph{overflow:visible}.b-w20 .has-ph .ph{border-radius:20px 20px 0 0}
+@container note (max-width:599px){.b-w20 .has-ph,.b-w20.is-n4 .has-ph{padding:0 0 28px}.b-w20 .has-ph>div,.b-w20.is-n4 .has-ph>div{padding-inline:20px}}

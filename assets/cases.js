@@ -10,7 +10,7 @@
    shot = alt text of the hero shot: hero-l.webp + hero-r.webp (1080 x 1236 each, side by side = W-14) next to the cover file.
    steps = { ac: badge colour, items: four captions } under flow-1..4.webp (783 x 960) = W-15, drawn below the glance row.
    Sections: { key, label, title, intro, blocks: [...] } — block types:
-   icards  flow, items [[icon, label, title, text]]   W-20. icon = a name in wicons.js → a plain row, three or four side by side; '@name' = a drawn scene → picture cards, three across or two by two, flow puts arrows between them
+   icards  flow, items [[icon, label, title, text]]   W-20. icon = a name in wicons.js → a plain row, three or four side by side; '@name' = a drawn scene, '=file' = a picture 1040 x 650 → picture cards, three across or two by two, flow puts arrows between them
    phase   panels [[name, [[label, title, text]]]] ×2   W-21, steps grouped in two tinted panels
    pain    items [[chip, title, text]]               W-22, 2 x 2 (a third alone runs across); the last one is the highlighted answer
    glance  problem · solution · outcome, each [title, text]   W-19, on the work itself, above the flow (W-3 text columns were removed 12.27)
@@ -121,10 +121,10 @@ window.BIP_CASES = {
             ['chat-circle-text', '음성', '핸즈프리 기록', '두 손이 바쁠 때 음성 인터페이스로 개체 기록을 찾고 구두 메모를 저장해요.']] },
           { t: 'pic', r: '169', f: 'bolt/deck.jpg', alt: '센트럴 덱: 가운데 통로 양옆의 3단 랙에 모듈이 놓여 있어요.' },
           { t: 'icards', flow: true, items: [
-            ['@approve', '01', '승인', '수의사가 앱에서 모듈을 승인해요.'],
-            ['@pull', '02', '인출', '덱이 해당 랙 높이로 올라가고, 셀 바닥의 벨트가 모듈을 덱 위로 밀어냅니다.'],
-            ['@align', '03', '정렬', '옴니휠 덱이 모듈을 램프 방향으로 돌려요.'],
-            ['@eject', '04', '배출', '덱이 내려가고 램프가 모듈을 내보냅니다. 손으로 들어 올릴 필요가 없어요.']] }
+            ['=bolt/deck-1.webp', '01', '승인', '수의사가 앱에서 모듈을 승인해요.'],
+            ['=bolt/deck-2.webp', '02', '인출', '덱이 해당 랙 높이로 올라가고, 셀 바닥의 벨트가 모듈을 덱 위로 밀어냅니다.'],
+            ['=bolt/deck-3.webp', '03', '정렬', '옴니휠 덱이 모듈을 램프 방향으로 돌려요.'],
+            ['=bolt/deck-4.webp', '04', '배출', '덱이 내려가고 램프가 모듈을 내보냅니다. 손으로 들어 올릴 필요가 없어요.']] }
         ] },
       { key: 'mobility', label: '현장 · 모빌리티', title: '모빌리티 베이스: 스스로 움직이는 작업대',
         intro: '모빌리티 베이스는 센트럴 덱에서 내려온 모듈을 받아 진료 위치까지 이동해요. 모듈의 크기를 인식하고 상판의 옴니휠이 모듈을 정렬해 고정하므로, 여러 개를 한 번에 실을 수 있습니다. 소 곁에 도착하면 상판을 작업 높이로 올리고, 수술 중에 물품이 떨어지면 필요한 모듈을 스스로 가져와요.',
