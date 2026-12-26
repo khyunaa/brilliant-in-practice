@@ -533,7 +533,7 @@ window.BIP_CASES = {
       '문장이 한 장의 독서카드가 돼요.',
       '읽은 책과 카드는 책장에 차곡차곡 모입니다.'] },
     top: [
-      { t: 'art', f: 'veri/share', size: [[2160, 1560], null, [1080, 2060]], cap: '독서카드 배경은 직접 찍은 사진이나 앱이 준비한 사진 · 단색 중에서 골라요. 카드의 문장은 예시입니다.',
+      { t: 'art', f: 'veri/share', size: [[2160, 1560], null, [1080, 2060]],
         alt: 'SHARE YOUR LINES. 가운데 폰에는 독서카드가 완성된 화면, 양옆에는 빨간 우산, 안갯길, 봄꽃, 민트색 배경에 문장을 올린 독서카드가 놓인 그래픽' }],
     cs: [
       { key: 'concept', label: '콘셉트', title: 'Read. Record. Share.',
