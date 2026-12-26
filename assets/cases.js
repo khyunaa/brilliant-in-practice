@@ -20,7 +20,7 @@
    shots   head, w, h, items [[file, text]]              W-10, up to four pictures or phone screens
    pair    mode img | panel, items [[file, label, title, text, width, height]]   W-11, two per row; panel centres a phone, screen or clip
    icons   head, items [[file, label, note, on]] ×6      W-12
-   art     f (name, no .webp), size [PC, tablet, phone], alt  W-17 — one graphic, three files: f · f-t · f-m
+   art     f (name, no .webp), size [PC, tablet or null, phone], alt, cap  W-17 — one graphic, three files: f · f-t · f-m
    pic     r 43 | 169 | 219, f, pos, cap                 G-1 / G-2 / G-3 + W-13 caption
    side    f, cap, sub, body                             E-3 / E-4 in turn
    quote   k, q, s                                       B-2
@@ -260,7 +260,9 @@ window.BIP_CASES = {
             [2.5, '댓글과 하트로 응원', '점수를 보면서 학교 색으로 구분된 댓글과 하트로 응원합니다.'],
             [7.2, '방송사 바꾸기', '라이브를 나가지 않고 다른 중계로 옮겨요.'],
             [10, '적중 결과 확인', '맞힌 항목에 적중 도장이 찍힙니다.'],
-            [13, '활동 · 적중 랭킹', '얼마나 참여했는지와 얼마나 맞혔는지를 따로 보여 줘요.']] }
+            [13, '활동 · 적중 랭킹', '얼마나 참여했는지와 얼마나 맞혔는지를 따로 보여 줘요.']] },
+          { t: 'art', f: 'toky/share', size: [[2160, 1560], null, [1080, 2060]], cap: '앱의 ‘내 예측 공유하기’와 ‘내 랭킹 공유하기’에 이어질 공유 카드를 추가로 제안했어요. 점수와 결과는 예시입니다.',
+            alt: 'SHARE YOUR PICKS. 가운데 폰에는 활동랭킹 화면, 양옆에는 축구 예측 점수, 활동랭킹 100등, 다섯 종목 적중 결과, 득점 선수 적중을 담은 공유 카드가 놓인 그래픽' }
         ] },
       { key: 'ops', label: '운영', title: '선수 콘텐츠를 계속 채우는 구조',
         intro: '이전에는 예측을 마친 유저가 바로 떠났고, 선수를 소개할 데이터도 없었어요. 그래서 양교 스포츠 방송국(시스붐바 · 스포츠KU)과 교육 방송국 KUBS에 홍보 혜택을 제공하고 선수 데이터를 받는 제휴를 만들었습니다. 받은 데이터는 디자이너가 어드민에서 직접 올려요.',
@@ -564,7 +566,9 @@ window.BIP_CASES = {
             ['veri/ocr.webp', '인식된 텍스트는 다음으로 넘어가기 전에 고칠 수 있어요.'],
             ['veri/done.webp', '완성된 독서카드예요.'],
             ['veri/public.webp', '나만 보거나 커뮤니티에 공개합니다.'],
-            ['veri/story.webp', '인스타그램 스토리에 공유한 독서카드예요.']] }
+            ['veri/story.webp', '인스타그램 스토리에 공유한 독서카드예요.']] },
+          { t: 'art', f: 'veri/share', size: [[2160, 1560], null, [1080, 2060]], cap: '독서카드 배경은 직접 찍은 사진이나 앱이 준비한 사진 · 단색 중에서 골라요. 카드의 문장은 예시입니다.',
+            alt: 'SHARE YOUR LINES. 가운데 폰에는 독서카드가 완성된 화면, 양옆에는 빨간 우산, 안갯길, 봄꽃, 민트색 배경에 문장을 올린 독서카드가 놓인 그래픽' }
         ] },
       { key: 'cards', label: '카드', title: '책과 함께 남는 카드',
         intro: '모든 독서카드는 책에 속해요. 카드 탭은 문장, 책, 날짜와 함께 카드를 보여 주고, 카드는 바로 인스타그램 스토리로 공유할 수 있습니다. 공개 범위도 책과 카드의 연결을 따라요.',
