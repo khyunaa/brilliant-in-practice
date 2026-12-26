@@ -8,11 +8,11 @@
 <meta property="og:title" content="brilliant.in.practice">
 <meta property="og:description" content="Brilliance isn’t a moment, it’s a practice you keep. Hyuna Kim, product designer.">
 <meta property="og:type" content="website">
-<link rel="icon" href="favicon.svg?v=202612261340" type="image/svg+xml">
+<link rel="icon" href="favicon.svg?v=202612261430" type="image/svg+xml">
 <meta name="theme-color" content="#000000">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="assets/site.css?v=202612261340">
-<link rel="stylesheet" href="assets/pages.css?v=202612261340">
+<link rel="stylesheet" href="assets/site.css?v=202612261430">
+<link rel="stylesheet" href="assets/pages.css?v=202612261430">
 </head>
 <body>
 <div class="prog" id="prog" aria-hidden="true"></div>
@@ -152,7 +152,7 @@
           <h1 class="t-d">Hi, I’m<br>Hyuna Kim.</h1>
           <p>I study Industrial Design at Korea University, with an interdisciplinary major in Software Technology Venture. I’m an undergraduate researcher at the Intelligent Blockchain Engineering Lab and a learner in Phi Institute of Design’s one-year program.</p>
         </div>
-        <div class="aphoto rv d1"><img src="assets/about/profile-halftone.webp?v=202612261340" alt="Halftone portrait of Hyuna Kim" width="1372" height="1674" loading="lazy" decoding="async"></div>
+        <div class="aphoto rv d1"><img src="assets/about/profile-halftone.webp?v=202612261430" alt="Halftone portrait of Hyuna Kim" width="1372" height="1674" loading="lazy" decoding="async"></div>
       </div>
     </div>
   </div>
@@ -249,36 +249,33 @@
     <button class="btn g" id="wPreview" aria-pressed="false">미리보기</button>
     <button class="btn a" id="wPublish">발행하기</button>
   </div>
-  <div class="wt" id="wt" role="toolbar" aria-label="글 꾸미기">
-    <button data-cmd="img">사진</button><button data-cmd="embed">영상·링크</button><span class="sep"></span>
-    <button data-cmd="h2">큰 제목</button><button data-cmd="h3">작은 제목</button><span class="sep"></span>
-    <button data-cmd="bold" aria-label="굵게"><b>B</b></button><button data-cmd="italic" aria-label="기울임"><i>I</i></button><button data-cmd="underline" aria-label="밑줄"><u>U</u></button><button data-cmd="strikeThrough" aria-label="취소선"><s>S</s></button><button data-cmd="link">링크 걸기</button><span class="sep"></span>
-    <button data-cmd="center">가운데</button><button data-cmd="list">• 목록</button><button data-cmd="olist">1. 목록</button><button data-cmd="quote">❝ 인용</button><button data-cmd="hr">— 구분선</button>
+  <div class="wt" id="wt" role="toolbar" aria-label="편집 도구">
+    <button class="sm-only" data-open="blocks"><b>+ 블록</b></button><button class="sm-only" data-open="set">발행 설정</button><span class="sep sm-only"></span>
+    <button data-vw="pc" aria-pressed="true">PC</button><button data-vw="tb" aria-pressed="false">태블릿</button><button data-vw="mb" aria-pressed="false">휴대폰</button><span class="sep"></span>
+    <button id="wUndo" disabled>지운 블록 되돌리기</button><span class="sep"></span>
+    <button data-cmd="bold" aria-label="굵게"><b>B</b></button><button data-cmd="italic" aria-label="기울임"><i>I</i></button><button data-cmd="underline" aria-label="밑줄"><u>U</u></button><button data-cmd="strikeThrough" aria-label="취소선"><s>S</s></button><button data-cmd="link">링크 걸기</button><button data-cmd="list">• 목록</button><button data-cmd="olist">1. 목록</button><button data-cmd="quote">❝ 인용</button>
   </div>
   <div class="wl">
     <div class="wm-main" id="wMain">
-      <div class="ed">
-        <label class="drop" id="wCover">
-          <input type="file" accept="image/*" hidden id="wCoverIn">
-          <span><b>+ 커버 이미지 추가</b> (선택)</span>
-          <small>끌어다 놓거나 클릭해서 올리기 · 16:9 권장</small>
-        </label>
-        <div class="e-title" id="eTitle" contenteditable="true" data-ph="제목" role="textbox" aria-label="제목"></div>
-        <div class="e-sum" id="eSum" contenteditable="true" data-ph="목록에 보일 한 줄 요약 (선택)" role="textbox" aria-label="한 줄 요약"></div>
-        <div class="e-body" id="eBody" contenteditable="true" role="textbox" aria-multiline="true" aria-label="본문"></div>
+      <div class="cv" id="wCanvas" data-vw="pc">
+        <div class="bk ed" id="eDoc"></div>
+        <p class="e-none" id="eNone" hidden>여기에 블록을 쌓아 글을 만들어요.<br>블록 목록에서 필요한 모양을 누르거나 끌어다 놓으세요.</p>
+        <div class="bk" id="ePrev" hidden></div>
       </div>
     </div>
-    <aside class="ws" aria-label="발행 설정">
-      <h4>발행 설정</h4>
-      <div class="fld"><span>유형</span><div class="seg" id="wType"></div></div>
-      <div class="fld"><span>주제</span><div class="tchips" id="wTopics"></div></div>
-      <div class="fld"><label for="wSlug">주소</label><div class="url">…/#note-<input id="wSlug" value="" spellcheck="false"></div></div>
-      <div class="fld"><label for="wDate">발행일</label><input class="inp" type="date" id="wDate"></div>
-      <p class="whint">발행하면 누구나 볼 수 있어요. 쓰는 중인 글은 이 브라우저에만 저장돼요.</p>
-      <p class="wc-stat" id="wStat"></p>
+    <aside class="ws" id="wPanel" aria-label="블록과 발행 설정">
+      <div class="ws-t" role="tablist"><button role="tab" data-tab="blocks" aria-selected="true">블록</button><button role="tab" data-tab="set" aria-selected="false">발행 설정</button><button class="shut" data-shut aria-label="닫기">✕</button></div>
+      <div id="pBlocks"><p class="whint" id="pbHint"></p><div id="pbList"></div></div>
+      <div id="pSet" class="pset" hidden>
+        <div class="fld"><span>유형</span><div class="seg" id="wType"></div></div>
+        <div class="fld"><span>주제</span><div class="tchips" id="wTopics"></div></div>
+        <div class="fld"><label for="wSlug">주소</label><div class="url">…/#note-<input id="wSlug" value="" spellcheck="false"></div></div>
+        <div class="fld"><label for="wDate">발행일</label><input class="inp" type="date" id="wDate"></div>
+        <p class="whint">발행하면 누구나 볼 수 있어요. 쓰는 중인 글은 이 브라우저에만 저장돼요.</p>
+        <p class="wc-stat" id="wStat"></p>
+      </div>
     </aside>
   </div>
-  <div class="bm" id="bm" role="listbox" aria-label="블록 추가"></div>
   <div class="stb" id="stb" role="toolbar" aria-label="서식">
     <button data-cmd="bold" aria-label="굵게"><b>B</b></button>
     <button data-cmd="italic" aria-label="기울임"><i>I</i></button>
@@ -286,7 +283,6 @@
     <button data-cmd="strikeThrough" aria-label="취소선"><s>S</s></button>
     <button data-cmd="link">링크</button>
     <span class="sep"></span>
-    <button data-cmd="h2">H2</button>
     <button data-cmd="quote" aria-label="인용">❝</button>
     <button data-cmd="list">• 목록</button>
   </div>
@@ -315,13 +311,14 @@
   <div class="box"><h3 class="t-h2" id="dlgT"></h3><p id="dlgP"></p><div class="row"><button class="btn g" id="dlgNo" hidden>취소</button><button class="btn a" id="dlgOk">확인</button></div></div>
 </div>
 
-<script src="assets/cases.js?v=202612261340"></script>
+<script src="assets/cases.js?v=202612261430"></script>
 <script src="content/notes.js"></script>
-<script src="assets/data.js?v=202612261340"></script>
-<script src="assets/halftone.js?v=202612261340"></script>
-<script src="assets/keep3d.js?v=202612261340"></script>
-<script src="assets/site.js?v=202612261340"></script>
-<script src="assets/stars.js?v=202612261340"></script>
-<script src="assets/cursor.js?v=202612261340"></script>
+<script src="assets/data.js?v=202612261430"></script>
+<script src="assets/halftone.js?v=202612261430"></script>
+<script src="assets/keep3d.js?v=202612261430"></script>
+<script src="assets/blocks.js?v=202612261430"></script>
+<script src="assets/site.js?v=202612261430"></script>
+<script src="assets/stars.js?v=202612261430"></script>
+<script src="assets/cursor.js?v=202612261430"></script>
 </body>
 </html>

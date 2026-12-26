@@ -487,7 +487,7 @@ $('#prows').innerHTML = D.CAT_ORDER.map(c => { const n = D.works.filter(w => w.c
 
 /* selected work — every project as a row of cards that keeps looping (pauses on hover/focus) */
 const wTrack = $('#wtrack');
-const wImg = w => w.thumb ? `<div class="ph has" style="--x:${w.x};--y:${w.y}"><img src="assets/works/${w.thumb}?v=202612261340" alt="" width="688" height="480" loading="lazy" decoding="async">${w.mini ? '<span class="mini">Mini project</span>' : ''}</div>` : ph(w);
+const wImg = w => w.thumb ? `<div class="ph has" style="--x:${w.x};--y:${w.y}"><img src="assets/works/${w.thumb}?v=202612261430" alt="" width="688" height="480" loading="lazy" decoding="async">${w.mini ? '<span class="mini">Mini project</span>' : ''}</div>` : ph(w);
 const wCard = (w, dup) => `<a class="wc" href="#project-${w.id}"${dup ? ' aria-hidden="true" tabindex="-1"' : ''}>${wImg(w)}<div lang="ko"><h3>${w.name}</h3><p class="ln">${esc(w.line)}</p><p>${D.meta(w)}</p></div></a>`;
 let wReps = 0;
 function buildMarquee() {
@@ -629,7 +629,7 @@ function renderProject(id) {
   const facts = [['Context', w.context], ['Timeline', w.timeline], ['Team', w.team], ['Role', w.role], ['Tools', w.tools]].filter(f => f[1]);  /* 12.26: same five, English labels */
   const did = w.did || [], links = w.links || [], secs = (w.cs || []).filter(c => c.title);
   const gl = w.glance ? [['문제', w.glance.problem], ['해결', w.glance.solution], ['결과', w.glance.outcome]].filter(g => g[1]) : [];
-  const V = '?v=202612261340';
+  const V = '?v=202612261430';
   /* 12.17: a .webm file is a muted looping clip — WebM (VP9) first, the .mp4 beside it for older Safari, the -poster.jpg until it plays.
      Clips play only while on screen (vidIO below) and never autoplay when reduced motion is on — then they show controls instead. */
   /* entry [file, caption, alt, width, height] — width/height give the clip its shape before it loads; .fr is the frame the 'duo' layout draws */
@@ -843,32 +843,35 @@ function embedHTML(url) {
   return src ? `<div class="fr"><iframe src="${esc(src)}" title="${esc(h)}" loading="lazy" allowfullscreen allow="fullscreen; picture-in-picture; encrypted-media" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>`
     : `<a class="lk" href="${esc(url)}" target="_blank" rel="noopener"><b>${esc(h)}</b><span>${esc(url)}</span></a>`;
 }
-const embeds = root => $$('figure[data-url]', root).forEach(f => { f.classList.add('embed'); f.innerHTML = embedHTML(f.dataset.url); });
-async function noteBody(n) {
-  const p = owner() && getPending()[n.id]; if (p && p.body !== undefined) return p.body;
+const PICSRC = /^content\/notes\/img\/[a-z0-9-]+\/[0-9a-f]{40}\.(jpg|png|gif|webp)$/;
+const picUrl = p => p.src ? (PICSRC.test(p.src) ? p.src : '') : (pics.get(p.id) || {}).url || '';
+const B = window.BIP_BLOCKS({ esc, clean, embedHTML, webUrl, picUrl });
+/* { lead, blocks } of a note. Notes from before blocks hold one long text, turned into blocks here */
+async function noteDoc(n) {
+  const p = owner() && getPending()[n.id]; if (p && p.doc) return p.doc;
   const r = await fetch(`content/notes/${n.id}.json?u=${encodeURIComponent(n.updated)}`);
   if (!r.ok) throw new Error('note ' + r.status);
-  return (await r.json()).body;
+  const j = await r.json(); return j.blocks ? j : { lead: {}, blocks: B.fromHTML(j.body) };
 }
+const noteHTML = (hero, over, list, meta) => { const h = B.html(hero); return `${h}<div class="b-meta${h ? '' : ' top'}">${meta}</div>${B.html(over)}<div class="b-all">${list.map(b => B.html(b)).join('')}</div>`; };
 function renderNote(id) {
-  const k = D.notes.findIndex(n => n.id === id), n = D.notes[k], N = D.notes.length;
+  const k = D.notes.findIndex(n => n.id === id), n = D.notes[k];
   const older = D.notes[k + 1], newer = D.notes[k - 1];
   const more = D.notes.filter(m => m !== n).slice(0, 3);
   const el = $('#nDetail');
+  const meta = `<a class="back" href="#notes" lang="en">‹  All notes</a><span class="k">${catLine(n)}</span><span class="m">${n.when} · ${readTime(n)}</span>${owner() ? `<span class="own" lang="ko"><a class="btn w sm" href="#edit-${n.id}">수정</a><button class="btn g sm" data-del="${n.id}">삭제</button></span>` : ''}`;
+  const top = [{ t: 'Z-1', img: n.cover ? [{ src: n.cover }] : [] }, { t: 'Z-2', title: n.title, sum: n.sum }];
   el.innerHTML = `
   <article>
-    <header class="art art-hd"><a class="back rv" href="#notes">‹  All notes</a><span class="k rv">${catLine(n)}</span><h1 class="t-t rv d1">${esc(n.title)}</h1><p class="m rv d1">${n.when} · ${readTime(n)}</p>
-      ${owner() ? `<div class="own" lang="ko"><a class="btn w sm" href="#edit-${n.id}">수정</a><button class="btn g sm" data-del="${n.id}">삭제</button></div>` : ''}</header>
-    ${n.cover ? `<div class="ph has art-cover rv d2"><img src="${esc(n.cover)}" alt="" decoding="async"></div>` : ''}
+    <div class="bk" lang="ko" id="nBody" aria-busy="true">${noteHTML(...top, [], meta)}</div>
     <div class="art">
-      <div class="prose" lang="ko" id="nBody" aria-busy="true"></div>
       <div class="tags"><div class="t">${[...n.topics, n.type].map(t => `<span>#${esc(t)}</span>`).join('')}</div><button class="btn d" data-copylink>Copy link</button></div>
       ${older || newer ? `<div class="pn" style="padding-bottom:0">${older ? `<a href="#note-${older.id}"><small>‹ Previous</small><b>${esc(older.title)}</b></a>` : '<span></span>'}${newer ? `<a href="#note-${newer.id}"><small>Next ›</small><b>${esc(newer.title)}</b></a>` : '<span></span>'}</div>` : ''}
     </div>
   </article>
   ${more.length ? `<div class="wrap more"><h2 class="t-h2">More notes</h2><div class="cards">${more.map(m => `<a href="#note-${m.id}"><small>${catLine(m)}</small><b>${esc(m.title)}</b><span>${m.when}</span></a>`).join('')}</div></div>` : '<div class="more"></div>'}`;
   const box = $('#nBody');
-  noteBody(n).then(b => { box.innerHTML = clean(b); embeds(box); }, () => { box.innerHTML = '<p class="muted" lang="en">This note couldn’t be loaded. Please refresh the page.</p>'; }).then(() => { box.removeAttribute('aria-busy'); onScroll(); });
+  noteDoc(n).then(d => { box.innerHTML = noteHTML(top[0], { ...d.lead, ...top[1] }, (d.blocks || []).filter(b => b && B.T[b.t]), meta); B.ready(box); }, () => { $('.b-all', box).innerHTML = '<p class="b-lost" lang="en">This note couldn’t be loaded. Please refresh the page.</p>'; }).then(() => { box.removeAttribute('aria-busy'); onScroll(); });
   observe(el);
   document.title = `${n.title} — Hyuna Kim`;
 }
@@ -911,11 +914,12 @@ document.addEventListener('click', async e => {
   } catch (x) { b.disabled = false; b.textContent = '삭제'; failed(x, '삭제하지 못했어요'); }
 });
 
-/* ================= WRITE (the owner's editor) ================= */
-const E = { title: $('#eTitle'), sum: $('#eSum'), body: $('#eBody'), bm: $('#bm'), stb: $('#stb'), bar: $('#wt'), main: $('#wMain') };
-const BLOCKS = [['T', '텍스트', '일반 문단', 'p'], ['H', '소제목', '섹션 나누기', 'h2'], ['▣', '사진', '사진·GIF + 설명', 'img'], ['❝', '인용', '강조하고 싶은 문장', 'quote'], ['•', '목록', '글머리 기호 목록', 'ul'], ['—', '구분선', '내용 사이 쉼표', 'hr'], ['▶', '영상·링크', 'YouTube·Figma·웹페이지', 'embed']];
-let editing = '', loadedFor = null, topicsOn = new Set(), extraTopics = [], wType = D.TYPES[0], slugTouched = false, saveT = 0, preview = false, busy = false, coverId = '';
-const draftKey = () => 'bip-draft-v2:' + (editing || 'new');
+/* ================= WRITE (the owner's editor) =================
+   A note is a stack of blocks (assets/blocks.js). blocks[0] and [1] are the picture on top and the title part — always there. */
+const E = { doc: $('#eDoc'), prev: $('#ePrev'), canvas: $('#wCanvas'), stb: $('#stb'), bar: $('#wt'), main: $('#wMain'), panel: $('#wPanel') };
+let editing = '', loadedFor = null, topicsOn = new Set(), extraTopics = [], wType = D.TYPES[0], slugTouched = false, saveT = 0, preview = false, busy = false;
+let blocks = [], sel = null, insAt = null, trash = [], uid = 0;
+const draftKey = () => 'bip-draft-v3:' + (editing || 'new'), oldKey = () => 'bip-draft-v2:' + (editing || 'new');
 try { document.execCommand('defaultParagraphSeparator', false, 'p'); document.execCommand('styleWithCSS', false, false); } catch (e) { /* ignore */ }
 
 /* pictures: made smaller here, kept in this browser (IndexedDB) until the note is published */
@@ -957,164 +961,209 @@ async function sendPic(id, slug) {
   return `content/notes/img/${slug}/${p.sha}.${p.ext}`;
 }
 
-function caret(el, atEnd) { const r = document.createRange(); r.selectNodeContents(el); r.collapse(!atEnd); const s = getSelection(); s.removeAllRanges(); s.addRange(r); }
-function topBlock(n) { if (!n || !E.body.contains(n) || n === E.body) return null; while (n && n.parentNode !== E.body) n = n.parentNode; return n; }
-function curBlock() { const s = getSelection(); return s.rangeCount ? topBlock(s.anchorNode) : null; }
-const newP = () => { const p = document.createElement('p'); p.innerHTML = '<br>'; return p; };
-function ensureBody() { if (!E.body.firstElementChild) { E.body.innerHTML = '<p><br></p>'; if (document.activeElement === E.body) caret(E.body.firstChild, false); } }
-/* lists made by the browser can end up inside a paragraph; lift them out, keeping the caret */
-function lift() {
-  const s = getSelection(), a = s.anchorNode, o = s.anchorOffset; let did = false;
-  $$(':scope > p > ul, :scope > p > ol', E.body).forEach(l => { const p = l.parentNode; if (p.parentNode) { p.replaceWith(...p.childNodes); did = true; } });
-  if (did && a && E.body.contains(a)) s.collapse(a, o);
-}
-function markEmpty() {
-  $$('p.empty', E.body).forEach(p => p.classList.remove('empty'));
-  const b = curBlock(), only = E.body.childElementCount === 1 && E.body.firstElementChild;
-  const t = b && document.activeElement === E.body ? b : only;
-  if (t && t.nodeName === 'P' && !t.textContent) t.classList.add('empty');
-  E.title.classList.toggle('empty', !E.title.textContent);
-  E.sum.classList.toggle('empty', !E.sum.textContent);
-}
-/* put a block where the caret is (or at the end), with a paragraph after it to go on writing */
-function putBlock(node, at) {
-  const b = at || curBlock() || E.body.lastElementChild;
-  if (b && b.nodeName === 'P' && !b.textContent && !b.querySelector('img')) b.replaceWith(node); else if (b) b.after(node); else E.body.append(node);
-  if (!node.nextElementSibling) node.after(newP());
-  return node;
-}
-const X = '<button type="button" class="fx" data-rm aria-label="이 블록 지우기">✕</button>';
-function picFig(id, p, cap = '') {
-  const f = document.createElement('figure'); f.contentEditable = 'false';
-  f.innerHTML = `<img data-id="${id}" alt="" width="${p.w}" height="${p.h}" src="${p.url}">${X}<figcaption contenteditable="true" data-ph="사진 설명을 입력하세요 (선택)"></figcaption>`;
-  f.lastChild.textContent = cap; return f;
-}
-async function addPics(files, at) {
-  let node = at || curBlock(), last = null;
-  for (const f of files) { const id = await addPic(f); if (!id) continue; node = last = putBlock(picFig(id, pics.get(id)), node && node.isConnected ? node : null); }
-  if (last) { E.body.focus(); caret(last.nextElementSibling, false); last.scrollIntoView({ block: 'nearest' }); markEmpty(); queueSave(); }
-}
-function embedFig(url) {
-  const f = document.createElement('figure'); f.contentEditable = 'false'; f.className = 'embed';
-  if (url) { f.dataset.url = url; f.innerHTML = embedHTML(url) + X; } else f.innerHTML = `<div class="ask"><input type="url" placeholder="YouTube, Figma, 웹페이지 주소를 붙여넣고 엔터" aria-label="영상 또는 링크 주소"><button type="button" class="btn w sm" data-emb>넣기</button></div>${X}`;
-  return f;
-}
-function embedDone(f) {
-  const v = $('input', f).value.trim(), u = webUrl(/^[\w-]+(\.[\w-]+)+/.test(v) ? 'https://' + v : v);
-  if (!u) { toast('https:// 로 시작하는 주소를 넣어 주세요'); return; }
-  const n = embedFig(u); f.replaceWith(n); E.body.focus(); caret(n.nextElementSibling || n.parentNode.appendChild(newP()), false); markEmpty(); queueSave();
-}
-const picIn = Object.assign(document.createElement('input'), { type: 'file', accept: 'image/*', multiple: true, hidden: true });
-document.body.appendChild(picIn);
-let picAt = null;
-picIn.addEventListener('change', () => { const fs = [...picIn.files]; picIn.value = ''; addPics(fs, picAt); });
 
-/* one place for every formatting command — the bar on top, the bar on a selection and the / menu */
-function run(c, at) {
-  if (preview || busy) return;
-  if (!at && !curBlock()) { E.body.focus(); ensureBody(); caret(E.body.lastElementChild, true); }
-  const blk = at || curBlock();
-  if (c === 'img') { picAt = blk; picIn.click(); return; }
-  if (c === 'embed') { const f = putBlock(embedFig(''), blk); $('input', f).focus(); return; }
-  if (c === 'hr') { const h = document.createElement('hr'); h.contentEditable = 'false'; putBlock(h, blk); caret(h.nextElementSibling, false); }
-  else if (c === 'h2' || c === 'h3' || c === 'quote') { const t = c === 'quote' ? 'blockquote' : c; document.execCommand('formatBlock', false, blk && blk.nodeName === t.toUpperCase() ? 'p' : t); }
-  else if (c === 'list') document.execCommand('insertUnorderedList');
-  else if (c === 'olist') document.execCommand('insertOrderedList');
-  else if (c === 'center') { const r = getSelection().getRangeAt(0), on = !blk.classList.contains('center'); [...E.body.children].filter(x => r.intersectsNode(x) && /^(P|H2|H3)$/.test(x.nodeName)).forEach(x => x.classList.toggle('center', on)); }
-  else document.execCommand(c);
-  lift(); stbPlace(); barState(); markEmpty(); queueSave();
+/* ---------- the stack ---------- */
+const newP = () => { const p = document.createElement('p'); p.innerHTML = '<br>'; return p; };
+function caret(el, atEnd) { const r = document.createRange(); r.selectNodeContents(el); r.collapse(!atEnd); const s = getSelection(); s.removeAllRanges(); s.addRange(r); }
+const mk = (t, o = {}) => ({ ...o, t, k: 'b' + ++uid });
+const idx = k => blocks.findIndex(b => b.k === k);
+const boxOf = k => $(`.eb[data-k="${k}"]`, E.doc);
+const blkOf = n => { const e = n && n.closest('.eb'); return e ? blocks[idx(e.dataset.k)] : null; };
+const isEmpty = el => !el.textContent.trim() && !$('li,blockquote', el);
+function markEmpty(el) { el.classList.toggle('empty', isEmpty(el)); }
+function box(b) {
+  const t = B.T[b.t], z = t.g === 'z', d = document.createElement('div'), D1 = /^d /.test(t.k);
+  d.className = 'eb' + (z ? ' fix' : ''); d.dataset.k = b.k;
+  d.innerHTML = (z ? `<span class="eb-tag">${t.name}</span>` : `<div class="eb-bar" role="toolbar" aria-label="${t.name} 블록">
+    <span class="grip" draggable="true" title="끌어서 옮기기" aria-hidden="true">⠿</span>
+    <select data-swap aria-label="블록 모양 바꾸기">${Object.entries(B.T).filter(([, x]) => x.g === t.g).map(([id, x]) => `<option value="${id}"${id === b.t ? ' selected' : ''}>${id} ${x.name}</option>`).join('')}</select>
+    ${D1 ? `<button type="button" data-do="light" title="사진 위 글자색">${b.light ? '흰 글자' : '검은 글자'}</button>` : ''}
+    <button type="button" data-do="up" aria-label="위로" title="위로">↑</button><button type="button" data-do="down" aria-label="아래로" title="아래로">↓</button><button type="button" data-do="copy">복제</button><button type="button" data-do="del" aria-label="블록 지우기" title="지우기">✕</button></div>`)
+    + B.html(b, true) + (b.t === 'Z-1' ? '' : '<button type="button" class="eb-add" data-ins aria-label="여기에 블록 추가" title="여기에 블록 추가">+</button>');
+  $$('[data-f]', d).forEach(el => { if (B.RICH[el.dataset.f] && !el.firstElementChild) el.innerHTML = el.textContent.trim() ? `<p>${el.innerHTML}</p>` : '<p><br></p>'; markEmpty(el); });
+  return d;
 }
-/* slash menu */
-let bmOpen = false, bmSel = 0, bmItems = [], bmBlock = null;
-function bmShow(q) {
-  bmItems = BLOCKS.filter(b => !q || b[1].includes(q) || b[3].startsWith(q.toLowerCase()));
-  bmSel = clamp(bmSel, 0, Math.max(0, bmItems.length - 1));
-  E.bm.innerHTML = '<h5>블록 추가</h5>' + (bmItems.length ? bmItems.map((b, k) => `<button role="option" data-k="${k}" class="${k === bmSel ? 'on' : ''}" aria-selected="${k === bmSel}"><i>${b[0]}</i><span><b>${b[1]}</b><small>${b[2]}</small></span></button>`).join('') : '<p class="none">맞는 블록이 없어요</p>');
-  const s = getSelection(); let r = s.rangeCount ? s.getRangeAt(0).getBoundingClientRect() : null;
-  if (!r || (!r.width && !r.height && !r.top)) r = bmBlock.getBoundingClientRect();
-  const top = r.bottom + 8 + 360 > innerHeight ? Math.max(8, r.top - 368) : r.bottom + 8;
-  E.bm.style.top = top + 'px'; E.bm.style.left = clamp(r.left, 8, innerWidth - 288) + 'px';
-  E.bm.classList.add('on'); bmOpen = true;
+/* put the DOM in the order of `blocks`; only blocks in `dirty` (or new ones) are drawn again */
+function draw(...dirty) {
+  const old = Object.fromEntries($$('.eb', E.doc).map(e => [e.dataset.k, e])); let prev = null;
+  blocks.forEach(b => {
+    let e = old[b.k]; delete old[b.k];
+    if (!e || dirty.includes(b.k)) { const n = box(b); if (e) e.replaceWith(n); e = n; }
+    const want = prev ? prev.nextElementSibling : E.doc.firstElementChild; if (want !== e) E.doc.insertBefore(e, want);
+    prev = e;
+  });
+  Object.values(old).forEach(e => e.remove());
+  $('#eNone').hidden = blocks.length > 2; $('#wUndo').disabled = !trash.length;
+  B.ready(E.doc); pick(idx(sel) < 0 ? null : sel);
 }
-function bmHide() { E.bm.classList.remove('on'); bmOpen = false; bmSel = 0; }
-function bmChoose(k) {
-  const b = bmItems[k], blk = bmBlock; bmHide(); if (!b || !blk) return;
-  blk.innerHTML = '<br>'; E.body.focus(); caret(blk, false);
-  if (b[3] === 'p') { markEmpty(); queueSave(); } else run(b[3] === 'ul' ? 'list' : b[3], blk);
+function pick(k) { sel = k; $$('.eb', E.doc).forEach(e => e.classList.toggle('sel', e.dataset.k === k)); }
+function setIns(i) {
+  insAt = i; if (i !== null) getSelection().removeAllRanges(); $$('.eb', E.doc).forEach(e => e.classList.toggle('isat', i !== null && idx(e.dataset.k) === i - 1));
+  $('#pbHint').textContent = i !== null ? '파란 선 자리에 들어갈 블록을 고르세요.' : '누르면 고른 블록 아래에 쌓이고, 끌어다 원하는 자리에 놓을 수도 있어요.';
 }
-E.bm.addEventListener('mousedown', e => e.preventDefault());
-E.bm.addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b) bmChoose(+b.dataset.k); });
-E.body.addEventListener('input', e => {
-  if (e.target.nodeName === 'INPUT') return;
-  ensureBody();
-  const b = curBlock();
-  if (b && b.nodeName === 'P' && /^\/\S*$/.test(b.textContent)) { bmBlock = b; bmShow(b.textContent.slice(1)); } else if (bmOpen) bmHide();
-  markEmpty(); queueSave();
-});
-E.body.addEventListener('keydown', e => {
-  if (e.isComposing) return;
-  if (e.target.nodeName === 'INPUT') { if (e.key === 'Enter') { e.preventDefault(); embedDone(e.target.closest('figure')); } e.stopPropagation(); return; }
-  if (bmOpen) {
-    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); bmSel = (bmSel + (e.key === 'ArrowDown' ? 1 : -1) + bmItems.length) % Math.max(1, bmItems.length); bmShow(bmBlock.textContent.slice(1)); }
-    else if (e.key === 'Enter') { e.preventDefault(); bmChoose(bmSel); }
-    else if (e.key === 'Escape') { e.preventDefault(); bmHide(); }
+function addBlock(t, at, o) {
+  if (at == null) at = insAt !== null ? insAt : sel && idx(sel) > 0 ? idx(sel) + 1 : blocks.length;
+  const b = mk(t, o); blocks.splice(clamp(at, 2, blocks.length), 0, b);
+  setIns(null); sheet(''); sel = b.k; draw(); queueSave();
+  const e = boxOf(b.k), f = $('[data-f],[data-v]', e);
+  if (f) { f.focus({ preventScroll: true }); if (f.dataset.f && B.RICH[f.dataset.f]) caret(f.firstElementChild, false); }
+  e.scrollIntoView({ block: 'nearest', behavior: RM ? 'auto' : 'smooth' });
+  return b;
+}
+function moveTo(k, at) {
+  const i = idx(k); if (i < 2) return; at = clamp(at, 2, blocks.length);
+  const [b] = blocks.splice(i, 1); blocks.splice(at > i ? at - 1 : at, 0, b); draw(); queueSave();
+}
+function drop(k) { const i = idx(k); if (i < 2) return; trash.push({ i, b: blocks[i] }); blocks.splice(i, 1); sel = null; setIns(null); draw(); queueSave(); }
+$('#wUndo').addEventListener('click', () => { const x = trash.pop(); if (!x) return; blocks.splice(clamp(x.i, 2, blocks.length), 0, x.b); sel = x.b.k; draw(); boxOf(x.b.k).scrollIntoView({ block: 'nearest' }); queueSave(); });
+
+/* pictures into slots */
+const picIn = Object.assign(document.createElement('input'), { type: 'file', accept: 'image/*', hidden: true });
+document.body.appendChild(picIn);
+let picTo = null;
+picIn.addEventListener('change', () => { const fs = [...picIn.files]; picIn.value = ''; if (picTo) fill(picTo.k, picTo.s, fs); });
+async function fill(k, s, files) {
+  const max = B.T[(blocks[idx(k)] || {}).t || 'X-1'].n; if (!max) return;
+  for (const f of files.slice(0, max[1] - s)) {
+    const id = await addPic(f), b = blocks[idx(k)]; if (!id || !b) continue;
+    const p = pics.get(id); b.img = [...(b.img || [])]; b.img[s] = { id, alt: '', w: p.w, h: p.h };
+    if (/^I-/.test(b.t)) b.img = b.img.filter(Boolean);
+    s++;
+  }
+  if (idx(k) >= 0) { draw(k); const sec = $('.b-i', boxOf(k)); if (sec) B.go(sec, s - 1); queueSave(); }
+}
+
+/* everything clicked inside the stack */
+E.doc.addEventListener('click', e => {
+  const b = blkOf(e.target); if (!b) return;
+  const q = s => e.target.closest(s); let x;
+  if (q('[data-ins]')) { const at = idx(b.k) + 1; if (insAt === at) { setIns(null); return; } setIns(at); tab('blocks'); sheet('blocks'); return; }
+  if ((x = q('[data-pick]'))) { picTo = { k: b.k, s: +x.dataset.pick }; picIn.multiple = B.T[b.t].n[1] > 1; picIn.click(); return; }
+  if ((x = q('[data-unpic]'))) { b.img = [...b.img]; if (/^I-/.test(b.t)) b.img.splice(+x.dataset.unpic, 1); else b.img[+x.dataset.unpic] = null; draw(b.k); queueSave(); return; }
+  if (q('[data-unvid]')) { b.url = ''; draw(b.k); $('[data-v]', boxOf(b.k)).focus(); queueSave(); return; }
+  if (q('[data-vok]')) { putVideo(b); return; }
+  if ((x = q('[data-do]'))) {
+    const i = idx(b.k), d = x.dataset.do;
+    if (d === 'up') { if (i > 2) moveTo(b.k, i - 1); } else if (d === 'down') { if (i < blocks.length - 1) moveTo(b.k, i + 2); }
+    else if (d === 'copy') { const n = mk(b.t, structuredClone({ ...b, img: b.img && [...b.img].map(p => p || null) })); n.k = 'b' + ++uid; blocks.splice(i + 1, 0, n); sel = n.k; draw(); queueSave(); }
+    else if (d === 'del') drop(b.k);
+    else if (d === 'light') { b.light = !b.light; draw(b.k); queueSave(); }
+    if (d === 'up' || d === 'down') { const n = $(`[data-do=${d}]`, boxOf(b.k)); n.focus({ preventScroll: true }); boxOf(b.k).scrollIntoView({ block: 'nearest' }); }
     return;
   }
-  if (e.key !== 'Enter' || e.shiftKey) return;
-  const cap = e.target.closest('figcaption'), b = cap ? cap.closest('figure') : curBlock();
-  if (cap || (b && b.nodeName === 'BLOCKQUOTE')) {  /* Enter leaves a caption or a quote */
-    e.preventDefault(); let p = cap && b.nextElementSibling; if (!p || p.nodeName !== 'P') { p = newP(); b.after(p); }
-    E.body.focus(); caret(p, false); markEmpty(); queueSave();
+  if (q('a')) e.preventDefault();
+});
+E.main.addEventListener('pointerdown', e => { const b = blkOf(e.target); if (b) { if (b.k !== sel) pick(b.k); } else { pick(null); setIns(null); } });
+E.doc.addEventListener('focusin', e => { const b = blkOf(e.target); if (b && b.k !== sel) pick(b.k); });
+function putVideo(b) {
+  const v = $('[data-v]', boxOf(b.k)).value.trim(), u = webUrl(/^[\w-]+(\.[\w-]+)+/.test(v) ? 'https://' + v : v);
+  if (!B.video(u)) { toast('YouTube나 Vimeo 영상 주소를 넣어 주세요'); return; }
+  b.url = u; draw(b.k); queueSave();
+}
+E.doc.addEventListener('change', e => {
+  const b = blkOf(e.target); if (!b || !e.target.matches('[data-swap]')) return;
+  b.t = e.target.value; draw(b.k); queueSave();   /* words and pictures the new shape doesn't show stay in the draft, so switching back brings them back */
+});
+function sync(el) {
+  const b = blkOf(el), f = el.dataset.f; if (!b) return;
+  b[f] = B.RICH[f] ? el.innerHTML : el.textContent.replace(/\s*\n\s*/g, ' ');
+  markEmpty(el); if (f === 'title') syncSlug(); queueSave();
+}
+E.doc.addEventListener('input', e => {
+  const t = e.target, b = blkOf(t); if (!b) return;
+  if (t.matches('[data-u]')) { const v = t.value.trim(); b.url = /^[\w-]+(\.[\w-]+)+/.test(v) ? 'https://' + v : v; queueSave(); }
+  else if (t.matches('[data-v]')) { b.url = t.value.trim(); queueSave(); }
+  else if (t.matches('[data-alt]')) { b.img[+t.dataset.alt].alt = t.value; queueSave(); }
+  else if (t.dataset.f) { if (B.RICH[t.dataset.f] && !t.firstElementChild) { const w = t.textContent; t.innerHTML = '<p></p>'; t.firstChild.textContent = w; if (!w) t.firstChild.innerHTML = '<br>'; caret(t.firstChild, true); } sync(t); }
+});
+E.doc.addEventListener('keydown', e => {
+  if (e.isComposing) return;
+  const t = e.target, b = blkOf(t); if (!b) return;
+  if (t.matches('[data-v]') && e.key === 'Enter') { e.preventDefault(); putVideo(b); return; }
+  if (!t.dataset.f || e.key !== 'Enter' || e.shiftKey) return;
+  if (!B.RICH[t.dataset.f]) {   /* Enter goes on to the next field; after a lone heading it starts a text block */
+    e.preventDefault(); const fs = $$('[data-f],[data-u]', boxOf(b.k)), n = fs[fs.indexOf(t) + 1];
+    if (n) { n.focus(); if (n.dataset.f) caret(B.RICH[n.dataset.f] ? n.lastElementChild : n, true); } else if (B.T[b.t].g === 't') addBlock(/^B/.test(b.t) ? 'B-3' : 'A-3', idx(b.k) + 1);
+    return;
   }
+  const q = closestIn('blockquote', t); if (q) { e.preventDefault(); const p = newP(); q.after(p); caret(p, false); sync(t); }
 });
-E.body.addEventListener('click', e => {
-  const f = e.target.closest('figure');
-  if (e.target.closest('[data-rm]')) { const n = f.nextElementSibling; f.remove(); ensureBody(); E.body.focus(); caret(n && n.isConnected && n.nodeName === 'P' ? n : E.body.lastElementChild, false); markEmpty(); queueSave(); }
-  else if (e.target.closest('[data-emb]')) embedDone(f);
-  else if (e.target.closest('a')) e.preventDefault();
+E.doc.addEventListener('paste', e => {
+  const el = e.target.closest('[data-f]'); if (!el) return;
+  e.preventDefault(); const cd = e.clipboardData, t = cd.getData('text/plain'), fs = [...cd.files].filter(f => /^image\//.test(f.type)), rich = B.RICH[el.dataset.f];
+  if (!t && fs.length) { const b = addBlock('G-2', idx(blkOf(el).k) + 1); fill(b.k, 0, fs); return; }
+  document.execCommand('insertText', false, rich ? t.replace(/\r/g, '') : t.replace(/\s*\n\s*/g, ' '));
 });
-[E.title, E.sum].forEach((el, k) => {
-  el.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); const nx = k ? E.body : E.sum; nx.focus(); caret(k ? nx.firstElementChild : nx, false); markEmpty(); } });
-  el.addEventListener('input', () => { markEmpty(); if (!k) syncSlug(); queueSave(); });
-});
-[E.title, E.sum, E.body].forEach(el => el.addEventListener('paste', e => {
-  if (e.target.nodeName === 'INPUT') return;
-  e.preventDefault(); const cd = e.clipboardData, t = cd.getData('text/plain'), fs = [...cd.files].filter(f => /^image\//.test(f.type)), one = el !== E.body || e.target.closest('figcaption');
-  if (!one && fs.length && !t) { addPics(fs); return; }
-  document.execCommand('insertText', false, one ? t.replace(/\s*\n\s*/g, ' ') : t.replace(/\r/g, ''));
-}));
-E.body.addEventListener('dragover', e => { if ([...e.dataTransfer.types].includes('Files')) e.preventDefault(); });
-E.body.addEventListener('drop', e => { if (!e.dataTransfer.files.length) return; e.preventDefault(); addPics([...e.dataTransfer.files], topBlock(e.target)); });
-E.body.addEventListener('focus', markEmpty); E.body.addEventListener('blur', () => { setTimeout(() => { if (!E.bm.matches(':hover')) bmHide(); markEmpty(); }, 120); });
 
-/* bar on top */
-E.bar.addEventListener('mousedown', e => { if (e.target.nodeName !== 'INPUT') e.preventDefault(); });
+/* ---------- block list, drag and drop ---------- */
+$('#pbList').innerHTML = B.GROUPS.map(([g, name]) => `<h5>${name}</h5><div class="pbg">${Object.entries(B.T).filter(([, t]) => t.g === g).map(([id, t]) => `<button type="button" draggable="true" data-new="${id}" title="${esc(t.h)}">${B.thumb(id)}<b>${id}</b><span>${t.name}</span></button>`).join('')}</div>`).join('');
+$('#pbList').addEventListener('click', e => { const b = e.target.closest('[data-new]'); if (b && !busy) { if (preview) togglePreview(); addBlock(b.dataset.new); } });
+let drag = null;
+const dropMark = i => $$('.eb', E.doc).forEach(e => e.classList.toggle('dropat', i !== null && idx(e.dataset.k) === i - 1));
+const gapAt = y => { const es = $$('.eb', E.doc); for (let i = 2; i < es.length; i++) { const r = es[i].getBoundingClientRect(); if (y < r.top + r.height / 2) return i; } return blocks.length; };
+document.addEventListener('dragstart', e => {
+  const n = e.target.closest && e.target.closest('[data-new],.grip'); if (!n || current !== 'write') return;
+  drag = n.dataset.new ? { t: n.dataset.new } : { k: blkOf(n).k };
+  e.dataTransfer.effectAllowed = drag.k ? 'move' : 'copy'; e.dataTransfer.setData('text/plain', '');
+  if (drag.k) { e.dataTransfer.setDragImage(boxOf(drag.k), 20, 20); boxOf(drag.k).classList.add('moving'); }
+});
+document.addEventListener('dragend', () => { drag = null; dropMark(null); $$('.moving', E.doc).forEach(x => x.classList.remove('moving')); });
+E.main.addEventListener('dragover', e => {
+  const files = [...e.dataTransfer.types].includes('Files'); if ((!drag && !files) || preview) return;
+  e.preventDefault(); const slot = files && !drag && e.target.closest('[data-s]');
+  $$('.b-img.over', E.doc).forEach(x => x.classList.toggle('over', x === slot)); if (slot) slot.classList.add('over');
+  dropMark(slot ? null : gapAt(e.clientY));
+});
+E.main.addEventListener('dragleave', e => { if (!E.main.contains(e.relatedTarget)) { dropMark(null); $$('.b-img.over', E.doc).forEach(x => x.classList.remove('over')); } });
+E.main.addEventListener('drop', e => {
+  const fs = [...e.dataTransfer.files].filter(f => /^image\//.test(f.type)); if (!drag && !e.dataTransfer.files.length) return;
+  e.preventDefault(); if (preview) return;
+  const slot = e.target.closest('[data-s]'), at = gapAt(e.clientY); dropMark(null); $$('.b-img.over', E.doc).forEach(x => x.classList.remove('over'));
+  if (drag) { if (drag.k) moveTo(drag.k, at); else addBlock(drag.t, at); drag = null; }
+  else if (slot && fs.length) fill(blkOf(slot).k, +slot.dataset.s, fs);
+  else if (fs.length) { const n = fs.length, b = addBlock(n === 1 ? 'G-2' : n === 2 ? 'H-1' : n === 3 ? 'H-3' : 'I-1', at); fill(b.k, 0, fs); }
+});
+
+/* ---------- words inside a text field ---------- */
+const field = () => { const s = getSelection(), n = s.rangeCount && s.anchorNode, e = n && (n.nodeType === 1 ? n : n.parentElement), f = e && e.closest('[data-f]'); return f && E.doc.contains(f) && B.RICH[f.dataset.f] ? f : null; };
+const closestIn = (tag, f) => { const n = getSelection().anchorNode, e = n && (n.nodeType === 1 ? n : n.parentElement), x = e && e.closest(tag); return x && f.contains(x) ? x : null; };
+/* lists made by the browser can end up inside a paragraph; lift them out, keeping the caret */
+function lift(f) {
+  const s = getSelection(), a = s.anchorNode, o = s.anchorOffset; let did = false;
+  $$(':scope > p > ul, :scope > p > ol', f).forEach(l => { const p = l.parentNode; if (p.parentNode) { p.replaceWith(...p.childNodes); did = true; } });
+  if (did && a && f.contains(a)) s.collapse(a, o);
+}
+function run(c) {
+  const f = field(); if (preview || busy) return;
+  if (!f) { toast('본문 글을 먼저 눌러 주세요'); return; }
+  if (c === 'quote') document.execCommand('formatBlock', false, closestIn('blockquote', f) ? 'p' : 'blockquote');
+  else document.execCommand(c === 'list' ? 'insertUnorderedList' : c === 'olist' ? 'insertOrderedList' : c);
+  lift(f); sync(f); stbPlace(); barState();
+}
+E.bar.addEventListener('mousedown', e => { if (e.target.closest('[data-cmd]')) e.preventDefault(); });
 E.bar.addEventListener('click', e => {
+  const o = e.target.closest('[data-open]'); if (o) { tab(o.dataset.open); sheet(E.panel.classList.contains('open') ? '' : o.dataset.open); return; }
+  const v = e.target.closest('[data-vw]'); if (v) { setView(v.dataset.vw); return; }
   const b = e.target.closest('[data-cmd]'); if (!b) return;
   if (b.dataset.cmd !== 'link') { run(b.dataset.cmd); return; }
-  const s = getSelection(); if (s.isCollapsed || !curBlock()) toast('링크를 걸 글자를 먼저 선택해 주세요'); else { stbPlace(); $('[data-cmd=link]', E.stb).click(); }
+  if (getSelection().isCollapsed || !field()) toast('본문에서 링크를 걸 글자를 먼저 선택해 주세요'); else { stbPlace(); $('[data-cmd=link]', E.stb).click(); }
 });
-function barState() {
-  const b = curBlock(), n = b && b.nodeName;
-  $$('[data-cmd]', E.bar).forEach(x => {
-    const c = x.dataset.cmd; let on = false;
-    if (b) { if (c === 'h2' || c === 'h3') on = n === c.toUpperCase(); else if (c === 'quote') on = n === 'BLOCKQUOTE'; else if (c === 'list') on = n === 'UL'; else if (c === 'olist') on = n === 'OL'; else if (c === 'center') on = b.classList.contains('center'); else if (/^(bold|italic|underline|strikeThrough)$/.test(c)) { try { on = document.queryCommandState(c); } catch (e) { /* ignore */ } } }
-    x.classList.toggle('on', on);
-  });
-}
+function isOn(c, f) { if (!f) return false; if (c === 'quote') return !!closestIn('blockquote', f); if (c === 'list') return !!closestIn('ul', f); if (c === 'olist') return !!closestIn('ol', f); if (c === 'link') return !!closestIn('a', f); try { return document.queryCommandState(c); } catch (e) { return false; } }
+function barState() { const f = field(); $$('[data-cmd]', E.bar).forEach(x => { x.classList.toggle('on', isOn(x.dataset.cmd, f)); x.classList.toggle('dim', !f); }); }
 /* bar on a selection */
 const stbHTML = E.stb.innerHTML;
 let linkRange = null;
 function stbPlace() {
   const s = getSelection();
   if (linkRange) return;
-  if (current !== 'write' || preview || !s.rangeCount || s.isCollapsed || !E.body.contains(s.anchorNode) || !E.body.contains(s.focusNode)) { E.stb.classList.remove('on'); return; }
+  const f = current === 'write' && !preview && s.rangeCount && !s.isCollapsed && field();
+  if (!f || !f.contains(s.focusNode)) { E.stb.classList.remove('on'); return; }
   const r = s.getRangeAt(0).getBoundingClientRect();
   E.stb.classList.add('on');
   const w = E.stb.offsetWidth;
   E.stb.style.left = clamp(r.left + r.width / 2 - w / 2, 8, innerWidth - w - 8) + 'px';
   E.stb.style.top = Math.max(116, r.top - 52) + 'px';
-  $$('[data-cmd]', E.stb).forEach(b => { try { b.classList.toggle('on', ['bold', 'italic', 'underline', 'strikeThrough'].includes(b.dataset.cmd) && document.queryCommandState(b.dataset.cmd)); } catch (e) { /* ignore */ } });
+  $$('[data-cmd]', E.stb).forEach(b => b.classList.toggle('on', isOn(b.dataset.cmd, f)));
 }
 document.addEventListener('selectionchange', () => { if (current === 'write') { stbPlace(); barState(); } });
 E.stb.addEventListener('mousedown', e => { if (e.target.nodeName !== 'INPUT') e.preventDefault(); });
@@ -1130,28 +1179,21 @@ function linkDone(apply) {
   const v = ($('input', E.stb) || {}).value || '', r = linkRange;
   E.stb.innerHTML = stbHTML; linkRange = null;
   if (!r) return;
-  E.body.focus(); const s = getSelection(); s.removeAllRanges(); s.addRange(r);
-  if (apply && webUrl(v.trim())) { document.execCommand('createLink', false, webUrl(v.trim())); queueSave(); }
+  const hf = r.commonAncestorContainer, he = (hf.nodeType === 1 ? hf : hf.parentElement).closest('[data-f]'); if (!he) return;
+  he.focus(); const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+  if (apply && webUrl(v.trim())) { document.execCommand('createLink', false, webUrl(v.trim())); sync(he); }
   else if (apply && v.trim()) toast('https:// 로 시작하는 주소를 넣어 주세요');
   stbPlace();
 }
 E.stb.addEventListener('keydown', e => { if (e.target.nodeName !== 'INPUT') return; if (e.key === 'Enter') { e.preventDefault(); linkDone(true); } if (e.key === 'Escape') { e.preventDefault(); linkDone(false); } });
 document.addEventListener('pointerdown', e => { if (linkRange && !E.stb.contains(e.target)) { E.stb.innerHTML = stbHTML; linkRange = null; E.stb.classList.remove('on'); } });
 
-/* cover — coverId is a picture in this browser (p…) or a published path (content/…) */
-const cover = $('#wCover'), coverHTML = cover.innerHTML;
-async function showCover(id) {
-  coverId = id || ''; const p = coverId && !coverId.startsWith('content/') ? await getPic(coverId) : null;
-  if (coverId && !p && !coverId.startsWith('content/')) coverId = '';
-  cover.classList.toggle('has', !!coverId);
-  cover.innerHTML = coverId ? `<img alt="커버 이미지" src="${p ? p.url : esc(coverId)}"><button class="btn d rm" type="button">커버 지우기</button>` : coverHTML;
-}
-async function setCover(file) { const id = await addPic(file); if (id) { await showCover(id); queueSave(); } }
-cover.addEventListener('change', e => { if (e.target.id === 'wCoverIn' && e.target.files[0]) setCover(e.target.files[0]); });
-cover.addEventListener('click', e => { if (e.target.closest('.rm')) { e.preventDefault(); showCover(''); queueSave(); } else if (cover.classList.contains('has')) e.preventDefault(); });
-cover.addEventListener('dragover', e => { e.preventDefault(); cover.classList.add('over'); });
-cover.addEventListener('dragleave', () => cover.classList.remove('over'));
-cover.addEventListener('drop', e => { e.preventDefault(); cover.classList.remove('over'); if (e.dataTransfer.files[0]) setCover(e.dataTransfer.files[0]); });
+
+/* ---------- the panel: blocks / publish settings, and the width the note is shown in ---------- */
+function tab(n) { $$('[data-tab]', E.panel).forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === n))); $('#pBlocks').hidden = n !== 'blocks'; $('#pSet').hidden = n !== 'set'; }
+function sheet(n) { E.panel.classList.toggle('open', !!n); if (!n && insAt !== null && innerWidth <= 980) setIns(null); }   /* small screens: the panel slides up */
+E.panel.addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) tab(b.dataset.tab); if (e.target.closest('[data-shut]')) sheet(''); });
+function setView(v) { E.canvas.dataset.vw = v; $$('[data-vw]', E.bar).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.vw === v))); setTimeout(() => { B.ready(E.doc); B.ready(E.prev); }, 60); }
 
 /* side panel */
 const allTopics = () => [...new Set([...D.topics, ...D.notes.flatMap(n => n.topics), ...extraTopics])];
@@ -1177,104 +1219,98 @@ $('#wSlug').addEventListener('input', () => { slugTouched = true; queueSave(); }
 $('#wDate').addEventListener('change', () => { syncSlug(); queueSave(); });
 function syncSlug() {
   if (slugTouched || editing) return;
-  const s = E.title.textContent.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 60).replace(/^-|-$/g, '');
+  const s = (blocks[1].title || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 60).replace(/^-|-$/g, '');
   /* a mostly Korean title leaves only scraps of Latin letters — use the date instead */
-  const base = s.length >= 4 && !/[가-힣]/.test(E.title.textContent) ? s : ($('#wDate').value || today()).replace(/-/g, '');
+  const base = s.length >= 4 && !/[가-힣]/.test(blocks[1].title || '') ? s : ($('#wDate').value || today()).replace(/-/g, '');
   let v = base, k = 2; while (D.notes.some(n => n.id === v)) v = base + '-' + k++;
   $('#wSlug').value = v;
 }
-const minutes = () => Math.max(1, Math.round(E.body.textContent.length / 500));
-function stats() { $('#wStat').textContent = `${(E.title.textContent + E.body.textContent).length.toLocaleString('ko-KR')}자 · 약 ${minutes()}분 읽기`; }
-function draftBody() { const c = E.body.cloneNode(true); $$('img[data-id]', c).forEach(i => i.removeAttribute('src')); $$('figure[data-url]', c).forEach(f => { f.innerHTML = ''; }); $$('.empty', c).forEach(p => p.classList.remove('empty')); return c.innerHTML; }
+
+const words = () => blocks.map(b => B.T[b.t].f.map(f => B.RICH[f] ? B.plain(b[f]) : (b[f] || '').trim()).join('')).join('');
+const minutes = () => Math.max(1, Math.round(words().length / 500));
+function stats() { $('#wStat').textContent = `블록 ${Math.max(0, blocks.length - 2)}개 · ${words().length.toLocaleString('ko-KR')}자 · 약 ${minutes()}분 읽기`; }
+const ids = () => [...blocks, ...trash.map(x => x.b)].flatMap(b => (b.img || []).filter(p => p && p.id).map(p => p.id));
 function saveNow() {
   clearTimeout(saveT); saveT = 0;
-  const ok = store.set(draftKey(), { title: E.title.textContent, sum: E.sum.textContent, body: draftBody(), type: wType, topics: [...topicsOn], extra: extraTopics, slug: $('#wSlug').value, slugTouched, date: $('#wDate').value, cover: coverId, t: Date.now() });
+  const ok = store.set(draftKey(), { blocks: blocks.map(({ k, ...b }) => b), type: wType, topics: [...topicsOn], extra: extraTopics, slug: $('#wSlug').value, slugTouched, date: $('#wDate').value, t: Date.now() });
   $('#wSaved').textContent = ok ? `임시저장됨 · ${hhmm(new Date())}` : '이 브라우저에서는 임시저장이 꺼져 있어요';
 }
 function queueSave() { if (busy) return; stats(); clearTimeout(saveT); saveT = setTimeout(saveNow, 600); }
 addEventListener('pagehide', () => { if (saveT) saveNow(); });
 
-async function setBody(html) {
-  E.body.innerHTML = html || '<p><br></p>';
-  $$('figure', E.body).forEach(f => {
-    f.contentEditable = 'false';
-    if (f.dataset.url) { f.className = 'embed'; f.innerHTML = embedHTML(f.dataset.url) + X; return; }
-    if (!$('img', f)) { f.remove(); return; }
-    if (!$('.fx', f)) $('img', f).insertAdjacentHTML('afterend', X);
-    let c = $('figcaption', f); if (!c) { c = document.createElement('figcaption'); f.append(c); }
-    c.contentEditable = 'true'; c.dataset.ph = '사진 설명을 입력하세요 (선택)';
-  });
-  $$('hr', E.body).forEach(h => { h.contentEditable = 'false'; });
-  for (const i of $$('img[data-id]', E.body)) { const p = await getPic(i.dataset.id); if (p) i.src = p.url; else i.closest('figure').remove(); }
-  ensureBody();
-  if (/^(FIGURE|HR)$/.test(E.body.lastElementChild.nodeName)) E.body.append(newP());
-}
+/* title, summary, cover and the rest → the stack */
+const stack = (v, doc) => [{ t: 'Z-1', img: v.cover ? [{ ...(v.cover.startsWith('content/') ? { src: v.cover } : { id: v.cover }), alt: '' }] : [] }, { ...(doc.lead || {}), t: 'Z-2', title: v.title || '', sum: v.sum || '' }, ...(doc.blocks || [])];
 /* open the editor on a new note ('') or on a published one */
 async function openEditor(id) {
   if (loadedFor === id) return;
   if (saveT) saveNow();
   loadedFor = id; editing = id; if (preview) togglePreview();
-  const n = id && D.notes.find(x => x.id === id), d = store.get(draftKey());
+  const n = id && D.notes.find(x => x.id === id), old = store.get(oldKey());
+  let d = store.get(draftKey());
+  if (!d && old && typeof old === 'object') d = { ...old, blocks: stack(old, { blocks: B.fromHTML(old.body) }) };   /* a draft from before blocks */
   $('#wDate').max = today(); $('#wCrumb').textContent = id ? '글 수정' : '새 글';
   $('#wPublish').textContent = id ? '수정 발행' : '발행하기'; $('#wSlug').readOnly = !!id; $('#wDrop').hidden = !(id && d);
   let v;
-  if (d && typeof d === 'object') { v = d; $('#wSaved').textContent = d.t ? `임시저장됨 · ${hhmm(new Date(d.t))}` : ''; }
+  if (d && Array.isArray(d.blocks) && d.blocks.length > 1) { v = d; $('#wSaved').textContent = d.t ? `임시저장됨 · ${hhmm(new Date(d.t))}` : ''; }
   else if (n) {
-    v = { title: n.title, sum: n.sum, type: n.type, topics: n.topics, slug: n.id, date: n.date, cover: n.cover };
+    v = { type: n.type, topics: n.topics, slug: n.id, date: n.date };
     $('#wSaved').textContent = '글을 불러오는 중…'; $('#wPublish').disabled = true;
-    try { v.body = clean(await noteBody(n)); } catch (e) { loadedFor = null; dialog('글을 불러오지 못했어요', '새로고침한 뒤 다시 열어 주세요.'); location.hash = '#note-' + id; return; }
+    try { v.blocks = stack(n, structuredClone(await noteDoc(n))); } catch (e) { loadedFor = null; dialog('글을 불러오지 못했어요', '새로고침한 뒤 다시 열어 주세요.'); location.hash = '#note-' + id; return; }
     if (loadedFor !== id) return;
     $('#wSaved').textContent = '';
-  } else { v = { topics: [] }; $('#wSaved').textContent = ''; }
+  } else { v = { topics: [], blocks: stack({}, {}) }; $('#wSaved').textContent = ''; }
+  const next = v.blocks.filter(b => b && B.T[b.t]).map(b => mk(b.t, b));
+  for (const b of next) if (b.img) b.img = await Promise.all(b.img.map(async p => p && p.id && !await getPic(p.id) ? null : p));
+  if (loadedFor !== id) return;
   $('#wPublish').disabled = false;
-  E.title.textContent = v.title || ''; E.sum.textContent = v.sum || '';
+  blocks = next; trash = []; sel = null; E.doc.innerHTML = '';
   wType = D.TYPES.includes(v.type) ? v.type : D.TYPES[0]; topicsOn = new Set(v.topics || []); extraTopics = v.extra || [];
   slugTouched = !!v.slugTouched; $('#wDate').value = v.date && v.date <= today() ? v.date : today(); $('#wSlug').value = v.slug || '';
-  await setBody(v.body); await showCover(v.cover);
+  setIns(null); draw(); tab('blocks'); sheet('');
   if (!slugTouched) syncSlug();
-  showType(); renderTopics(); markEmpty(); stats();
-  if (!E.title.textContent) E.title.focus();
+  showType(); renderTopics(); stats();
+  if (!blocks[1].title) $('[data-f=title]', E.doc).focus({ preventScroll: true });
 }
 function dropDraft() {
   clearTimeout(saveT); saveT = 0;
-  $$('img[data-id]', E.body).forEach(i => idb.del(i.dataset.id)); if (coverId && !coverId.startsWith('content/')) idb.del(coverId);
-  try { localStorage.removeItem(draftKey()); } catch (e) { /* ignore */ }
+  ids().forEach(i => idb.del(i));
+  try { localStorage.removeItem(draftKey()); localStorage.removeItem(oldKey()); } catch (e) { /* ignore */ }
   loadedFor = null;
 }
 $('#wDrop').addEventListener('click', async () => { if (await ask('고친 내용을 버릴까요?', '발행되어 있는 글로 되돌려요.', '버리기')) { const id = editing; dropDraft(); openEditor(id); } });
 function togglePreview() {
-  preview = !preview; E.main.classList.toggle('pv', preview); E.bar.classList.toggle('off', preview);
-  [E.title, E.sum, E.body, ...$$('figcaption', E.body)].forEach(el => el.setAttribute('contenteditable', String(!preview)));
+  preview = !preview;
+  if (preview) { E.prev.innerHTML = noteHTML(blocks[0], blocks[1], blocks.slice(2).filter(b => B.check(b) !== 'empty'), `<span class="k">${catLine({ type: wType, topics: [...topicsOn] })}</span><span class="m">${D.fmtDate ? D.fmtDate($('#wDate').value || today()) : $('#wDate').value} · ${minutes()} min read</span>`); }
+  else E.prev.innerHTML = '';
+  E.doc.hidden = preview; E.prev.hidden = !preview; $('#eNone').hidden = preview || blocks.length > 2;
+  pages.write.classList.toggle('pv', preview); setIns(null); sheet('');
   $('#wPreview').textContent = preview ? '편집으로 돌아가기' : '미리보기';
   $('#wPreview').setAttribute('aria-pressed', String(preview));
-  bmHide(); E.stb.classList.remove('on');
+  E.stb.classList.remove('on'); scrollTo(0, 0); B.ready(E.prev);
 }
 $('#wPreview').addEventListener('click', togglePreview);
 $('#wPublish').addEventListener('click', async () => {
   if (busy) return;
-  const title = E.title.textContent.trim(), slug = $('#wSlug').value.trim().toLowerCase();
-  if (!title) { toast('제목을 먼저 적어 주세요'); E.title.focus(); return; }
-  if (!E.body.textContent.trim() && !$('figure', E.body)) { toast('본문을 적어 주세요'); E.body.focus(); return; }
-  if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) { toast(ERR.slug); $('#wSlug').focus(); return; }
-  if ($('#wDate').value > today() || !$('#wDate').value) { toast(ERR.date); $('#wDate').focus(); return; }
-  saveNow(); busy = true; const btn = $('#wPublish'), label = btn.textContent; btn.disabled = true; btn.textContent = '발행 중…'; E.main.inert = true;
+  const title = (blocks[1].title || '').trim(), slug = $('#wSlug').value.trim().toLowerCase();
+  const show = (k, s) => { if (preview) togglePreview(); pick(k); const e = boxOf(k); e.scrollIntoView({ block: 'center' }); const f = s && $(s, e); if (f) f.focus({ preventScroll: true }); };
+  const set = (m, s) => { toast(m); tab('set'); sheet('set'); $(s).focus(); };
+  if (!title) { toast('제목을 먼저 적어 주세요'); show(blocks[1].k, '[data-f=title]'); return; }
+  const use = blocks.slice(2).filter(b => B.check(b) !== 'empty'), bad = use.find(b => B.check(b));
+  if (!use.some(b => B.T[b.t].g !== 'x') && !B.has(blocks[1], 'body')) { toast('블록을 하나 이상 쌓아 주세요'); if (preview) togglePreview(); return; }
+  if (bad) { toast(`${bad.t} 블록: ${B.check(bad)}`); show(bad.k); return; }
+  if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) { set(ERR.slug, '#wSlug'); return; }
+  if ($('#wDate').value > today() || !$('#wDate').value) { set(ERR.date, '#wDate'); return; }
+  saveNow(); busy = true; const btn = $('#wPublish'), label = btn.textContent; btn.disabled = true; btn.textContent = '발행 중…'; E.main.inert = E.panel.inert = true;
   try {
-    const c = E.body.cloneNode(true), images = [];
-    $$('figure', c).forEach(f => { if (!f.dataset.url && !$('img', f)) { f.remove(); return; } const k = $('figcaption', f); if (k && !k.textContent.trim()) k.remove(); else if (k) $('img', f).alt = k.textContent.trim(); });
-    while (c.lastElementChild && c.lastElementChild.nodeName === 'P' && !c.lastElementChild.textContent.trim()) c.lastElementChild.remove();
-    const local = $$('img[data-id]', c), all = local.length + (coverId && !coverId.startsWith('content/') ? 1 : 0); let k = 0;
-    const up = async id => { btn.textContent = `사진 ${++k}/${all}`; const p = await sendPic(id, slug); return p; };
-    for (const i of local) i.setAttribute('src', await up(i.dataset.id));
-    $$('img', c).forEach(i => i.setAttribute('src', i.getAttribute('src').replace(RAW, '')));
-    const cov = coverId.startsWith('content/') ? coverId : coverId ? await up(coverId) : ''; if (cov) images.push(cov);
+    const out = [blocks[0], blocks[1], ...use].map(B.pack), all = out.flatMap(b => b.img || []), todo = all.filter(p => p.id); let k = 0;
+    for (const p of todo) { btn.textContent = `사진 ${++k}/${todo.length}`; p.src = await sendPic(p.id, slug); delete p.id; }
     btn.textContent = '발행 중…';
-    const body = clean(c.innerHTML).replace(/<p><\/p>/g, '');
-    images.push(...[...body.matchAll(/<img src="([^"]+)"/g)].map(m => m[1]));  /* what is really in the text, pictures from an earlier version included */
-    const { note } = await api('notes', { action: editing ? 'edit' : 'create', slug, title, sum: E.sum.textContent.trim(), type: wType, topics: [...topicsOn], date: $('#wDate').value, min: minutes(), cover: cov, images: [...new Set(images)], body });
-    dropDraft(); setPending(note.id, { note, body });
+    const [hero, { t, title: ttl, sum = '', ...lead }, ...rest] = out, cov = hero.img[0] ? hero.img[0].src : '', doc = { lead, blocks: rest };
+    const { note } = await api('notes', { action: editing ? 'edit' : 'create', slug, title: ttl, sum, type: wType, topics: [...topicsOn], date: $('#wDate').value, min: minutes(), cover: cov, images: [...new Set(all.map(p => p.src))], ...doc });
+    dropDraft(); setPending(note.id, { note, doc });
     toast('발행했어요. 1분쯤 뒤면 누구나 볼 수 있어요.'); location.hash = '#note-' + note.id;
     watchDeploy(s => s.includes(note.updated), '이제 누구나 이 글을 볼 수 있어요');
-  } catch (e) { failed(e, '발행하지 못했어요'); } finally { busy = false; btn.disabled = false; btn.textContent = label; E.main.inert = false; }
+  } catch (e) { failed(e, '발행하지 못했어요'); } finally { busy = false; btn.disabled = false; btn.textContent = label; E.main.inert = E.panel.inert = false; }
 });
 refreshNotes();
 
@@ -1307,7 +1343,7 @@ function route() {
   document.body.classList.toggle('reading', /^(note|notes|notes-soon|login)$/.test(page));
   const navKey = { project: 'work', note: 'notes', write: 'notes', login: 'notes', 'notes-soon': 'notes' }[page] || page;
   $$('[data-nav]').forEach(a => a.dataset.nav === navKey ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
-  bmHide(); E.stb.classList.remove('on');
+  E.stb.classList.remove('on');
   if (spy && page !== 'project') { spy.disconnect(); spy = null; }
   scrollTo(0, 0);
   if (TITLES[page]) document.title = TITLES[page];

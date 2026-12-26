@@ -27,6 +27,7 @@ assets/site.js      동작 — 화면 이동, 심볼 인트로, 캐러셀, 인�
 
 - `#write`에서 GitHub(khyunaa)로 로그인해 쓰고 발행합니다. 발행 · 수정 · 삭제는 각각 main 커밋 하나이고, Vercel이 다시 배포하면 공개됩니다.
 - 글은 `content/notes.js`(목록) · `content/notes/<주소>.json`(본문) · `content/notes/img/<주소>/`(사진). 손으로 고치지 말고 에디터를 쓰세요. 첫 글이 생기면 Notes가 저절로 열립니다.
+- 글은 블록을 쌓아 씁니다. 블록 42종의 규격은 Figma `NOTE` 페이지, 코드는 `assets/blocks.js`(종류 · 그리기 · 검사)와 `pages.css`의 NOTE BLOCKS(PC 900 이상 · 태블릿 600~899 · 그 아래 휴대폰, 글이 놓인 너비 기준). 블록을 더하거나 이름을 바꾸면 `api/notes.js`의 `KINDS`도 함께 고치세요. 블록 이전 글(`body`)은 읽을 때 블록으로 바뀝니다.
 - 함수: `api/login` · `callback` · `logout`(로그인), `image`(사진), `notes`(발행 · 수정 · 삭제), `_lib.js`(공통 — 모든 쓰기 권한 확인)
 - Vercel 환경 변수: `GITHUB_CLIENT_SECRET` 하나(Client ID는 공개 값이라 `api/_lib.js`에 있음) — 이 저장소에만 설치한 GitHub 앱(Contents: Read and write, 콜백 `https://<도메인>/api/callback`). 도메인을 바꾸면 앱에 콜백 주소를 추가하세요.
 - 사이트에서 글이 발행되면 main이 앞서 나가므로, 로컬에서 푸시하기 전에 항상 pull(rebase) 하세요.
