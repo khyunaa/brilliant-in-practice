@@ -487,7 +487,7 @@ $('#prows').innerHTML = D.CAT_ORDER.map(c => { const n = D.works.filter(w => w.c
 
 /* selected work — every project as a row of cards that keeps looping (pauses on hover/focus) */
 const wTrack = $('#wtrack');
-const wImg = w => w.thumb ? `<div class="ph has" style="--x:${w.x};--y:${w.y}"><img src="assets/works/${w.thumb}?v=202612262245" alt="" width="688" height="480" loading="lazy" decoding="async">${w.mini ? '<span class="mini">Mini project</span>' : ''}</div>` : ph(w);
+const wImg = w => w.thumb ? `<div class="ph has" style="--x:${w.x};--y:${w.y}"><img src="assets/works/${w.thumb}?v=202612262250" alt="" width="688" height="480" loading="lazy" decoding="async">${w.mini ? '<span class="mini">Mini project</span>' : ''}</div>` : ph(w);
 const wCard = (w, dup) => `<a class="wc" href="#project-${w.id}"${dup ? ' aria-hidden="true" tabindex="-1"' : ''}>${wImg(w)}<div lang="ko"><h3>${w.name}</h3><p class="ln">${esc(w.line)}</p><p>${D.meta(w)}</p></div></a>`;
 let wReps = 0;
 function buildMarquee() {
@@ -627,9 +627,9 @@ function renderProject(id) {
   /* 12.15: only blocks with real content are drawn — no placeholder text or IMAGE boxes. Content per project lives in cases.js
      (context / timeline / team / role / tools, about, links, cover, glance, cs sections with blocks — see the list at the top of cases.js) */
   const facts = [['Context', w.context], ['Timeline', w.timeline], ['Team', w.team], ['Role', w.role], ['Tools', w.tools]].filter(f => f[1]);  /* 12.26: same five, English labels */
-  const links = w.links || [], secs = (w.cs || []).filter(c => c.title);
+  const links = w.links || [], secs = (w.cs || []).filter(c => c.title || c.bare);
   const gl = w.glance ? [['문제', w.glance.problem], ['해결', w.glance.solution], ['결과', w.glance.outcome]].filter(g => g[1]) : [];
-  const V = '?v=202612262245';
+  const V = '?v=202612262250';
   /* 12.17: a .webm file is a muted looping clip — WebM (VP9) first, the .mp4 beside it for older Safari, the -poster.jpg until it plays.
      Clips play only while on screen (vidIO below) and never autoplay when reduced motion is on — then they show controls instead. */
   /* entry [file, caption, alt, width, height] — width/height give the clip its shape before it loads; .fr is the frame the 'duo' layout draws */
@@ -696,6 +696,7 @@ function renderProject(id) {
       pic: b => sec(`b-g is-g${b.r}`, { 43: 'G-1', 169: 'G-2', 219: 'G-3' }[b.r], still(b.f, b.alt || b.cap, b.pos)) + (b.cap ? sec('b-w13', 'W-13', `<p>${esc(b.cap)}</p>`) : ''),
       side: b => { const rev = flip++ % 2; return sec(`b-e${rev ? ' is-rev' : ''}`, rev ? 'E-4' : 'E-3', `${still(b.f, b.sub, b.pos)}<div class="b-tx">${words(b.cap, b.sub, b.body)}</div>`); },
       quote: b => B.html({ t: 'B-2', cap: b.k, sub: b.q, body: b.s ? P(b.s) : '' }),
+      btn: b => B.html({ t: 'A-5', btn: b.label, url: b.url }),
       text: b => B.html({ t: 'A-2', cap: b.cap, body: `<ul>${b.list.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` })
     };
     const one = b => W[b.t] ? W[b.t](b) : b.t === 'cards' ? w3(b.items) : b.t === 'flow' ? w4(b) : b.t === 'demo' ? w5(b) : b.t === 'dash' ? w18(b) : b.t === 'img' ? b.imgs.map(([f, , alt]) => `<section class="b b-g is-g43" data-t="G-1">${still(f, alt, b.pos)}</section>`).join('') : `<div class="b">${block(b)}</div>`;
@@ -712,7 +713,7 @@ function renderProject(id) {
     ${(w.top || []).map(one).join('')}
     ${w.steps ? sec('b-w15', 'W-15', `<ol style="--ac:${w.steps.ac}">${w.steps.items.map((c, i) => `<li><i>${i + 1}</i><img src="assets/works/${dir}/flow-${i + 1}.webp${V}" alt="" width="783" height="960" loading="lazy" decoding="async"><p>${esc(c)}</p></li>`).join('')}</ol>`) : ''}
     ${secs.length > 1 ? `${X(3)}<nav class="stabs" data-t="W-2" aria-label="섹션"><div class="wrap">${secs.map(c => `<button data-sec="${c.key}">${esc(c.label)}</button>`).join('')}</div></nav>${X(3)}` : ''}
-    ${secs.map((c, i) => `<section class="bs" id="cs-${c.key}">${B.html({ t: 'A-2', cap: `${pad(i + 1)} · ${c.label}`, sub: c.title, body: c.intro ? P(c.intro) : '' })}${many(c.blocks || [])}</section>`).join(X(2))}
+    ${secs.map((c, i) => `<section class="bs" id="cs-${c.key}">${c.bare ? '' : B.html({ t: 'A-2', cap: `${pad(i + 1)} · ${c.label}`, sub: c.title, body: c.intro ? P(c.intro) : '' })}${many(c.blocks || [])}</section>`).join(X(2))}
   </div>`;
   };
   el.innerHTML = `${w.bk ? stacked() : `

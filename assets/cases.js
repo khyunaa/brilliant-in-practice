@@ -26,7 +26,9 @@
    pic     r 43 | 169 | 219, f, pos, cap                 G-1 / G-2 / G-3 + W-13 caption
    side    f, cap, sub, body                             E-3 / E-4 in turn
    quote   k, q, s                                       B-2
-   text    cap, list                                     A-2 */
+   text    cap, list                                     A-2
+   btn     label, url                                    A-5, a link button
+   bare: true on a section = no number, title or intro, only its blocks (the tab stays) */
 window.BIP_CASES = {
   BOLT: {
     bk: true, en: 'A vehicle-mounted field-care system for large-animal vets', coverFit: true,
@@ -515,9 +517,9 @@ window.BIP_CASES = {
             [3.2, '세 가지 확인', '제품 상태, 입금, 보증금 환급을 모두 체크해야 인증 버튼이 켜져요.'],
             [6.2, '별점과 후기', '인증이 끝나면 후기 버튼이 열리고, 별점과 글로 거래를 평가합니다.']] }
         ] },
-      { key: 'launch', label: '런칭', title: '“입실렌티부터 고연전까지”',
-        intro: '런칭 포스터와 배너에는 한 문장을 담았어요. 입실렌티부터 고연전까지, 레플리카 대여는 리피카에서. 오렌지색 별표 로고, 부드러운 3D 의류 오브제, 앱 화면으로 오렌지 포인트의 다크한 룩을 만들었습니다.',
+      { key: 'launch', label: '런칭', bare: true,
         blocks: [
+          { t: 'btn', label: '앱스토어에서 보기', url: 'https://apps.apple.com/kr/app/repicka/id6752363048' },
           { t: 'pic', r: 169, f: 'repicka/cover.jpg', alt: 'Repicka 런칭 배너: 두 대의 폰에 담긴 홈 피드와 유니폼 매물, “입실렌티부터 고연전까지, 레플리카 대여는 리피카에서” 문구' }
         ] }
     ]
