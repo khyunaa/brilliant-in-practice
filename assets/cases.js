@@ -25,10 +25,10 @@
    text    cap, list                                     A-2 */
 window.BIP_CASES = {
   BOLT: {
-    bk: true, en: 'A vehicle-mounted field-care system for large-animal vets', coverPos: '50% 88%',
+    bk: true, en: 'A vehicle-mounted field-care system for large-animal vets', coverFit: true,
     about: 'BOLT(Boundless Operational Livestock Technology)는 한우 농가를 방문하는 대동물 수의사를 위한 차량 탑재형 현장 진료 시스템입니다. 차량이 진료에 필요한 케어 모듈을 꺼내 주고, 작업대를 겸하는 자율주행 모빌리티 베이스가 모듈을 소 곁까지 옮겨요. 하드웨어를 중심으로 두 개의 앱이 방문 전부터 사후 관리까지 수의사와 농장주를 이어 줍니다.',
     context: 'KIID 졸업전시', timeline: '2026', team: '2명', role: 'Product Design · UX/UI Design', tools: 'Rhino · Figma',
-    cover: 'bolt/cover.jpg', coverAlt: '석양 무렵 소 농장을 가로질러 케어 모듈 두 개를 싣고 가는 BOLT 모빌리티 베이스',
+    cover: 'bolt/cover-wide.jpg', coverAlt: '석양 무렵 넓은 소 농장을 가로질러 케어 모듈 두 개를 싣고 가는 BOLT 모빌리티 베이스',
     shot: 'BOLT 히어로 샷: 진료에 필요한 모든 것을 소 곁까지 가져다줘요',
     steps: { ac: '#FF7A3C', items: [
       '농장주가 증상을 고르고 음성으로 남겨 진료를 요청해요.',
@@ -103,10 +103,10 @@ window.BIP_CASES = {
   },
 
   AXIIS: {
-    bk: true, en: 'A remote collaboration robot with a VR control interface', coverPos: '50% 0',
+    bk: true, en: 'A remote collaboration robot with a VR control interface', coverFit: true,
     about: 'AXIIS는 멀리 있는 전문가의 눈과 손을 현장으로 가져오는 원격 협업 플랫폼입니다. 화상 통화는 말과 화면을 전하지만, AXIIS는 행동을 전해요. 전문가는 VR과 컨트롤러로 현장의 로봇에 접속해 주변을 살피고, 대상에 손을 뻗고, 작업에 직접 개입합니다. 일을 해결하기 위해 전문가가 이동할 필요가 없어요.',
     context: 'KIID 졸업전시', timeline: '2026', team: '4명', role: 'Product Design', tools: 'Rhino · Midjourney · Figma',
-    cover: 'axiis/cover.jpg', coverAlt: '파란 그라디언트와 AXIIS 워드마크 앞에서 손을 든 AXIIS 로봇',
+    cover: 'axiis/cover-wide.jpg', coverAlt: '파란 그라디언트와 AXIIS 워드마크 앞에서 손을 든 AXIIS 로봇',
     shot: 'AXIIS 히어로 샷: 어디에 있든, 거리 너머의 현장에서 일해요',
     steps: { ac: '#8FB4FF', items: [
       '현장에서 이상이 발견되면 위치와 함께 알려 줘요.',
@@ -172,10 +172,10 @@ window.BIP_CASES = {
   },
 
   TOKY: {
-    bk: true, en: 'A match-prediction service for the annual Korea–Yonsei games', coverPos: '50% 38%',
+    bk: true, en: 'A match-prediction service for the annual Korea–Yonsei games', coverFit: true,
     about: 'TOKY는 고려대-연세대 정기전을 위한 승부예측 서비스입니다. 다섯 종목의 승패와 득점 선수를 예측하고, 선수 정보와 전력을 찾아보고, 출석게임으로 모은 응모권으로 경품에 응모해요. 경기 날에는 중계와 댓글로 함께 응원합니다. 3년 동안 매년 천 명이 넘는 사람이 이용했어요.',
     context: 'DevKor 학회', timeline: '2023 – 2025 · 세 시즌', role: 'UX/UI Design · PM', tools: 'Figma · Amplitude',
-    cover: 'toky/cover.jpg', coverAlt: 'TOKY 화면 다섯 장: 홈, 승부예측, 전력분석, 선수, 선수 상세 프로필',
+    cover: 'toky/cover-wide.jpg', coverAlt: 'TOKY 로고와 부채꼴로 펼쳐진 폰 다섯 대: 경품 응모, 승부예측 공유, 승부 예측, 전력분석, 출석 퀴즈',
     shot: 'TOKY 히어로 샷: 올해 정기전, 누가 이길 것 같아요?',
     steps: { ac: '#A98BFF', items: [
       '경기 전에 출전 선수를 살펴봐요.',
@@ -267,7 +267,8 @@ window.BIP_CASES = {
           { t: 'w3', head: '인사이트', items: [
             ['01', '가입은 화제성이, 참여는 콘텐츠가', '방문당 탐색 횟수가 늘며 콘텐츠의 질이 좋아진 것을 확인했어요.'],
             ['02', '재방문 동기는 경품보다 ‘아는 선수’', '보상이 없어도 응원할 선수가 있으면 다시 찾아오는 모습을 관찰했습니다.'],
-            ['03', '차별점은 중계가 아닌 정리된 선수 기록', '어디서나 볼 수 있는 중계보다, 한곳에 모인 선수 정보가 더 효과적이었어요.']] }
+            ['03', '차별점은 중계가 아닌 정리된 선수 기록', '어디서나 볼 수 있는 중계보다, 한곳에 모인 선수 정보가 더 효과적이었어요.']] },
+          { t: 'pic', r: 169, f: 'toky/cover.jpg', alt: 'TOKY 화면 다섯 장: 홈, 승부예측, 전력분석, 선수, 선수 상세 프로필' }
         ] }
     ]
   },
@@ -275,11 +276,11 @@ window.BIP_CASES = {
   /* 12.23 — rebuilt like Repicka: a short intro, then the app's features with prototype clips
      (from the '플라스크 개인 아카이빙용' Figma 5qa3WbtK6BPOp4gj1TfP5s), then the AI proposals and validation. */
   flAsk: {
-    bk: true, en: 'A community app for SKY university students', coverPos: '50% 42%',
+    bk: true, en: 'A community app for SKY university students', coverFit: true,
     about: 'flAsk는 서울대 · 고려대 · 연세대 재학생과 졸업생만 쓰는 커뮤니티 앱입니다. 고파스 · 세연넷 · 스누라이프에 쌓인 기존 게시글을 바탕으로 시작해, 처음부터 읽을거리가 가득해요. 고파스를 운영하는 캠퍼스프렌즈와 함께 초기 기획과 디자인을 이끌었습니다.',
     context: '캠퍼스프렌즈 협업', timeline: '2026', team: '5명 · 디자인 3, 개발 2', role: 'UX/UI Design · PM', tools: 'Figma',
     links: [['아이콘 도구 데모', 'https://khyunaa.github.io/flask-icon-kit/demo']],
-    cover: 'flask/cover.jpg', coverAlt: 'flAsk 포스터: 두 대의 폰에 담긴 홈과 커뮤니티 화면',
+    cover: 'flask/cover-wide.jpg', coverAlt: 'flAsk 포스터: 두 대의 폰에 담긴 홈과 커뮤니티 화면',
     shot: 'flAsk 히어로 샷: 재학생들끼리 편하게, 정보는 가득히!',
     steps: { ac: '#A9B8FF', items: [
       '홈에서 오늘의 학교 소식을 한눈에 봐요.',
@@ -514,10 +515,10 @@ window.BIP_CASES = {
      12.16 41차: images in two sections only (Shelf · Reading card); cover from the '베리 마케팅 컨텐츠' post 186:3489.
      12.16 42차: four screens in each of the two (no loading screen, shelf as a list only). */
   VERi: {
-    bk: true, en: 'A reading app that turns the sentences you keep into reading cards', coverPos: '50% 8%',
+    bk: true, en: 'A reading app that turns the sentences you keep into reading cards', coverFit: true,
     about: 'VERi는 기억하고 싶은 문장을 모으는 독서 앱입니다. 읽고 있는 책과 다 읽은 책이 한 책장에 모여요. 페이지를 찍으면 앱이 텍스트를 인식해 문장이 독서카드가 되고, 독서카드는 책별로 모여 나만 보거나 다른 독자와 나눌 수 있습니다. 슬로건은 “나만의 문장을 수확하다.”예요.',
     timeline: '2025', role: 'UX/UI Design · Planning', tools: 'Figma',
-    cover: 'veri/cover.jpg', coverAlt: 'VERi 마케팅 포스트: “다른 사람들이 수확한 문장을 구경해 볼 수 있어요”와 다른 독자들이 공유한 독서카드',
+    cover: 'veri/cover-wide.jpg', coverAlt: 'VERi 마케팅 포스트: “다른 사람들이 수확한 문장을 구경해 볼 수 있어요”와 다른 독자들이 공유한 독서카드',
     shot: 'VERi 히어로 샷: 나만의 문장을 수확하다',
     steps: { ac: '#B7A6FF', items: [
       '기억하고 싶은 페이지를 찍어요.',
@@ -583,10 +584,10 @@ window.BIP_CASES = {
   /* 12.15 — three Prometheus (intercollegiate AI club) projects, from each team's Figma file.
      Content follows the final demo-day panel (export page) and the final UI, not the references or early screens. */
   Nikeypoint: {
-    bk: true, en: 'A running-form analysis service built on ground-truth data', coverPos: '50% 45%',
+    bk: true, en: 'A running-form analysis service built on ground-truth data', coverFit: true,
     about: 'Nikeypoint는 익숙한 이야기에서 시작했어요. 건강해지려고 달리기를 시작했는데, 달리는 자세 때문에 무릎이 아파집니다. 달리는 모습을 짧게 찍어 올리면 앱이 자세를 읽고 세 가지 지표를 측정해요. 전문가의 달리기로 만든 정답 데이터(ground truth)와 비교한 뒤, 무엇을 바꾸면 좋을지 쉬운 말로 알려 줍니다.',
     context: '프로메테우스 AI 학회', timeline: '2024', team: '5명', role: 'UX/UI Design', tools: 'Figma',
-    cover: 'nikeypoint/cover.jpg', coverAlt: '아이소메트릭으로 배치한 아이폰 다섯 대: 개인정보 입력, 측면 · 전신 촬영 가이드, 결과, 분석 화면',
+    cover: 'nikeypoint/cover-wide.jpg', coverAlt: '아이소메트릭으로 배치한 아이폰 다섯 대: 개인정보 입력, 측면 · 전신 촬영 가이드, 결과, 분석 화면',
     shot: 'Nikeypoint 히어로 샷: 달리는 모습을 찍으면 자세를 읽어 드려요',
     steps: { ac: '#1FD6F2', items: [
       '앱을 열고 분석을 시작해요.',
@@ -640,10 +641,10 @@ window.BIP_CASES = {
   },
 
   '성재네 초밥집': {
-    bk: true, en: 'A 3D turn-based game against a reinforcement-learning agent', coverPos: '50% 50%',
+    bk: true, en: 'A 3D turn-based game against a reinforcement-learning agent', coverFit: true,
     about: '성재네 초밥집은 강화학습으로 훈련한 AI 봇과 대결하는 3D 턴제 전략 게임입니다. 벅샷 룰렛의 규칙을 초밥집으로 재해석했고, Unity로 만들었어요. 에이전트는 D3QN으로 학습한 뒤 셀프 플레이로 실력을 다듬었습니다. 저는 게임의 3D 비주얼을 디자인했어요.',
     context: '프로메테우스 AI 학회', timeline: '2024', team: '5명', role: '3D Design',
-    cover: 'sushi/cover.jpg', coverAlt: '3D 초밥 여섯 점: 가운데 연어알, 주변에 새우 · 연어 · 참치 · 계란 · 롤',
+    cover: 'sushi/cover-wide.jpg', coverAlt: '3D 초밥: 가운데 큰 연어알, 양옆에 새우 · 연어 · 참치 · 계란 · 롤',
     shot: '성재네 초밥집 히어로 샷: 초밥집에서 벌어지는 AI와의 한판 승부',
     steps: { ac: '#E3AE74', items: [
       '에이전트가 규칙 기반 플레이로 기본기를 익혀요.',
@@ -707,10 +708,10 @@ window.BIP_CASES = {
   },
 
   Foodragon: {
-    bk: true, en: 'A food-pairing service that balances your next meal', coverPos: '50% 45%',
+    bk: true, en: 'A food-pairing service that balances your next meal', coverFit: true,
     about: 'Foodragon은 단순한 생각에서 출발했어요. 방금 먹은 식사는 되돌릴 수 없지만, 다음 식사로 균형은 맞출 수 있습니다. 먹고 있는 음식을 찍으면 음식을 인식하고, 고른 카테고리에서 다음에 먹을 음식을 추천해요. 두 음식이 어떻게 어우러지는지, 무엇을 얻고 무엇이 여전히 부족할 수 있는지도 설명합니다.',
     context: '프로메테우스 AI 학회', timeline: '2024', team: '5명', role: 'UX/UI Design', tools: 'Figma',
-    cover: 'foodragon/cover.jpg', coverAlt: '아이소메트릭으로 배치한 아이폰 다섯 대: 카메라, 궁합 등급, 인식된 음식, 카테고리 선택, 음식 세부 정보',
+    cover: 'foodragon/cover-wide.jpg', coverAlt: '아이소메트릭으로 배치한 아이폰 다섯 대: 카메라, 궁합 등급, 인식된 음식, 카테고리 선택, 음식 세부 정보',
     shot: 'Foodragon 히어로 샷: 방금 먹은 음식에 어울리는 다음 한 끼',
     steps: { ac: '#6BFF4A', items: [
       '먹고 있는 음식을 찍으면 무엇인지 알아봐요.',
