@@ -303,18 +303,30 @@
 .stabs .wrap::-webkit-scrollbar{display:none}
 .stabs button{flex:none;min-height:40px;display:inline-flex;align-items:center;padding:0 18px;border-radius:4px;font-size:14px;font-weight:700;color:var(--muted);transition:background .25s,color .25s}
 .stabs button.on{background:var(--surface);color:var(--ink)}
-/* W-2 on PC (106차): the pinned tabs became bare lines at the left edge of the window — 2px, 4px apart. Tablet, phone and touch screens keep the tabs, not pinned */
+/* W-2 on PC (107차, after Toss Feed's article index): section names stay visible beside the text, each with its own line; the current one turns
+   white. 900–1339 has no room for names, so it rests as bare lines and opens into the same list on hover or keyboard focus.
+   Tablet, phone and touch screens keep the tabs in the page, not pinned */
 .srail{display:none}
 @media(min-width:900px) and (pointer:fine){
   .stabs{display:none}
-  .srail{--on:16px;--off:10px;position:fixed;left:0;top:50%;z-index:20;display:grid;padding:14px 0 14px 8px;width:32px;transform:translateY(-50%);opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}
+  .srail{position:fixed;left:0;top:50%;z-index:20;display:grid;transform:translateY(-50%);opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}
   .srail.show{opacity:1;visibility:visible}
-  .srail button{display:flex;align-items:center;height:6px;padding:0;border-radius:2px}
-  .srail button::before{content:"";width:var(--off);height:2px;border-radius:1px;background:var(--muted);opacity:.6;transition:width .25s,opacity .25s,background .25s}
-  .srail button.on::before,.srail button.hov::before,.srail button:focus-visible::before{width:var(--on);background:var(--ink);opacity:1}
+  .srail button{display:flex;align-items:center;min-height:32px;padding:4px 0 4px 12px;border-left:2px solid var(--line2);text-align:left;font-size:14px;line-height:1.4;font-weight:600;color:var(--muted);word-break:keep-all;transition:color .2s,border-color .2s}
+  .srail button:hover{color:var(--ink)}
+  .srail button.on{color:var(--ink);border-color:var(--ink)}
+  .srail button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 }
-@media(min-width:1240px) and (pointer:fine){.srail{--on:24px;--off:14px;padding-left:12px;width:48px}}
-@media(prefers-reduced-motion:reduce){.srail,.srail button::before{transition:none}}
+@media(min-width:1340px) and (pointer:fine){.srail{left:20px;gap:6px;max-width:calc((100vw - var(--max))/2 - 32px)}}
+@media(min-width:1340px) and (max-width:1399px) and (pointer:fine){.srail{left:12px;max-width:calc((100vw - var(--max))/2 - 20px)}.srail button{padding-left:8px;font-size:13px}}
+@media(min-width:900px) and (max-width:1339px) and (pointer:fine){
+  .srail:not(:hover,:has(:focus-visible)){padding:14px 12px 14px 8px}
+  .srail:not(:hover,:has(:focus-visible)) button{min-height:0;height:6px;padding:0;border:0}
+  .srail:not(:hover,:has(:focus-visible)) button::before{content:"";width:10px;height:2px;border-radius:1px;background:var(--muted);opacity:.6}
+  .srail:not(:hover,:has(:focus-visible)) button.on::before{width:16px;background:var(--ink);opacity:1}
+  .srail:not(:hover,:has(:focus-visible)) span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .srail:is(:hover,:has(:focus-visible)){left:8px;gap:4px;padding:12px 20px 12px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+}
+@media(prefers-reduced-motion:reduce){.srail,.srail button{transition:none}}
 .cs{padding-top:clamp(72px,8vw,112px);display:grid;gap:18px}
 .cs .no{font-size:14px;font-weight:700;color:var(--accent)}
 .cs .intro{color:rgba(255,255,255,.8);max-width:60ch}
