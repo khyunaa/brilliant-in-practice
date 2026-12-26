@@ -861,7 +861,8 @@ body.writing .toast,body.reading .toast{background:#000;color:#fff}
 .bk.dk{color:var(--ink)}.trade .ln .bk{container:none;background:none} /* .bk there is only a label in TOKY's diagram */
 .dk .b-cap,.dk .b-meta,.dk .b-meta .back{color:var(--muted)}.dk .b-meta .back:hover,.dk .b-meta .k{color:var(--ink)}
 .dk .b-body ul{list-style:disc}.dk .b-body{overflow-wrap:break-word}
-.b-w1{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:40px;padding-block:24px;border-block:1px solid var(--line)}
+.b-w1{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:40px;padding-block:24px;border-block:1px solid var(--line)}
+.b-w1:has(>:nth-child(5)){grid-template-columns:repeat(5,minmax(0,1fr))}
 .b-w1 dt{font-weight:400;font-size:14px;line-height:1.5;color:var(--muted)}.b-w1 dd{margin:6px 0 0;font-size:16px;line-height:1.5;font-weight:500}
 .dk .stabs{margin-top:0;border-top:1px solid var(--line)}.dk .stabs .wrap{padding-block:14px}
 .bs{scroll-margin-top:calc(var(--hd) + 32px)}
@@ -884,9 +885,56 @@ body.writing .toast,body.reading .toast{background:#000;color:#fff}
   .b-w5 .demo{grid-template-columns:minmax(0,1fr);gap:28px}.b-w5.is-rev .media{order:0}
 }
 @container note (max-width:599px){
-  .b-w1{grid-auto-flow:row;gap:12px}.b-w1>div{display:grid;grid-template-columns:88px minmax(0,1fr);gap:16px}.b-w1 dt{line-height:24px}.b-w1 dd{margin:0}
+  .b-w1,.b-w1:has(>:nth-child(5)){grid-template-columns:minmax(0,1fr);gap:12px}.b-w1>div{display:grid;grid-template-columns:88px minmax(0,1fr);gap:16px}.b-w1 dt{line-height:24px}.b-w1 dd{margin:0}
   .b-w3{grid-template-columns:minmax(0,1fr)}
   .b-w4 ol{grid-template-columns:minmax(0,1fr);gap:34px}.b-w4 li{min-height:56px;font-size:16px}
   .b-w4 li+li::before{content:"↓";right:auto;left:0;width:100%;bottom:100%;line-height:34px}
   .b-w5 .demo .media{padding:36px}
+}
+/* W-7–W-13 (12.26, the other eight projects) */
+.b-top{grid-column:1/-1}.b-w3>.b-top{margin-bottom:-8px}
+.dk .b-t.is-c .b-sub{max-width:34em;margin-inline:auto;word-break:keep-all;text-wrap:balance}
+.b-w7{padding-block:40px;display:grid;gap:20px}
+.b-w7 .b-2>div{border-top:1px solid var(--line);padding-top:20px;display:grid;gap:16px;align-content:start}
+.b-w7 .b-body,.b-w11 .b-body,.dk .b-e .b-body{text-align:left;word-break:keep-all}.b-w7 .b-sub,.b-w11 .b-sub,.dk .b-e .b-sub{word-break:keep-all}
+.b-w8 strong{font-size:var(--f-t);line-height:1.3;font-weight:700;letter-spacing:-.03em}
+.b-w9{padding-block:40px;display:grid;gap:20px}
+.b-w9 table,.b-w9 thead,.b-w9 tbody{display:block;width:100%}
+.b-w9 tr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));column-gap:40px;border-bottom:1px solid var(--line)}
+.b-w9 thead tr{border-top:1px solid var(--line)}
+.b-w9 th,.b-w9 td{padding:16px 0;text-align:left;font-size:16px;line-height:1.6;font-weight:500;word-break:keep-all;overflow-wrap:anywhere}
+.b-w9 thead th{padding:12px 0;font-size:14px;line-height:1.5;font-weight:400;color:var(--muted)}.b-w9 tbody th{font-weight:700}
+.b-w9 .c2 tr>:last-child{grid-column:span 3}.b-w9 .c3 tr>:last-child{grid-column:span 2}
+.b-w9 tr.on{background:var(--accent);color:var(--on-accent);margin-inline:-20px;padding-inline:20px;border-radius:var(--rc);border-color:transparent}
+.b-w10{padding-block:40px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px 40px}
+.b-w10 figure{margin:0;display:grid;gap:16px;align-content:start}.b-w10 img{display:block;width:100%;height:auto;border-radius:var(--rc)}
+.b-w10.is-ph img{border-radius:22px}.b-w10 figcaption{font-size:14px;line-height:1.6;color:var(--muted);word-break:keep-all}
+.b-w11{padding-block:40px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:56px 40px}
+.b-w11>div{display:grid;gap:20px;align-content:start}
+.pn-m{overflow:hidden;background:var(--surface)}.is-img>div>.pn-m>img{display:block;width:100%;height:auto}
+.is-panel .pn-m{height:615px;display:grid;place-items:center;padding:32px}
+.is-panel .pn-m figure{margin:0;display:flex;justify-content:center;max-width:100%}.is-panel .pn-m .fr{display:contents}
+.is-panel .pn-m img,.is-panel .pn-m video{display:block;width:auto;height:auto;max-width:100%;max-height:519px;border-radius:14px;box-shadow:0 0 0 10px rgba(255,255,255,.1)}
+.is-panel .pn-m.tall img,.is-panel .pn-m.tall video{border-radius:22px}
+.b-w12{padding-block:40px;display:grid;gap:20px}
+.b-w12 ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:28px 40px}
+.b-w12 li{display:grid;gap:4px;text-align:center;justify-items:center}
+.b-w12 .ic{width:100%;aspect-ratio:1;margin-bottom:8px;border-radius:var(--rc);overflow:hidden}.b-w12 .ic img{display:block;width:100%;height:100%}.b-w12 .on .ic{outline:3px solid var(--accent);outline-offset:4px}
+.b-w12 b{font-size:16px;line-height:1.5}.b-w12 small{font-size:14px;line-height:1.5;color:var(--muted);word-break:keep-all}
+.b-w13{padding-block:12px 40px;font-size:14px;line-height:1.6;color:var(--muted);word-break:keep-all}
+.dk .b-w13+.b-g{margin-top:0}.dk .b-e{padding-block:40px}
+@container note (max-width:899px){
+  .b-w9 tr{column-gap:24px}.b-w10{grid-template-columns:repeat(2,minmax(0,1fr))}.b-w12 ul{gap:28px 24px}
+  .is-panel .pn-m{height:520px;padding:28px}.is-panel .pn-m img,.is-panel .pn-m video{max-height:440px}
+}
+@container note (max-width:599px){
+  .b-w7 .b-2{grid-template-columns:1fr;gap:28px}
+  .b-w9 thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .b-w9 tr{grid-template-columns:1fr;padding-block:16px;row-gap:8px}.b-w9 tbody tr:first-child{border-top:1px solid var(--line)}
+  .b-w9 th,.b-w9 td{padding:0}.b-w9 tr>:last-child{grid-column:auto!important}
+  .b-w9 td{display:grid;grid-template-columns:88px minmax(0,1fr);gap:16px}.b-w9 td::before{content:attr(data-l);font-size:14px;line-height:26px;font-weight:400;opacity:.6}
+  .b-w9 tr.on{margin-inline:0}
+  .b-w10{gap:28px 16px}.b-w10:not(.is-ph){grid-template-columns:1fr}.b-w10.is-ph img{border-radius:14px}
+  .b-w11{grid-template-columns:1fr;gap:40px}.is-panel .pn-m{height:auto;min-height:0;padding:36px 24px}
+  .b-w12 ul{grid-template-columns:repeat(3,minmax(0,1fr));gap:24px 16px}
 }

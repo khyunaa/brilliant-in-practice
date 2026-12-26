@@ -664,15 +664,34 @@ function renderProject(id) {
   const legacy = c => (c.imgs || []).length ? `<div class="media${c.imgs.length === 2 ? ' h' : c.imgs.length > 2 ? ' t' : ''} rv">${c.imgs.map(([f, cap]) => img(f, cap)).join('')}</div>` : '';
   const el = $('#pDetail');
   /* 12.26 (84차): projects with `bk: true` are a stack of note blocks (blocks.js) plus six work-only ones — Figma page WORK.
-     W-1 facts · W-2 section tabs · W-3 four columns (three items leave the last cell empty) · W-4 four-cell flow · W-5 / W-6 phone clip left / right + steps.
-     cs blocks map to them by type: cards → W-3, flow → W-4, demo → W-5 / W-6 in turn, img → G-1; anything else keeps its old look. */
+     W-1 facts · W-2 section tabs · W-3 four columns (three items leave the last cell empty) · W-4 four-cell flow · W-5 / W-6 phone clip left / right + steps ·
+     W-7 two columns · W-8 numbers · W-9 table · W-10 four pictures · W-11 two pictures with words · W-12 six icons · W-13 caption. Never three columns.
+     The block types are listed at the top of cases.js. */
   const stacked = () => {
     const X = n => B.html({ t: 'X-' + n }), P = t => `<p>${esc(t)}</p>`, still = (f, alt, pos, eager) => `<figure class="b-img"><img src="assets/works/${f}${V}" alt="${esc(alt || '')}"${pos ? ` style="object-position:${pos}"` : ''}${eager ? '' : ' loading="lazy"'} decoding="async"></figure>`;
-    const w3 = items => `<section class="b b-w3" data-t="W-3">${items.map(([k, t, p]) => `<div>${k ? `<p class="b-cap">${esc(k)}</p>` : ''}${t ? `<h3>${esc(t)}</h3>` : ''}${p ? `<p class="b-body">${esc(p)}</p>` : ''}</div>`).join('')}</section>`;
+    const w3 = (items, head) => `<section class="b b-w3" data-t="W-3">${head ? `<p class="b-cap b-top">${esc(head)}</p>` : ''}${items.map(([k, t, p]) => `<div>${k ? `<p class="b-cap">${esc(k)}</p>` : ''}${t ? `<h3>${esc(t)}</h3>` : ''}${p ? `<p class="b-body">${esc(p)}</p>` : ''}</div>`).join('')}</section>`;
     const w4 = b => `<section class="b b-w4" data-t="W-4">${b.head ? `<p class="b-cap">${esc(b.head)}</p>` : ''}<ol>${b.items.map((x, i) => `<li${i === b.on ? ' class="on"' : ''}>${esc(x)}</li>`).join('')}</ol></section>`;
     let side = 0;
     const w5 = b => { const rev = side++ % 2; return `<section class="b b-w5${rev ? ' is-rev' : ''}" data-t="${rev ? 'W-6' : 'W-5'}"><div class="demo"><div class="media">${vid(b.video, '', b.alt, 780, 1688)}</div><div class="b-tx">${b.who ? `<div class="b-hd"><p class="b-cap">${esc(b.who[0])}</p><h3 class="b-sub">${esc(b.who[1])}</h3></div>` : ''}<ol>${b.steps.map(([t0, t, p], i) => `<li><button type="button" data-t="${t0}"><i>${pad(i + 1)}</i><b>${esc(t)}</b><span>${esc(p)}</span></button></li>`).join('')}</ol></div></div></section>`; };
-    const one = b => b.t === 'cards' ? w3(b.items) : b.t === 'flow' ? w4(b) : b.t === 'demo' ? w5(b) : b.t === 'img' ? b.imgs.map(([f, , alt]) => `<section class="b b-g is-g43" data-t="G-1">${still(f, alt, b.pos)}</section>`).join('') : `<div class="b">${block(b)}</div>`;
+    const hd = b => b.head ? `<p class="b-cap b-top">${esc(b.head)}</p>` : '';
+    const words = (k, t, p) => `${k || t ? `<div class="b-hd">${k ? `<p class="b-cap">${esc(k)}</p>` : ''}${t ? `<h3 class="b-sub">${esc(t)}</h3>` : ''}</div>` : ''}${p ? `<p class="b-body">${esc(p)}</p>` : ''}`;
+    const media = (f, alt, mw, mh) => /\.webm$/.test(f) ? vid(f, '', alt, mw, mh) : `<img src="assets/works/${f}${V}" alt="${esc(alt || '')}"${mw ? ` width="${mw}" height="${mh}"` : ''} loading="lazy" decoding="async">`;
+    const sec = (cls, t, inner) => `<section class="b ${cls}" data-t="${t}">${inner}</section>`;
+    let flip = 0;
+    const W = {
+      w3: b => w3(b.items, b.head),
+      two: b => sec('b-w7', 'W-7', `${hd(b)}<div class="b-2">${b.items.map(i => `<div>${words(...i)}</div>`).join('')}</div>`),
+      nums: b => sec('b-w3 b-w8', 'W-8', `${hd(b)}${b.items.map(([v, l]) => `<div><strong>${esc(v)}</strong><p class="b-body">${esc(l)}</p></div>`).join('')}`),
+      table: b => sec('b-w9', 'W-9', `${hd(b)}<table class="c${b.cols.length}"><thead><tr>${b.cols.map(c => `<th scope="col">${esc(c)}</th>`).join('')}</tr></thead><tbody>${b.rows.map((row, i) => `<tr${i === b.hi ? ' class="on"' : ''}>${row.map((c, j) => j ? `<td data-l="${esc(b.cols[j])}">${esc(c)}</td>` : `<th scope="row">${esc(c)}</th>`).join('')}</tr>`).join('')}</tbody></table>`),
+      shots: b => sec(`b-w10${b.h > b.w ? ' is-ph' : ''}`, 'W-10', `${hd(b)}${b.items.map(([f, c]) => `<figure>${media(f, c, b.w, b.h)}<figcaption>${esc(c)}</figcaption></figure>`).join('')}`),
+      pair: b => sec(`b-w11 is-${b.mode}`, 'W-11', b.items.map(([f, k, t, p, mw, mh]) => `<div><div class="pn-m${mh > mw ? ' tall' : ''}">${media(f, `${k}: ${t}`, mw, mh)}</div>${words(k, t, p)}</div>`).join('')),
+      icons: b => sec('b-w12', 'W-12', `${hd(b)}<ul>${b.items.map(([f, l, note, on]) => `<li${on ? ' class="on"' : ''}><span class="ic"><img src="assets/works/flask/ic-${f}.png${V}" alt="" width="64" height="64" loading="lazy"></span><b>${esc(l)}</b>${note ? `<small>${esc(note)}</small>` : ''}</li>`).join('')}</ul>`),
+      pic: b => sec(`b-g is-g${b.r}`, { 43: 'G-1', 169: 'G-2', 219: 'G-3' }[b.r], still(b.f, b.cap, b.pos)) + (b.cap ? sec('b-w13', 'W-13', `<p>${esc(b.cap)}</p>`) : ''),
+      side: b => { const rev = flip++ % 2; return sec(`b-e${rev ? ' is-rev' : ''}`, rev ? 'E-4' : 'E-3', `${still(b.f, b.sub, b.pos)}<div class="b-tx">${words(b.cap, b.sub, b.body)}</div>`); },
+      quote: b => B.html({ t: 'B-2', cap: b.k, sub: b.q, body: b.s ? P(b.s) : '' }),
+      text: b => B.html({ t: 'A-2', cap: b.cap, body: `<ul>${b.list.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` })
+    };
+    const one = b => W[b.t] ? W[b.t](b) : b.t === 'cards' ? w3(b.items) : b.t === 'flow' ? w4(b) : b.t === 'demo' ? w5(b) : b.t === 'img' ? b.imgs.map(([f, , alt]) => `<section class="b b-g is-g43" data-t="G-1">${still(f, alt, b.pos)}</section>`).join('') : `<div class="b">${block(b)}</div>`;
     const many = bs => bs.map((b, i) => (i && b.t === 'demo' && bs[i - 1].t === 'demo' ? X(3) : '') + one(b)).join('');
     return `<div class="bk dk">
     ${w.cover ? `<section class="b b-hero" data-t="Z-1">${still(w.cover, w.coverAlt, w.coverPos, true)}</section>` : ''}
