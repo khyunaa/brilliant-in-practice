@@ -938,3 +938,21 @@ body.writing .toast,body.reading .toast{background:#000;color:#fff}
   .b-w11{grid-template-columns:1fr;gap:40px}.is-panel .pn-m{height:auto;min-height:0;padding:36px 24px}
   .b-w12 ul{grid-template-columns:repeat(3,minmax(0,1fr));gap:24px 16px}
 }
+/* W-14 hero shot, W-15 four-picture flow (12.26, 88차). W-14 is one picture in two halves so a phone can stack them. */
+.b-w14{padding-block:40px;display:flex}.b-w14 img{display:block;width:50%;height:auto;flex:none}
+.b-w15{padding-block:40px}
+.b-w15 ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.b-w15 li{display:grid;align-content:start;justify-items:start}
+.b-w15 i{margin:0 0 14px 4px;min-width:26px;height:24px;border-radius:8px;display:grid;place-items:center;background:var(--ac);color:#0b0b0d;font-style:normal;font-size:13px;font-weight:700;line-height:1}
+.b-w15 img{display:block;width:100%;height:auto;border-radius:16px}
+.b-w15 p{margin:16px 4px 0;font-size:16px;line-height:1.6;color:var(--muted);word-break:keep-all}
+@container note (max-width:899px){
+  .b-w15 ol{grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 16px}
+}
+@container note (max-width:599px){
+  .b-w14{flex-direction:column}.b-w14 img{width:100%}
+  .b-w15{margin-inline:0}
+  .b-w15 ol{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:20px;padding-inline:20px;scrollbar-width:none}
+  .b-w15 ol::-webkit-scrollbar{display:none}
+  .b-w15 li{flex:0 0 78%;scroll-snap-align:start}
+}

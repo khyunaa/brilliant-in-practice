@@ -7,6 +7,8 @@
    Anything not known is left out, not guessed.
    bk: true draws the page as a stack of note blocks + the work-only W blocks (Figma page WORK), on two or four columns — never three.
    en = the English summary under the title, coverPos = object-position of the wide cover crop.
+   shot = alt text of the hero shot: hero-l.webp + hero-r.webp (1080 x 1236 each, side by side = W-14) next to the cover file.
+   steps = { ac: badge colour, items: four captions } under flow-1..4.webp (783 x 960) = W-15, drawn below the glance row.
    Sections: { key, label, title, intro, blocks: [...] } — block types:
    w3      head, items [[label, title, text]]            W-3, up to four; three leave the last cell empty (cards = the same, older name)
    flow    head, on, items (exactly four)                W-4
@@ -32,6 +34,12 @@ window.BIP_CASES = {
       'AI 시스템 구조도를 그리고, 최종 발표의 스토리와 스크립트를 작성했습니다.'
     ],
     cover: 'bolt/cover.jpg', coverAlt: '석양 무렵 소 농장을 가로질러 케어 모듈 두 개를 싣고 가는 BOLT 모빌리티 베이스',
+    shot: 'BOLT 히어로 샷: 진료에 필요한 모든 것을 소 곁까지 가져다줘요',
+    steps: { ac: '#FF7A3C', items: [
+      '농장주가 증상을 고르고 음성으로 남겨 진료를 요청해요.',
+      '수의사는 방문 전 브리핑에서 권장 모듈을 확인해요.',
+      '모빌리티 베이스가 모듈을 싣고 소 곁까지 이동해요.',
+      '진료 후에는 경과를 보고 재방문까지 이어 갑니다.'] },
     glance: {
       problem: '대동물 수의사는 축사에서 혼자 진단하고 치료하며, 장비와 판단, 체력 부담을 모두 혼자 짊어져요.',
       solution: '수의사의 차량에 탑재되어, 도착 전에 필요한 모듈을 준비하고 소 곁까지 가져다줘요. 진료 후 관리까지 이어 줍니다.',
@@ -109,6 +117,12 @@ window.BIP_CASES = {
       '현장 작업 영상을 데이터 매트릭스로 바꾸는 도구를 만들고, 최종 발표의 스토리와 스크립트를 작성했습니다.'
     ],
     cover: 'axiis/cover.jpg', coverAlt: '파란 그라디언트와 AXIIS 워드마크 앞에서 손을 든 AXIIS 로봇',
+    shot: 'AXIIS 히어로 샷: 어디에 있든, 거리 너머의 현장에서 일해요',
+    steps: { ac: '#8FB4FF', items: [
+      '현장에서 이상이 발견되면 위치와 함께 알려 줘요.',
+      'AI가 문제에 맞는 전문가를 찾아 연결해요.',
+      '전문가는 VR로 접속해 현장을 살펴봐요.',
+      '로봇의 손으로 멀리서도 직접 작업합니다.'] },
     glance: {
       problem: '전문가는 어디서든 접속할 수 있지만, 손은 그럴 수 없어요. 현장에 고장이 생기면 누군가 도착할 때까지 기다려야 합니다.',
       solution: '원격 전문가의 눈과 손이 되는 현장 로봇이에요. 교체형 도구, VR 조작, 작업 전후를 잇는 AI 서비스로 구성했습니다.',
@@ -177,6 +191,12 @@ window.BIP_CASES = {
       '개발자 없이 디자이너가 엑셀 데이터를 올려 선수 정보를 갱신하는 어드민을 제안했습니다.'
     ],
     cover: 'toky/cover.jpg', coverAlt: 'TOKY 화면 다섯 장: 홈, 승부예측, 전력분석, 선수, 선수 상세 프로필',
+    shot: 'TOKY 히어로 샷: 올해 정기전, 누가 이길 것 같아요?',
+    steps: { ac: '#A98BFF', items: [
+      '경기 전에 출전 선수를 살펴봐요.',
+      '우승 팀과 득점할 선수를 예측해요.',
+      '경기가 끝나면 적중 결과를 확인해요.',
+      '모은 응모권으로 경품에 응모합니다.'] },
     glance: {
       problem: '유저는 승부만 예측하고 떠났어요. 그 밖의 콘텐츠를 만들 선수 데이터도 없었습니다.',
       solution: '교내 미디어와 데이터 제휴를 맺고, 이를 바탕으로 선수 콘텐츠와 디자이너가 운영하는 어드민을 만들었어요.',
@@ -266,6 +286,12 @@ window.BIP_CASES = {
     ],
     links: [['아이콘 도구 데모', 'https://khyunaa.github.io/flask-icon-kit/demo']],
     cover: 'flask/cover.jpg', coverAlt: 'flAsk 포스터: 두 대의 폰에 담긴 홈과 커뮤니티 화면',
+    shot: 'flAsk 히어로 샷: 재학생들끼리 편하게, 정보는 가득히!',
+    steps: { ac: '#A9B8FF', items: [
+      '홈에서 오늘의 학교 소식을 한눈에 봐요.',
+      '대연회장에서 세 학교의 글을 함께 읽어요.',
+      '시간표에서 다가오는 일정을 챙겨요.',
+      '관심 있는 소모임을 찾아 가입합니다.'] },
     glance: {
       problem: '세 학교 학생이 쓰는 커뮤니티는 학교마다 따로 있고, 게시판이 계속 늘어 글을 어디에 쓰고 어디서 찾을지부터 고민해야 했어요.',
       solution: 'SKY 학생만 쓰는 커뮤니티 앱을 만들었어요. 홈, 대연회장, 시간표 · 강의평, 소모임을 한 앱에 모으고, 구독한 게시판을 탭으로 모아 봅니다.',
@@ -420,6 +446,12 @@ window.BIP_CASES = {
       '오렌지 포인트의 다크 UI 키트를 만들고, 런칭 포스터와 배너를 제작했습니다.'
     ],
     cover: 'repicka/cover.jpg', coverAlt: 'Repicka 런칭 포스터: 두 대의 폰에 담긴 홈 피드와 유니폼 매물, “입실렌티부터 고연전까지, 레플리카 대여는 리피카에서” 문구',
+    shot: 'Repicka 히어로 샷: 입실렌티부터 고연전까지, 레플리카 대여는 리피카에서',
+    steps: { ac: '#FF7A4D', items: [
+      '필요한 유니폼을 조건에 맞춰 찾아요.',
+      '채팅에서 PICK으로 장소, 날짜, 가격을 정해요.',
+      '상대가 조건을 확인하고 수락해요.',
+      '거래가 끝나면 별점과 후기를 남깁니다.'] },
     glance: {
       problem: '레플리카 유니폼은 1년에 며칠, 큰 행사 때만 필요한데 다른 학생에게 쉽게 빌릴 방법이 없었어요.',
       solution: '레플리카를 빌리거나 살 수 있는 학생 마켓플레이스를 만들었어요. 날짜 · 장소 · 가격은 채팅 속 PICK으로 합의합니다.',
@@ -502,6 +534,12 @@ window.BIP_CASES = {
       '책과 독서카드 사이의 공개 범위 규칙을 정하고, 사진에서 공유 카드까지의 흐름을 디자인했습니다.'
     ],
     cover: 'veri/cover.jpg', coverAlt: 'VERi 마케팅 포스트: “다른 사람들이 수확한 문장을 구경해 볼 수 있어요”와 다른 독자들이 공유한 독서카드',
+    shot: 'VERi 히어로 샷: 나만의 문장을 수확하다',
+    steps: { ac: '#B7A6FF', items: [
+      '기억하고 싶은 페이지를 찍어요.',
+      '앱이 텍스트를 인식하고, 직접 고칠 수도 있어요.',
+      '문장이 한 장의 독서카드가 돼요.',
+      '읽은 책과 카드는 책장에 차곡차곡 모입니다.'] },
     glance: {
       problem: '책 속 문장을 남기려면 직접 타이핑해야 하고, 메모는 그 문장이 나온 책과 따로 남아요.',
       solution: '페이지를 찍으면 텍스트 인식으로 문장이 독서카드가 되고, 카드는 책과 함께 남아 공유할 수 있습니다.',
@@ -570,6 +608,12 @@ window.BIP_CASES = {
       '지표마다 정상 범위와 비교하는 막대, 쉬운 말로 쓴 피드백, 영상의 해당 순간으로 가는 버튼으로 결과 화면을 디자인했습니다.'
     ],
     cover: 'nikeypoint/cover.jpg', coverAlt: '아이소메트릭으로 배치한 아이폰 다섯 대: 개인정보 입력, 측면 · 전신 촬영 가이드, 결과, 분석 화면',
+    shot: 'Nikeypoint 히어로 샷: 달리는 모습을 찍으면 자세를 읽어 드려요',
+    steps: { ac: '#1FD6F2', items: [
+      '앱을 열고 분석을 시작해요.',
+      '전신이 모두 나오게 찍는 법을 알려 줘요.',
+      '바로 촬영하거나 가지고 있는 영상을 올려요.',
+      '앱이 영상에서 달리는 자세를 분석합니다.'] },
     glance: {
       problem: '건강해지려고 달리기를 시작했다가 잘못된 자세로 무릎을 다쳐요. 무엇이 잘못됐는지 알려 주는 곳은 없었습니다.',
       solution: '짧은 측면 영상을 올리면, 앱이 세 가지 달리기 지표를 측정하고 전문가 데이터에 근거한 피드백을 줘요.',
@@ -625,6 +669,12 @@ window.BIP_CASES = {
       '새우, 연어, 참치, 계란, 롤, 연어알 초밥 세트를 모델링하고 렌더링했어요.'
     ],
     cover: 'sushi/cover.jpg', coverAlt: '3D 초밥 여섯 점: 가운데 연어알, 주변에 새우 · 연어 · 참치 · 계란 · 롤',
+    shot: '성재네 초밥집 히어로 샷: 초밥집에서 벌어지는 AI와의 한판 승부',
+    steps: { ac: '#E3AE74', items: [
+      '에이전트가 규칙 기반 플레이로 기본기를 익혀요.',
+      '여러 상대와 리그 셀프 플레이로 실력을 다듬어요.',
+      '게임이 쌓일수록 평균 점수가 꾸준히 올라가요.',
+      '규칙 기반 AI를 상대로 약 70%를 이깁니다.'] },
     glance: {
       problem: '벅샷 룰렛은 운과 블러핑으로 돌아가는 게임이라, AI가 이기는 법 대신 점수 모으는 법만 배울 수 있어요.',
       solution: 'D3QN 에이전트를 규칙 기반 플레이로 사전 학습하고, 여러 상대와의 리그 셀프 플레이로 다듬었습니다.',
@@ -691,6 +741,12 @@ window.BIP_CASES = {
       '카메라부터 최종 등급까지, 영양소 비교 차트를 포함한 화면을 디자인했습니다.'
     ],
     cover: 'foodragon/cover.jpg', coverAlt: '아이소메트릭으로 배치한 아이폰 다섯 대: 카메라, 궁합 등급, 인식된 음식, 카테고리 선택, 음식 세부 정보',
+    shot: 'Foodragon 히어로 샷: 방금 먹은 음식에 어울리는 다음 한 끼',
+    steps: { ac: '#6BFF4A', items: [
+      '먹고 있는 음식을 찍으면 무엇인지 알아봐요.',
+      '다음에 먹고 싶은 카테고리를 골라요.',
+      '함께 먹으면 채워지는 영양을 비교해 보여 줘요.',
+      '두 음식의 궁합을 등급으로 알려 줍니다.'] },
     glance: {
       problem: '대부분의 건강 서비스는 장기 관리에 집중해, 이미 먹은 식사 뒤에 지금 무엇을 먹을지는 알려 주지 않아요.',
       solution: '식사를 찍으면 YOLOv8이 음식을 인식하고, LLM이 다음 음식을 추천하며, GraphRAG가 두 음식의 궁합을 설명합니다.',

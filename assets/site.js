@@ -665,7 +665,7 @@ function renderProject(id) {
   const el = $('#pDetail');
   /* 12.26 (84차): projects with `bk: true` are a stack of note blocks (blocks.js) plus six work-only ones — Figma page WORK.
      W-1 facts · W-2 section tabs · W-3 four columns (three items leave the last cell empty) · W-4 four-cell flow · W-5 / W-6 phone clip left / right + steps ·
-     W-7 two columns · W-8 numbers · W-9 table · W-10 four pictures · W-11 two pictures with words · W-12 six icons · W-13 caption. Never three columns.
+     W-7 two columns · W-8 numbers · W-9 table · W-10 four pictures · W-11 two pictures with words · W-12 six icons · W-13 caption · W-14 hero shot · W-15 four-picture flow. Never three columns.
      The block types are listed at the top of cases.js. */
   const stacked = () => {
     const X = n => B.html({ t: 'X-' + n }), P = t => `<p>${esc(t)}</p>`, still = (f, alt, pos, eager) => `<figure class="b-img"><img src="assets/works/${f}${V}" alt="${esc(alt || '')}"${pos ? ` style="object-position:${pos}"` : ''}${eager ? '' : ' loading="lazy"'} decoding="async"></figure>`;
@@ -693,14 +693,17 @@ function renderProject(id) {
     };
     const one = b => W[b.t] ? W[b.t](b) : b.t === 'cards' ? w3(b.items) : b.t === 'flow' ? w4(b) : b.t === 'demo' ? w5(b) : b.t === 'img' ? b.imgs.map(([f, , alt]) => `<section class="b b-g is-g43" data-t="G-1">${still(f, alt, b.pos)}</section>`).join('') : `<div class="b">${block(b)}</div>`;
     const many = bs => bs.map((b, i) => (i && b.t === 'demo' && bs[i - 1].t === 'demo' ? X(3) : '') + one(b)).join('');
+    const dir = (w.cover || '').split('/')[0];
     return `<div class="bk dk">
     ${w.cover ? `<section class="b b-hero" data-t="Z-1">${still(w.cover, w.coverAlt, w.coverPos, true)}</section>` : ''}
     <div class="b-meta${w.cover ? '' : ' top'}"><a class="back" href="#work">‹  전체 작업</a><span class="k" lang="en">${D.CAT[w.cat]}</span>${w.year ? `<span class="m">${w.year}</span>` : ''}</div>
     ${B.html({ t: 'Z-2', title: w.name, sum: w.line, en: w.en, body: w.about ? P(w.about) : '' })}
     ${facts.length ? `<dl class="b b-w1" data-t="W-1">${facts.map(([t, v]) => `<div><dt>${t}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : ''}
+    ${w.shot ? sec('b-w14', 'W-14', ['l', 'r'].map(k => `<img src="assets/works/${dir}/hero-${k}.webp${V}" alt="${k === 'l' ? esc(w.shot) : ''}" width="1080" height="1236" loading="lazy" decoding="async">`).join('')) : ''}
     ${did.length ? B.html({ t: 'A-2', cap: 'What I did', body: `<ul>${did.map(d => `<li>${esc(d)}</li>`).join('')}</ul>` }) : ''}
     ${links.map(([l, u]) => B.html({ t: 'A-5', btn: l, url: u })).join('')}
     ${gl.length ? w3(gl.map(([k, v]) => [k, '', v])) : ''}
+    ${w.steps ? sec('b-w15', 'W-15', `<ol style="--ac:${w.steps.ac}">${w.steps.items.map((c, i) => `<li><i>${i + 1}</i><img src="assets/works/${dir}/flow-${i + 1}.webp${V}" alt="" width="783" height="960" loading="lazy" decoding="async"><p>${esc(c)}</p></li>`).join('')}</ol>`) : ''}
     ${secs.length > 1 ? `${X(3)}<nav class="stabs" data-t="W-2" aria-label="섹션"><div class="wrap">${secs.map(c => `<button data-sec="${c.key}">${esc(c.label)}</button>`).join('')}</div></nav>${X(3)}` : ''}
     ${secs.map((c, i) => `<section class="bs" id="cs-${c.key}">${B.html({ t: 'A-2', cap: `${pad(i + 1)} · ${c.label}`, sub: c.title, body: c.intro ? P(c.intro) : '' })}${many(c.blocks || [])}</section>`).join(X(2))}
   </div>`;
