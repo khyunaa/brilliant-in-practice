@@ -487,7 +487,7 @@ $('#prows').innerHTML = D.CAT_ORDER.map(c => { const n = D.works.filter(w => w.c
 
 /* selected work — every project as a row of cards that keeps looping (pauses on hover/focus) */
 const wTrack = $('#wtrack');
-const wImg = w => w.thumb ? `<div class="ph has" style="--x:${w.x};--y:${w.y}"><img src="assets/works/${w.thumb}?v=202612262155" alt="" width="688" height="480" loading="lazy" decoding="async">${w.mini ? '<span class="mini">Mini project</span>' : ''}</div>` : ph(w);
+const wImg = w => w.thumb ? `<div class="ph has" style="--x:${w.x};--y:${w.y}"><img src="assets/works/${w.thumb}?v=202612262215" alt="" width="688" height="480" loading="lazy" decoding="async">${w.mini ? '<span class="mini">Mini project</span>' : ''}</div>` : ph(w);
 const wCard = (w, dup) => `<a class="wc" href="#project-${w.id}"${dup ? ' aria-hidden="true" tabindex="-1"' : ''}>${wImg(w)}<div lang="ko"><h3>${w.name}</h3><p class="ln">${esc(w.line)}</p><p>${D.meta(w)}</p></div></a>`;
 let wReps = 0;
 function buildMarquee() {
@@ -629,7 +629,7 @@ function renderProject(id) {
   const facts = [['Context', w.context], ['Timeline', w.timeline], ['Team', w.team], ['Role', w.role], ['Tools', w.tools]].filter(f => f[1]);  /* 12.26: same five, English labels */
   const links = w.links || [], secs = (w.cs || []).filter(c => c.title);
   const gl = w.glance ? [['문제', w.glance.problem], ['해결', w.glance.solution], ['결과', w.glance.outcome]].filter(g => g[1]) : [];
-  const V = '?v=202612262155';
+  const V = '?v=202612262215';
   /* 12.17: a .webm file is a muted looping clip — WebM (VP9) first, the .mp4 beside it for older Safari, the -poster.jpg until it plays.
      Clips play only while on screen (vidIO below) and never autoplay when reduced motion is on — then they show controls instead. */
   /* entry [file, caption, alt, width, height] — width/height give the clip its shape before it loads; .fr is the frame the 'duo' layout draws */
@@ -677,6 +677,8 @@ function renderProject(id) {
     const w18 = b => `<section class="b b-w18" data-t="W-18"><div class="demo"><div class="media">${vid(b.video, '', b.alt, b.w, b.h)}</div><ol>${b.steps.map(([t0, t, p], i) => `<li><button type="button" data-t="${t0}"><i>${pad(i + 1)}</i><b>${esc(t)}</b><span>${esc(p)}</span></button></li>`).join('')}</ol></div></section>`;
     const hd = b => b.head ? `<p class="b-cap b-top">${esc(b.head)}</p>` : '';
     const words = (k, t, p) => `${k || t ? `<div class="b-hd">${k ? `<p class="b-cap">${esc(k)}</p>` : ''}${t ? `<h3 class="b-sub">${esc(t)}</h3>` : ''}</div>` : ''}${p ? `<p class="b-body">${esc(p)}</p>` : ''}`;
+    /* a .webm cover: a muted loop behind the menu bar; the poster (its first frame) alone when reduced motion is on */
+    const loopCover = (f, alt) => { const b = `assets/works/${f.replace(/\.webm$/, '')}`; return RM ? still(f.replace(/\.webm$/, '-poster.jpg'), alt, '', true) : `<figure class="b-img"><video muted loop playsinline data-auto preload="auto" width="2160" height="840" poster="${b}-poster.jpg${V}" role="img" aria-label="${esc(alt || '')}"><source src="${b}.webm${V}" type="video/webm"><source src="${b}.mp4${V}" type="video/mp4"></video></figure>`; };
     const media = (f, alt, mw, mh) => /\.webm$/.test(f) ? vid(f, '', alt, mw, mh) : `<img src="assets/works/${f}${V}" alt="${esc(alt || '')}"${mw ? ` width="${mw}" height="${mh}"` : ''} loading="lazy" decoding="async">`;
     const sec = (cls, t, inner) => `<section class="b ${cls}" data-t="${t}">${inner}</section>`;
     let flip = 0;
@@ -700,7 +702,7 @@ function renderProject(id) {
     const many = bs => bs.map((b, i) => (i && b.t === 'demo' && bs[i - 1].t === 'demo' ? X(3) : '') + one(b)).join('');
     const dir = (w.cover || '').split('/')[0];
     return `<div class="bk dk">
-    ${w.cover ? `<section class="b b-hero${w.coverFit ? ' is-fit' : ''}" data-t="Z-1">${still(w.cover, w.coverAlt, w.coverPos, true)}</section>` : ''}
+    ${w.cover ? `<section class="b b-hero${w.coverFit ? ' is-fit' : ''}" data-t="Z-1">${/\.webm$/.test(w.cover) ? loopCover(w.cover, w.coverAlt) : still(w.cover, w.coverAlt, w.coverPos, true)}</section>` : ''}
     <div class="b-meta${w.cover ? '' : ' top'}"><a class="back" href="#work">‹  전체 작업</a><span class="k" lang="en">${D.CAT[w.cat]}</span>${w.year ? `<span class="m">${w.year}</span>` : ''}</div>
     ${B.html({ t: 'Z-2', title: w.name, sum: w.line, en: w.en, body: w.about ? P(w.about) : '' })}
     ${facts.length ? `<dl class="b b-w1" data-t="W-1">${facts.map(([t, v]) => `<div><dt>${t}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : ''}
