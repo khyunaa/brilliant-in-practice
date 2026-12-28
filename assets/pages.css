@@ -499,8 +499,7 @@
 .anm p{font-size:clamp(16px,1.5vw,18px);line-height:1.5;color:var(--muted);text-wrap:balance}
 .anh{margin-top:16px;font-size:14px;font-weight:600;line-height:1.5;color:var(--muted)}
 .ano{display:grid;gap:14px;width:100%;margin:-8px 0 0;padding:0;list-style:none}
-.ano a{display:grid;grid-template-columns:56px minmax(0,1fr);gap:16px;align-items:center}
-.anl{display:grid;place-items:center;height:56px;border-radius:var(--rc);background:var(--surface);border:1px solid var(--line);color:var(--ink);transition:background .25s}
+.ano a{display:block}
 .ano a>span{display:grid;gap:2px}
 .ano b{font-size:16px;font-weight:600;line-height:1.5}
 .ano .nw{white-space:nowrap}
@@ -509,7 +508,7 @@
 .ano small{font-size:14px;line-height:1.5;color:var(--muted)}
 .ank{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .ank a{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line2);font-size:14px;font-weight:600;transition:background .25s}
-@media(hover:hover){.ano a:hover .anl,.ank a:hover{background:var(--raised)}.ano a:hover b svg{color:var(--ink);transform:translate(2px,-2px)}}
+@media(hover:hover){.ank a:hover{background:var(--raised)}.ano a:hover b svg{color:var(--ink);transform:translate(2px,-2px)}}
 .aphoto{aspect-ratio:1372/1674;margin-bottom:calc(-1 * clamp(120px,14vw,200px))}  /* 12.15: mirrored halftone cut-out in the site gradient, bottom on the section edge (cancels .ahero bottom padding) */
 .aphoto img{display:block;width:100%;height:100%;object-fit:contain;mix-blend-mode:screen;opacity:.72;transform:scale(1.1);transform-origin:50% 100%}  /* dots on black, screened onto the page; drawn 1.1× from the bottom centre so the layout (528 column) does not move */
 .aphoto .lb{font-size:13px}
