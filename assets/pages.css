@@ -493,6 +493,7 @@
 .ahero .fx{position:absolute;left:0;right:0;bottom:0;height:340px;z-index:-1;pointer-events:none}
 .aintro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,528px);gap:clamp(40px,6vw,80px);align-items:end}
 .atext{display:grid;gap:24px;justify-items:start;align-self:start}
+@media(min-width:821px){.atext{position:relative;top:40px}}  /* 12.28: text a little lower beside the portrait */
 /* 12.28 (122차): profile head — name, brand line, where I am now, links */
 .anm{display:grid;gap:16px}
 .anm h1{font-size:40px;line-height:1.1;letter-spacing:-.035em;font-weight:600;margin-left:-.04em}
