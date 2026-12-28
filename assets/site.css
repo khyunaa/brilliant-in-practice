@@ -77,6 +77,7 @@ b,strong,.b{font-weight:700}
 .wm{display:inline-flex;align-items:center;gap:8px;white-space:nowrap;font-size:16px;letter-spacing:-.02em;min-height:44px}
 .wm .sym{width:24px;height:24px;color:var(--ink)}
 .wm i{font-style:normal;font-weight:400}.wm b{font-weight:800}
+.hd .wm>span:not(.sym){display:none}  /* 12.28: header shows the symbol only */
 .nav{display:flex;gap:4px}
 [data-notes][hidden]{display:none!important}
 .nav a{min-height:36px;display:inline-flex;align-items:center;gap:8px;padding:0 10px;border-radius:4px;font-size:14px;font-weight:500;color:var(--ink);transition:background .2s}

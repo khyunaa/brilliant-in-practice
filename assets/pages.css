@@ -492,12 +492,12 @@
 .ahero{position:relative;background:var(--bg);overflow:hidden;isolation:isolate;padding:calc(var(--hd) + clamp(72px,9vw,120px)) 0 clamp(120px,14vw,200px)}
 .ahero .fx{position:absolute;left:0;right:0;bottom:0;height:340px;z-index:-1;pointer-events:none}
 .aintro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,528px);gap:clamp(40px,6vw,80px);align-items:end}
-.atext{display:grid;gap:24px;justify-items:start}
+.atext{display:grid;gap:24px;justify-items:start;align-self:start}
 /* 12.28 (122차): profile head — name, brand line, where I am now, links */
 .anm{display:grid;gap:16px}
-.anm h1{font-size:clamp(40px,4.6vw,56px);line-height:1.1;letter-spacing:-.035em;font-weight:600;margin-left:-.04em}
-.anm p{font-size:clamp(16px,1.5vw,18px);line-height:1.5;color:var(--muted);text-wrap:balance}
-.ano{display:grid;gap:14px;width:100%;margin:16px 0 0;padding:0;list-style:none}
+.anm h1{font-size:40px;line-height:1.1;letter-spacing:-.035em;font-weight:600;margin-left:-.04em}
+.anm p{font-size:14px;line-height:1.5;color:var(--muted);text-wrap:balance}
+.ano{display:grid;gap:14px;width:100%;margin:42px 0 0;padding:0;list-style:none}
 .ano a{display:block}
 .ano a>span{display:grid;gap:2px}
 .ano b{font-size:16px;font-weight:600;line-height:1.5}
