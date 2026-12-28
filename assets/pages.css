@@ -913,7 +913,10 @@ body.writing .toast,body.reading .toast{background:#1C1C1E;color:#fff}
 .b-w4 li+li::before{content:"→";position:absolute;right:100%;width:40px;text-align:center;font-size:14px;font-weight:500;color:var(--muted)}
 .b-w5 .demo{gap:40px}.b-w5 .demo .media{border-radius:0;padding:48px}
 .b-w5 .demo li{border-bottom:1px solid var(--line)}.b-w5 .demo li+li{border-top:0}
-.b-w5 .demo button b{font-size:18px}.b-w5 .demo button span{color:inherit;font-weight:500;font-size:16px;line-height:1.5;word-break:keep-all}
+.b-w5 .demo button b{font-size:16px}.b-w5 .demo button span{color:inherit;font-weight:500;font-size:14px;line-height:1.5;word-break:keep-all}
+/* 126: the step on screen is full white, the others drop to 36% so the current one stands out */
+.b-w5 .demo button{opacity:.36}.b-w5 .demo button:hover,.b-w5 .demo button:focus-visible{opacity:.72}.b-w5 .demo button.on{opacity:1}
+@media (prefers-reduced-motion:reduce){.b-w5 .demo button:not(.on){opacity:.62}}
 .b-w5.is-rev .media{order:2}
 @container note (max-width:899px){
   .b-w1{gap:24px}
