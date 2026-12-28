@@ -487,7 +487,7 @@ $('#prows').innerHTML = D.CAT_ORDER.map(c => { const n = D.works.filter(w => w.c
 
 /* selected work — every project as a row of cards that keeps looping (pauses on hover/focus) */
 const wTrack = $('#wtrack');
-const wImg = w => w.thumb ? `<div class="ph has" style="--x:${w.x};--y:${w.y}"><img src="assets/works/${w.thumb}?v=202612282330" alt="" width="688" height="480" loading="lazy" decoding="async">${w.mini ? '<span class="mini">Mini project</span>' : ''}</div>` : ph(w);
+const wImg = w => w.thumb ? `<div class="ph has" style="--x:${w.x};--y:${w.y}"><img src="assets/works/${w.thumb}?v=202612282345" alt="" width="688" height="480" loading="lazy" decoding="async">${w.mini ? '<span class="mini">Mini project</span>' : ''}</div>` : ph(w);
 const wCard = (w, dup) => `<a class="wc" href="#project-${w.id}"${dup ? ' aria-hidden="true" tabindex="-1"' : ''}>${wImg(w)}<div lang="ko"><h3>${w.name}</h3><p class="ln">${esc(w.line)}</p><p>${D.meta(w)}</p></div></a>`;
 let wReps = 0;
 function buildMarquee() {
@@ -618,7 +618,7 @@ function applyWork(anim) {
     if (show && anim) { c.classList.add('in'); fadeIn(c, n++ * 50); }
   });
 }
-$('#wTabs').addEventListener('click', e => { const b = e.target.closest('.tab'); if (b) { workFilter = b.dataset.f; applyWork(true); } });
+$('#wTabs').addEventListener('click', e => { const b = e.target.closest('.tab'); if (b) { workFilter = b.dataset.f; sortWork(); } });
 
 /* ================= WORK DETAIL ================= */
 let spy = null, railIO = null, vidIO = null;
@@ -630,7 +630,7 @@ function renderProject(id) {
   const links = w.links || [], secs = (w.cs || []).filter(c => c.title || c.bare);
   const gl = w.glance ? [['Problem', w.glance.problem], ['Solution', w.glance.solution], ['Result', w.glance.outcome]].filter(g => g[1]) : [];
   const ICO = window.BIP_ICONS;
-  const V = '?v=202612282330';
+  const V = '?v=202612282345';
   /* 12.17: a .webm file is a muted looping clip — WebM (VP9) first, the .mp4 beside it for older Safari, the -poster.jpg until it plays.
      Clips play only while on screen (vidIO below) and never autoplay when reduced motion is on — then they show controls instead. */
   /* entry [file, caption, alt, width, height] — width/height give the clip its shape before it loads; .fr is the frame the 'duo' layout draws */
@@ -1427,7 +1427,7 @@ function route() {
   if (TITLES[page]) document.title = TITLES[page];
   if (page === 'home') { heroSize(); if (!anchor && !pendingGoto) heroReset(); heroStart(); }
   if (anchor) requestAnimationFrame(() => $('#' + anchor).scrollIntoView({ behavior: 'auto' }));
-  if (page === 'work') applyWork(true);
+  if (page === 'work') applyWork(!vtQuiet);
   if (page === 'project') renderProject(arg);
   if (page === 'note') renderNote(arg);
   if (page === 'write') openEditor(arg); else if (saveT) saveNow();
@@ -1436,7 +1436,7 @@ function route() {
   if (window.HTF) { HTF.scan(pages[page]); HTF.scan($('#ft')); }
   onScroll();
 }
-addEventListener('hashchange', route);
+addEventListener('hashchange', navigate);
 $$('a[href="#home"]').forEach(a => a.addEventListener('click', e => {   /* already on #home: the hash doesn't change, so route by hand */
   if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || location.hash !== '#home') return;
   e.preventDefault(); route();
@@ -1471,5 +1471,88 @@ $('#hd .wm').addEventListener('click', () => menu(false));
 addEventListener('hashchange', () => { if (menuOn()) menu(false); });
 matchMedia('(max-width:640px)').addEventListener('change', e => { if (!e.matches) menu(false); });
 
+/* ================= PAGE TRANSITIONS ================= */
+/* 124차 (12.28): route() runs inside a view transition; the looks are in transitions.css. Going back returns to where the reader was. */
+const root = document.documentElement, NAVS = ['home', 'about', 'work', 'notes', 'self'];
+const canVT = () => !RM && !!document.startViewTransition;
+const isDetail = p => p === 'project' || p === 'note';
+const keyOf = h => { const k = h.replace(/^#/, '') || 'home'; return k === 'contact' ? 'home' : /^project-/.test(k) ? 'project' : /^note-/.test(k) ? 'note' : /^self-/.test(k) ? 'self' : k; };
+history.scrollRestoration = 'manual';
+let hIdx = 0, lastHash = location.hash, vtNow = null, vtQuiet = false;
+const seenY = {}, listY = {};   /* scroll by history entry · by list page */
+history.replaceState({ i: 0 }, '');
+/* covers start loading as soon as a card is pointed at */
+const warmed = new Set(), VQ = new URL($('link[href*="site.css"]').href).search;
+const coverSrc = id => { const w = D.works.find(x => x.id === id); return w && w.cover ? 'assets/works/' + w.cover.replace(/\.webm$/, '-poster.jpg') + VQ : ''; };
+['pointerover', 'focusin', 'touchstart'].forEach(t => document.addEventListener(t, e => {
+  const a = e.target.closest && e.target.closest('a[href^="#project-"]'), s = a && coverSrc(a.hash.slice(9));
+  if (s && !warmed.has(s)) { warmed.add(s); new Image().src = s; }
+}, { passive: true }));
+/* the marker in the menu */
+const pill = document.createElement('span'); pill.className = 'pill'; pill.setAttribute('aria-hidden', 'true'); $('.hd .nav').appendChild(pill);
+function movePill(jump) {
+  const a = $('.hd .nav a[aria-current=page]'), was = pill.style.opacity === '1';
+  if (!a || !a.offsetWidth) { pill.style.opacity = 0; return; }
+  if (jump || !was) pill.style.transition = 'none';
+  pill.style.width = a.offsetWidth + 'px'; pill.style.transform = `translateX(${a.offsetLeft}px)`; void pill.offsetWidth; pill.style.transition = ''; pill.style.opacity = 1;
+}
+addEventListener('resize', () => movePill(true));
+if (document.fonts) document.fonts.ready.then(() => movePill(true));
+/* what is on screen shows at once, without its own scroll reveal */
+function showNow() { $$('.rv:not(.in)', pages[current]).forEach(e => { const r = e.getBoundingClientRect(); if (r.top < innerHeight && r.bottom > 0) e.classList.add('in'); }); }
+/* inside the rising page the cover trails a little and the words arrive last (the new page is live while it rises) */
+function settle() {
+  const d = parseFloat(getComputedStyle(root).getPropertyValue('--sh')) || 520, ez = 'cubic-bezier(.4,.2,.1,1)', el = $('#pDetail');
+  const m = $('.b-hero img, .b-hero video', el);
+  if (m) { const t = getComputedStyle(m).transform, base = t === 'none' ? '' : t + ' '; m.animate([{ transform: base + 'translateY(-7%) scale(1.15)' }, { transform: base + 'translateY(0%) scale(1)' }], { duration: d * 1.35, easing: ez }); }
+  [$('.b-meta', el), ...$$('.b-hero ~ .b', el).slice(0, 2)].filter(Boolean).forEach((x, i) => x.animate([{ opacity: 0, transform: 'translateY(36px)' }, { opacity: 1, transform: 'none' }], { duration: d * .85, delay: d * (.26 + i * .08), easing: ez, fill: 'backwards' }));
+}
+function runVT(kind, change, ready, clean = () => {}) {
+  root.dataset.vt = kind;
+  const vt = vtNow = document.startViewTransition(async () => { root.classList.add('vt-set'); await change(); });
+  const go = () => { root.classList.remove('vt-set'); ready(); };
+  vt.ready.then(go, go);
+  vt.finished.catch(() => {}).then(() => { if (vtNow === vt) { clean(); delete root.dataset.vt; } });
+}
+function navigate() {
+  const from = lastHash, to = location.hash, fk = keyOf(from), tk = keyOf(to), st = history.state;
+  const known = !!st && typeof st.i === 'number', idx = known ? st.i : hIdx + 1;
+  seenY[hIdx] = scrollY; if (!isDetail(fk)) listY[fk] = scrollY;
+  lastHash = to; hIdx = idx;
+  const leaving = isDetail(fk) && !isDetail(tk);
+  const y = known ? seenY[idx] : leaving && to === '#' + tk ? listY[tk] : null;   /* "전체 작업" goes back to the same place too */
+  const swap = () => {
+    vtQuiet = canVT(); route(); vtQuiet = false;
+    if (!known) history.replaceState({ i: idx }, '');
+    if (y != null) scrollTo(0, y);
+    else if (to === '#contact') $('#cta').scrollIntoView();
+    else if (/^#self-/.test(to)) { const s = $(to); if (s) s.scrollIntoView(); }
+  };
+  if (!canVT()) { swap(); movePill(true); return; }
+  const fid = fk === 'project' ? from.slice(9) : '', tid = tk === 'project' ? to.slice(9) : '';
+  let kind = 'fade', dir = 1;
+  if (fid && tid) { const n = D.works.length, a = D.works.findIndex(w => w.id === fid), b = D.works.findIndex(w => w.id === tid); kind = 'next'; dir = (b - a + n) % n <= n / 2 ? 1 : -1; }
+  else if (isDetail(tk) && !isDetail(fk)) kind = 'sheet';
+  else if (leaving && (tk === 'home' || tk === (fid ? 'work' : 'notes'))) kind = 'sheet-back';
+  else if (NAVS.includes(fk) && NAVS.includes(tk) && fk !== tk) { kind = 'tab'; dir = NAVS.indexOf(tk) > NAVS.indexOf(fk) ? 1 : -1; }
+  root.style.setProperty('--dir', dir);
+  runVT(kind, async () => {
+    clearCards(); swap(); showNow();
+    /* the cover comes up with the page, not after it — waits 0.3 s at most */
+    const s = tid && coverSrc(tid); if (s) { const im = new Image(); im.src = s; await Promise.race([im.decode().catch(() => {}), new Promise(r => setTimeout(r, 300))]); }
+  }, () => { movePill(); if (kind === 'sheet' && tid) settle(); });
+}
+/* Work tabs */
+const wCards = $$('#wGrid .wc');
+function clearCards() { wCards.forEach(c => { c.style.viewTransitionName = c.style.viewTransitionClass = ''; }); }
+function nameCards() { wCards.forEach(c => { const on = !c.classList.contains('out'); c.style.viewTransitionName = on ? 'wc-' + c.hash.slice(9) : ''; c.style.viewTransitionClass = on ? 'wcs' : ''; }); }
+function sortWork() {
+  if (!canVT()) { applyWork(true); return; }
+  nameCards();
+  runVT('sort', () => { applyWork(false); wCards.forEach(c => c.classList.add('in')); nameCards(); }, () => {}, clearCards);
+}
+
 route();
+movePill(true);
+
 }

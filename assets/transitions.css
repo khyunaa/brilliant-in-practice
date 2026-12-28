@@ -1,0 +1,54 @@
+/* Page transitions (124차, 12.28) — View Transitions API; the code is PAGE TRANSITIONS in site.js. Without the API, or with reduced
+   motion, pages switch as before.
+   sheet / sheet-back  a work or note rises over the list / goes back down
+   next                previous · next work
+   tab                 menu, in menu order
+   sort                Work tabs — cards that stay move to their new place
+   fade                everything else
+   --sh time to open · --bl blur at its strongest · --rr corner while moving. Move, focus and fade run on their own clocks. */
+:root{--sh:520ms;--bl:6px;--rr:44px}
+@media(max-width:640px){:root{--rr:36px}}
+html.vt-set *,html.vt-set *::before,html.vt-set *::after{transition:none!important}
+.hd{view-transition-name:hd}.star-cursor{view-transition-name:cur}
+::view-transition{pointer-events:none;background:#0D0D0F}
+::view-transition-old(*),::view-transition-new(*){mix-blend-mode:normal}
+/* the menu bar and the star cursor stay live on top */
+::view-transition-old(hd),::view-transition-old(cur){display:none}
+::view-transition-new(hd),::view-transition-new(cur){animation:none}
+::view-transition-group(hd){z-index:20}::view-transition-group(cur){z-index:30}
+
+/* the marker under the current menu item slides to the next one */
+.nav{position:relative}.nav a{position:relative;z-index:1}.hd .nav a[aria-current=page]{background:none}
+.nav .pill{position:absolute;left:0;top:0;height:100%;border-radius:4px;background:#48484A;opacity:0;transition:transform .4s cubic-bezier(.4,.2,.1,1),width .4s cubic-bezier(.4,.2,.1,1),opacity .3s}
+/* a card gives way the moment it is pressed */
+.wc:active .ph{transform:scale(.97);transition-duration:.12s}
+
+@keyframes vtOut{to{opacity:0}}@keyframes vtIn{from{opacity:0}}
+@keyframes vtClear{from{filter:blur(var(--bl))}to{filter:blur(0)}}@keyframes vtBlur{from{filter:blur(0)}to{filter:blur(var(--bl))}}
+html[data-vt=fade]::view-transition-old(root){animation:vtOut .22s ease both}
+html[data-vt=fade]::view-transition-new(root){animation:vtIn .42s .14s ease both}
+
+@keyframes shUp{from{transform:translateY(100%) scale(.96);clip-path:inset(0 round var(--rr))}60%{clip-path:inset(0 round var(--rr))}to{transform:none;clip-path:inset(0 round 0)}}
+@keyframes shDn{from{transform:none;clip-path:inset(0 round 0)}18%{clip-path:inset(0 round var(--rr))}to{transform:translateY(100%) scale(.96);clip-path:inset(0 round var(--rr))}}
+@keyframes shBk{from{transform:none;clip-path:inset(0 round 0)}25%{clip-path:inset(0 round var(--rr))}to{transform:scale(.9);clip-path:inset(0 round var(--rr))}}
+@keyframes shFw{from{transform:scale(.9);clip-path:inset(0 round var(--rr))}75%{clip-path:inset(0 round var(--rr))}to{transform:none;clip-path:inset(0 round 0)}}
+html[data-vt=sheet]::view-transition-old(root){animation:shBk var(--sh) cubic-bezier(.4,.2,.1,1) both,vtBlur calc(var(--sh)*.7) ease-out both,vtOut calc(var(--sh)*.85) ease-in-out both}
+html[data-vt=sheet]::view-transition-new(root){animation:shUp var(--sh) cubic-bezier(.4,.2,.1,1) both,vtClear calc(var(--sh)*.9) cubic-bezier(.4,0,.4,1) both,vtIn calc(var(--sh)*.45) ease-out both}
+html[data-vt=sheet-back]::view-transition-old(root){z-index:2;animation:shDn calc(var(--sh)*.85) cubic-bezier(.4,.2,.1,1) both,vtBlur calc(var(--sh)*.6) ease-out both,vtOut calc(var(--sh)*.45) calc(var(--sh)*.12) ease-in both}
+html[data-vt=sheet-back]::view-transition-new(root){animation:shFw calc(var(--sh)*.85) cubic-bezier(.4,.2,.1,1) both,vtClear calc(var(--sh)*.9) ease-out both,vtIn calc(var(--sh)*.6) ease-out both}
+
+@keyframes nxO{to{opacity:0;transform:translateX(calc(var(--dir)*-16%)) scale(.94);filter:blur(var(--bl));clip-path:inset(0 round var(--rr))}}
+@keyframes nxI{from{transform:translateX(calc(var(--dir)*60%)) scale(.94);clip-path:inset(0 round var(--rr))}60%{clip-path:inset(0 round var(--rr))}to{transform:none;clip-path:inset(0 round 0)}}
+html[data-vt=next]::view-transition-old(root){animation:nxO calc(var(--sh)*.8) cubic-bezier(.4,.2,.1,1) both}
+html[data-vt=next]::view-transition-new(root){animation:nxI var(--sh) cubic-bezier(.4,.2,.1,1) both,vtClear var(--sh) cubic-bezier(.5,0,.4,1) both,vtIn calc(var(--sh)*.5) ease-out both}
+
+@keyframes tbO{to{opacity:0;transform:translateX(calc(var(--dir)*-48px));filter:blur(calc(var(--bl)*.6))}}
+@keyframes tbI{from{opacity:0;transform:translateX(calc(var(--dir)*48px));filter:blur(calc(var(--bl)*.6))}}
+html[data-vt=tab]::view-transition-old(root){animation:tbO calc(var(--sh)*.4) ease-in both}
+html[data-vt=tab]::view-transition-new(root){animation:tbI calc(var(--sh)*.76) calc(var(--sh)*.18) cubic-bezier(.2,.6,.2,1) both}
+
+html[data-vt=sort]::view-transition-old(root){display:none}
+html[data-vt=sort]::view-transition-new(root){animation:none}
+@keyframes stO{to{opacity:0;transform:scale(.94)}}@keyframes stI{from{opacity:0;transform:scale(.94)}}
+::view-transition-group(.wcs){animation-duration:.48s;animation-timing-function:cubic-bezier(.4,.2,.1,1)}
+::view-transition-old(.wcs):only-child{animation:stO .25s ease both}::view-transition-new(.wcs):only-child{animation:stI .4s .2s ease both}
