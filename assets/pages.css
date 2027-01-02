@@ -494,13 +494,13 @@
 /* 12.28 (122차): profile head — name, brand line, where I am now, links */
 .anm{display:grid;gap:16px}
 .anm h1{font-size:40px;line-height:1.1;letter-spacing:-.035em;font-weight:600;margin-left:-.04em}
+@media(max-width:640px){.anm h1{font-size:24px}}
 .ano{display:grid;gap:14px;width:100%;margin:42px 0 0;padding:0;list-style:none}
 .ano a{display:block}
 .ano a>span{display:grid;gap:2px}
 .ano b{font-size:16px;font-weight:600;line-height:1.5}
 .ano .nw{white-space:nowrap}
 .ano b svg{display:inline-block;margin-left:5px;vertical-align:-3px;color:var(--muted);transition:transform .25s var(--ease),color .25s}
-.ano em{display:inline-block;margin-left:10px;vertical-align:1px;white-space:nowrap;padding:1px 8px;border-radius:2px;background:var(--raised);font-style:normal;font-size:12px;font-weight:500;line-height:1.6}
 .ano small{font-size:14px;line-height:1.5;color:var(--muted)}
 .ank{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .ank a{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line2);font-size:14px;font-weight:600;transition:background .25s}
