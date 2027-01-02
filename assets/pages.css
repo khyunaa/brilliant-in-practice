@@ -749,7 +749,7 @@ body.writing .toast,body.reading .toast{background:#1C1C1E;color:#fff}
 .b-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin-inline:var(--m);padding-top:28px;font-size:14px;color:#636366}
 .b-meta.top{padding-top:calc(var(--hd) + 56px)}
 /* the cover alone runs edge to edge and up behind the menu bar: the bar's zone (102) + 405 on a 1440 screen */
-.b-hero{margin-inline:0;--h:28.125cqw}.b-hero>.b-img{aspect-ratio:auto;height:calc(var(--hd) + 24px + var(--h))}
+.b-hero{margin-inline:0;--h:28.125cqw}.b-hero>.b-img{aspect-ratio:auto;height:calc(102px + var(--h))}
 /* is-fit: the whole poster shows between the menu bar and the bottom edge, whatever the width. The picture (3240×1260) carries spare
    background around it: 27.4% above goes behind the menu bar, the sides run past the screen edges — only that background is ever cropped */
 .b-hero.is-fit>.b-img :is(img,video){position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:auto;max-width:none;height:max(calc((var(--h) + 24px) * 1.377),100%)}
